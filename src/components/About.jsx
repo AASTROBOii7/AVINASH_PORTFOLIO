@@ -7,7 +7,7 @@ export default function About() {
     <section className="section wrap about" id="about">
       <SectionHead label="About" title="From the signal on the wire to the app in your hand">
         <p>
-          I’m a student at IIIT Kota and IIT Madras. My focus is electrical engineering, and I like
+          I’m a student at IIIT Kota and IIT Madras. My focus is electronics and communication engineering, and I like
           following an idea all the way through: the physics, the code that models it, and the
           product people end up using.
         </p>
