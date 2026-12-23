@@ -11,8 +11,8 @@ A single-page site built with React, Vite, Framer Motion and plain CSS.
 
 ## Editing
 
-Contact links, the About list and the internship live in `src/data/site.js`. **The email, GitHub and
-LinkedIn values there are placeholders.** Project text is in `src/components/Projects.jsx`.
+Contact links, badges, education and internships live in `src/data/site.js`. The Space Week of India
+entry there still has a placeholder description. Project text is in `src/components/Projects.jsx`.
 
 The intro is in `src/components/intro/`. `fall.js` holds its timing and the path of the fall.
 
