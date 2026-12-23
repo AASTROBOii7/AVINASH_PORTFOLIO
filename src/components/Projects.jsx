@@ -2,16 +2,15 @@ import AirframeDemo from './demos/AirframeDemo.jsx'
 import LoanDemo from './demos/LoanDemo.jsx'
 import ParityDemo from './demos/ParityDemo.jsx'
 import ProjectCard from './ProjectCard.jsx'
-import Reveal from './Reveal.jsx'
+import SectionHead from './SectionHead.jsx'
 
 export default function Projects() {
   return (
     <section className="section wrap" id="projects">
-      <Reveal className="section-head">
-        <h2>Projects</h2>
+      <SectionHead label="Projects" title="Things I’ve built and explored">
         <p>Each card has a small working piece of the idea behind it. Try them.</p>
-      </Reveal>
-      <div className="cards">
+      </SectionHead>
+      <div className="grid-2 projects-grid">
         <ProjectCard wide title="CampusPulse" stack={['React', 'Tailwind CSS', 'Supabase', 'Capacitor', 'Android']} demo={<LoanDemo />}>
           <p>
             A student manager for the web and Android. It tracks attendance, repeats the tasks that

@@ -24,7 +24,7 @@ export default function ProjectCard({ title, children, stack, demo, wide = false
   return (
     // The wrapper holds still and takes the pointer, so the lean never feeds back into itself.
     <Reveal className={wide ? 'card-slot card-slot-wide' : 'card-slot'} onPointerMove={lean} onPointerLeave={rest}>
-      <motion.article className="card" style={{ rotateX, rotateY, transformPerspective: 1100 }}>
+      <motion.article className="card project" style={{ rotateX, rotateY, transformPerspective: 1100 }}>
         <div className="card-demo">{demo}</div>
         <div className="card-copy">
           <h3>{title}</h3>

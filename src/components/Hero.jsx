@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { name } from '../data/site.js'
+import { badges, name } from '../data/site.js'
 import FlowField from './FlowField.jsx'
 
 export default function Hero({ revealed }) {
@@ -14,6 +14,9 @@ export default function Hero({ revealed }) {
       >
         <FlowField active={revealed} />
         <div className="hero-copy wrap">
+          <ul className="badges" aria-label="At a glance">
+            {badges.map((badge) => <li key={badge} className="pill">{badge}</li>)}
+          </ul>
           <h1 aria-label={name.join(' ')}>
             {name.map((word) => <span key={word} aria-hidden="true">{word}</span>)}
           </h1>

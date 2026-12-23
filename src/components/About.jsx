@@ -1,16 +1,17 @@
 import { focus } from '../data/site.js'
 import Reveal from './Reveal.jsx'
+import SectionHead from './SectionHead.jsx'
 
 export default function About() {
   return (
     <section className="section wrap about" id="about">
-      <Reveal>
-        <h2>About</h2>
-        <p className="lede">
-          I’m a student at the Indian Institute of Information Technology Kota. I like following an
-          idea all the way through, from the signal on the wire to the app in someone’s hand.
+      <SectionHead label="About" title="From the signal on the wire to the app in your hand">
+        <p>
+          I’m a student at IIIT Kota and IIT Madras. My focus is electrical engineering, and I like
+          following an idea all the way through: the physics, the code that models it, and the
+          product people end up using.
         </p>
-      </Reveal>
+      </SectionHead>
       <Reveal delay={0.1}>
         <dl className="focus">
           {focus.map(({ title, text }) => (

@@ -2,6 +2,7 @@ import { MotionConfig } from 'framer-motion'
 import { useCallback, useState } from 'react'
 import About from './components/About.jsx'
 import Contact from './components/Contact.jsx'
+import Education from './components/Education.jsx'
 import Experience from './components/Experience.jsx'
 import Hero from './components/Hero.jsx'
 import Intro from './components/intro/Intro.jsx'
@@ -30,6 +31,7 @@ export default function App() {
         <main id="main" tabIndex={-1}>
           <Hero revealed={phase !== 'playing'} />
           <About />
+          <Education />
           <Projects />
           <Experience />
         </main>

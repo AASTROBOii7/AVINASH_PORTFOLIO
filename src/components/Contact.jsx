@@ -1,8 +1,10 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Check, Copy } from 'lucide-react'
+import { Check, Copy, Mail } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { contact, name } from '../data/site.js'
+import { GitHubIcon, LinkedInIcon } from './BrandIcons.jsx'
 import Reveal from './Reveal.jsx'
+import SectionHead from './SectionHead.jsx'
 
 export default function Contact() {
   const [toast, setToast] = useState(null)
@@ -25,25 +27,36 @@ export default function Contact() {
 
   return (
     <footer className="section contact" id="contact">
-      <Reveal className="wrap">
-        <h2>Contact</h2>
-        <p className="lede">Working on something that flies, connects or computes? I’d like to hear about it.</p>
-        <div className="mail">
+      <div className="wrap">
+        <SectionHead label="Contact" title="Working on something that flies, connects or computes?">
+          <p>I’d like to hear about it. Email is the quickest way to reach me.</p>
+        </SectionHead>
+        <Reveal delay={0.1}>
           <a className="mail-address" href={`mailto:${contact.email}`}>{contact.email}</a>
-          <button type="button" className="button" onClick={copy}>
-            <Copy size={16} aria-hidden="true" />
-            Copy email
-          </button>
-        </div>
+          <div className="actions">
+            <button type="button" className="button button-primary" onClick={copy}>
+              <Copy size={16} aria-hidden="true" />
+              Copy email
+            </button>
+            <a className="button" href={`mailto:${contact.email}`}>
+              <Mail size={18} aria-hidden="true" />
+              Send email
+            </a>
+            <a className="button" href={contact.linkedin} target="_blank" rel="noopener noreferrer">
+              <LinkedInIcon />
+              LinkedIn
+            </a>
+            <a className="button" href={contact.github} target="_blank" rel="noopener noreferrer">
+              <GitHubIcon />
+              GitHub
+            </a>
+          </div>
+        </Reveal>
         <div className="footer-row">
           <p>{name.join(' ')}</p>
-          <ul>
-            <li><a href={contact.github} target="_blank" rel="noreferrer">GitHub</a></li>
-            <li><a href={contact.linkedin} target="_blank" rel="noreferrer">LinkedIn</a></li>
-            <li><a href={`mailto:${contact.email}`}>Email</a></li>
-          </ul>
+          <a href="#top">Back to top</a>
         </div>
-      </Reveal>
+      </div>
       <div className="toast-region" role="status">
         <AnimatePresence>
           {toast && (
