@@ -8,8 +8,6 @@ export const contact = {
 
 export const name = ['Galam', 'Sreevenkata', 'Avinash']
 
-export const badges = ['IIIT Kota', 'IIT Madras', 'Aerospace & Software']
-
 export const sections = [
   { id: 'about', label: 'About' },
   { id: 'education', label: 'Education' },
@@ -20,7 +18,7 @@ export const sections = [
 
 export const focus = [
   {
-    title: 'Electrical engineering',
+    title: 'Electronics and communication',
     text: 'Signals, channels and the hardware underneath. This is my main focus.',
   },
   {

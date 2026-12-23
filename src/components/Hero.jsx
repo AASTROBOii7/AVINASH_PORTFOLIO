@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { badges, name } from '../data/site.js'
+import { name } from '../data/site.js'
 import FlowField from './FlowField.jsx'
 
 export default function Hero({ revealed }) {
@@ -14,21 +14,20 @@ export default function Hero({ revealed }) {
       >
         <FlowField active={revealed} />
         <div className="hero-copy wrap">
-          <ul className="badges" aria-label="At a glance">
-            {badges.map((badge) => <li key={badge} className="pill">{badge}</li>)}
-          </ul>
           <h1 aria-label={name.join(' ')}>
             {name.map((word) => <span key={word} aria-hidden="true">{word}</span>)}
           </h1>
           <p>
-            I study electrical engineering, build software systems and explore aerospace
-            technology. My favourite problems need all three.
+            I study Electronics and Communication Engineering with a touch of Data Science, driven by
+            a curiosity for space, music, zoology, botany, and art — a jack of all trades, because
+            mastering just one isn't always better than knowing a little of everything.
           </p>
           <div className="actions">
             <a className="button button-primary" href="#projects">View work</a>
             <a className="button" href="#contact">Contact me</a>
           </div>
         </div>
+        <a className="scroll-cue" href="#about" aria-label="Scroll to About" />
       </motion.div>
     </section>
   )

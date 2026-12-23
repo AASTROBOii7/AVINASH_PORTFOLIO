@@ -34,9 +34,10 @@ export default function Navbar({ onReplay }) {
     <header className="nav">
       <div className="nav-row wrap">
         <a className="monogram" href="#top" aria-label="GSA, back to top">GSA</a>
+        <p className="status">Available to connect</p>
         <nav id="nav-links" className="nav-links" data-open={open} aria-label="Sections">
           {sections.map(({ id, label }) => (
-            <a key={id} href={`#${id}`} aria-current={current === id ? 'true' : undefined} onClick={() => setOpen(false)}>
+            <a key={id} className={id === 'contact' ? 'nav-cta' : undefined} href={`#${id}`} aria-current={current === id ? 'true' : undefined} onClick={() => setOpen(false)}>
               {label}
             </a>
           ))}
