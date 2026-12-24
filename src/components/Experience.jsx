@@ -7,7 +7,7 @@ import SectionHead from './SectionHead.jsx'
 export default function Experience() {
   return (
     <section className="section wrap" id="experience">
-      <SectionHead index="04" label="Experience" title="Internships and Jobs" accent="Jobs" />
+      <SectionHead index="05" label="Experience" title="Internships and Jobs" accent="Jobs" />
       <ol className="timeline">
         {experience.map(({ org, type, roles }) => (
           <li key={org}>
