@@ -912,7 +912,13 @@ function pink(g) {
     lamp(ctx, w * (tall ? 0.95 : 0.965), road, h * (tall ? 0.24 : 0.68), -u * (tall ? 7 : 12), '#24101f')
     lamp(ctx, w * (tall ? 0.09 : 0.575), road, u * (tall ? 14 : 27), -u * 4, '#4a2042')
   })
-  return (ctx, t) => {
+  // Drawn on a sheet of its own first: the road then mirrors that, not the canvas it is painting on
+  const sheet = document.createElement('canvas')
+  sheet.width = Math.round(w * g.dpr)
+  sheet.height = Math.round(h * g.dpr)
+  const up = sheet.getContext('2d')
+  up.scale(g.dpr, g.dpr)
+  const evening = (ctx, t) => {
     back(ctx)
     for (const p of puffs) {
       const x = ((p.x + t * p.speed) % 1.4 - 0.2) * w
@@ -925,16 +931,19 @@ function pink(g) {
       ctx.fillStyle = `rgba(226,244,255,${0.55 + 0.4 * Math.sin(t * 0.4 + o.p * 2.3)})`
       ctx.fillRect(o.x, o.y, Math.max(1, u * (tall ? 0.35 : 0.6)), Math.max(1.3, u * (tall ? 0.5 : 1)))
     }
+  }
+  return (ctx, t) => {
+    evening(up, t)
+    ctx.drawImage(sheet, 0, 0, w, h)
     // The wet road: the same evening upside down, in moving slices
-    const c = ctx.canvas
-    const s = c.width / w
+    const s = g.dpr
     const depth = h - road
     const slices = 34
     for (let i = 0; i < slices; i++) {
       const y = (i / slices) * depth
       const from = road - ((y + depth / slices) * 2.7)
       const slip = Math.sin(t * 1.5 + i * 0.9) * (0.6 + i * 0.16) + Math.sin(t * 0.7 + i * 0.37) * 2
-      ctx.drawImage(c, 0, Math.max(0, from * s), c.width, (depth / slices) * 2.7 * s, slip - 6, road + y, w + 12, depth / slices + 1)
+      ctx.drawImage(sheet, 0, Math.max(0, from * s), sheet.width, (depth / slices) * 2.7 * s, slip - 6, road + y, w + 12, depth / slices + 1)
     }
     const wet = ctx.createLinearGradient(0, road, 0, h)
     wet.addColorStop(0, 'rgba(60,14,48,0.5)'); wet.addColorStop(1, 'rgba(120,30,70,0.25)')
@@ -951,28 +960,44 @@ function pink(g) {
       glow(ctx, x, y, u * 1.8, '255,190,90', 0.8 * (1 - q) ** 2)
     }
     glow(ctx, podium, h * 0.96, u * 16, '60,12,46', 0.55)
+    shade(ctx, g, 0.62, '62,10,46')
   }
 }
 
-/** A fern frond as one path: a curved spine with leaflets that shrink to its tip. */
-function frond(ctx, x, y, len, angle, curl, color, pair = 34) {
-  ctx.strokeStyle = color
-  ctx.lineCap = 'round'
-  let [px, py, a] = [x, y, angle]
+/** A fern frond: a curved spine with leaflets that shrink to its tip. Painted once, then only turned about its root. */
+function frond({ dpr }, x, y, len, angle, curl, color) {
+  const pair = 34
   const step = len / pair
-  ctx.lineWidth = Math.max(1, len / 150)
-  ctx.beginPath()
-  ctx.moveTo(px, py)
-  const at = many(pair, () => { px += Math.cos(a) * step; py += Math.sin(a) * step; a += curl / pair; ctx.lineTo(px, py); return [px, py, a] })
-  ctx.stroke()
-  ctx.lineWidth = step * 0.62
-  ctx.beginPath()
-  at.forEach(([qx, qy, qa], i) => {
-    const k = i / pair
-    const l = len * 0.2 * Math.sin(Math.PI * (0.12 + 0.86 * k)) ** 0.8
-    for (const d of [-1, 1]) { ctx.moveTo(qx, qy); ctx.lineTo(qx + Math.cos(qa + d * 1.25) * l, qy + Math.sin(qa + d * 1.25) * l) }
+  let [px, py, a] = [0, 0, angle]
+  const at = many(pair, () => { px += Math.cos(a) * step; py += Math.sin(a) * step; a += curl / pair; return [px, py, a] })
+  const pad = len * 0.23
+  const [left, top] = [0, 1].map((i) => Math.min(0, ...at.map((p) => p[i])) - pad)
+  const [right, bottom] = [0, 1].map((i) => Math.max(0, ...at.map((p) => p[i])) + pad)
+  const paint = layer({ w: right - left, h: bottom - top, dpr }, (ctx) => {
+    ctx.translate(-left, -top)
+    ctx.strokeStyle = color
+    ctx.lineCap = 'round'
+    ctx.lineWidth = Math.max(1, len / 150)
+    ctx.beginPath()
+    ctx.moveTo(0, 0)
+    for (const [qx, qy] of at) ctx.lineTo(qx, qy)
+    ctx.stroke()
+    ctx.lineWidth = step * 0.62
+    ctx.beginPath()
+    at.forEach(([qx, qy, qa], i) => {
+      const l = len * 0.2 * Math.sin(Math.PI * (0.12 + (0.86 * i) / pair)) ** 0.8
+      for (const d of [-1, 1]) { ctx.moveTo(qx, qy); ctx.lineTo(qx + Math.cos(qa + d * 1.25) * l, qy + Math.sin(qa + d * 1.25) * l) }
+    })
+    ctx.stroke()
   })
-  ctx.stroke()
+  return (ctx, turn) => {
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.rotate(turn)
+    ctx.translate(left, top)
+    paint(ctx)
+    ctx.restore()
+  }
 }
 
 /** 11. The moon turns blue, then red, behind the ferns, while a small gold light plays below. */
@@ -983,6 +1008,14 @@ function fairy(g) {
     sky(ctx, g, [0, '#080820'], [0.6, '#14123a'], [1, '#0b0a1c'])
     for (let i = 0; i < 40; i++) glow(ctx, rnd(i) * w, h * (0.75 - rnd(i) * 0.5 + 0.2 * rnd(i + 0.5)), u * (10 + 22 * rnd(i + 0.7)), i % 2 ? '70,80,200' : '130,60,170', 0.07)
   })
+  const fronds = [
+    frond(g, w * 1.02, -u * 4, u * (tall ? 44 : 60), 2.25, -0.75, '#2f4a14'),
+    frond(g, w * (tall ? 0.5 : 0.56), -u * 6, u * (tall ? 30 : 48), 0.95, 0.75, '#4b6c18'),
+    frond(g, w * 0.8, -u * 10, u * (tall ? 28 : 40), 0.35, 0.7, '#6d8c1f'),
+    frond(g, -u * 6, h * 0.98, u * 50, -0.9, 0.9, '#22380f'),
+    frond(g, w * 1.04, h * 1.02, u * (tall ? 30 : 46), -2.2, -0.8, '#3a5815'),
+    frond(g, w * (tall ? -0.05 : 0.5), h * 1.04, u * (tall ? 30 : 38), -1.2, 0.9, '#31500f'),
+  ]
   const near = makeStars(g, 90, 1, 500)
   const far = makeStars(g, 220, 1, 900)
   const tints = [[235, 232, 255], [110, 165, 255], [255, 84, 74], [235, 232, 255]]
@@ -1004,13 +1037,7 @@ function fairy(g) {
     glow(ctx, mx - r * 0.2, my - r * 0.2, r * 1.1, '255,255,255', 0.75)
     ctx.fillStyle = `rgba(${blend(tint, [40, 30, 80], 0.5).join(',')},0.2)`
     for (const [a, b, c] of [[0.3, 0.2, 0.26], [-0.35, 0.35, 0.18], [0.1, -0.45, 0.2], [-0.4, -0.25, 0.13]]) dot(ctx, mx + a * r, my + b * r, c * r)
-    const sway = (p) => 0.045 * Math.sin(t * 0.6 + p)
-    frond(ctx, w * 1.02, -u * 4, u * (tall ? 44 : 60), 2.25 + sway(0), -0.75, '#2f4a14')
-    frond(ctx, w * (tall ? 0.5 : 0.56), -u * 6, u * (tall ? 30 : 48), 0.95 + sway(1), 0.75, '#4b6c18')
-    frond(ctx, w * 0.8, -u * 10, u * (tall ? 28 : 40), 0.35 + sway(2), 0.7, '#6d8c1f')
-    frond(ctx, -u * 6, h * 0.98, u * 50, -0.9 + sway(3), 0.9, '#22380f')
-    frond(ctx, w * 1.04, h * 1.02, u * (tall ? 30 : 46), -2.2 + sway(4), -0.8, '#3a5815')
-    frond(ctx, w * (tall ? -0.05 : 0.5), h * 1.04, u * (tall ? 30 : 38), -1.2 + sway(5), 0.9, '#31500f')
+    fronds.forEach((f, p) => f(ctx, 0.045 * Math.sin(t * 0.6 + p)))
     land(ctx, g, foot(g, 0.12), '#07081a')
     // Every step leaves a trace
     for (let j = 60; j > 0; j--) {

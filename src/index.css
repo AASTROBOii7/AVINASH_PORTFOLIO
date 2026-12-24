@@ -140,6 +140,7 @@ main > .section::after {
 .intro canvas { display: block; width: 100%; height: 100%; }
 .boy-layer { position: absolute; top: 0; left: 0; will-change: transform, opacity; pointer-events: none; }
 .boy { display: block; width: 100%; height: 100%; overflow: visible; }
+.ride-over #root > [inert] { visibility: hidden; } /* the ride covers it, so it need not be drawn */
 .sway { animation: sway 1.5s ease-in-out infinite alternate; }
 .sway-a { --from: -5deg; --to: 6deg; }
 .sway-b { --from: 3deg; --to: -4deg; animation-duration: 1.8s; }
@@ -710,7 +711,8 @@ main > .section::after {
 html:has(.travel) body::before { content: none; }
 .space { position: fixed; inset: 0 0 auto; z-index: -1; height: 100lvh; pointer-events: none; }
 .space canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.travel .nav { background: rgba(5, 5, 12, 0.45); }
+/* No blur: it would be worked out again for every frame of the sky behind it */
+.travel .nav { background: rgba(5, 5, 12, 0.94); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .travel .label { color: #b9c6f2; }
 .travel h1 { text-shadow: 0 0 60px rgba(124, 131, 255, 0.35); }
 .travel h1 .accent { text-shadow: none; }
@@ -835,7 +837,9 @@ html:has(.travel) body::before { content: none; }
 }
 
 .voyage { position: fixed; inset: 0; z-index: 18; overflow: hidden; }
-.voyage-planet, .voyage-ship { position: absolute; top: 0; left: 0; }
+.voyage-planet, .voyage-ship { position: absolute; top: 0; left: 0; will-change: transform; }
+.voyage-planet { transform-origin: 0 0; }
+.voyage .planet-orbit, .hub[data-leaving] .planet-orbit { animation-play-state: paused; }
 
 /* A planet's own page ------------------------------------------------------ */
 
@@ -852,7 +856,9 @@ html:has(.travel) body::before { content: none; }
 /* Planet Literature -------------------------------------------------------- */
 
 .lit-scene { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.lit-scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lit-scene { animation: lit-in 0.6s ease-out both; }
+@keyframes lit-in { from { opacity: 0; } }
+.lit-sheet { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform; }
 .lit-moon { position: absolute; top: 13%; right: 9%; width: clamp(4.5rem, 9vw, 8.5rem); opacity: 0.85; }
 .lit-quill { animation: lit-sway 5s ease-in-out infinite alternate; }
 @keyframes lit-sway { from { transform: rotate(-3deg); } to { transform: rotate(4deg); } }
@@ -860,69 +866,62 @@ html:has(.travel) body::before { content: none; }
 .lit-page svg { display: block; }
 @keyframes lit-drift { from { transform: translate(-1.5rem, 1rem) rotate(-22deg); } 50% { transform: translate(1rem, -1.5rem) rotate(14deg); } to { transform: translate(2.5rem, 1.25rem) rotate(34deg); } }
 
-.travel .lit { min-height: 100svh; padding-block: calc(var(--nav) + 1.5rem) 17rem; }
+.travel .lit { min-height: 100svh; padding-block: calc(var(--nav) + 1.25rem) 12.5rem; }
 .lit-why {
-  max-width: 33rem; padding: clamp(1.4rem, 3vw, 2.25rem); border: 1px solid rgba(255, 220, 175, 0.22); border-radius: 1.5rem; background: rgba(20, 11, 28, 0.66);
-  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 30px 70px -30px #000;
+  max-width: 33rem; padding: clamp(1.4rem, 3vw, 2.25rem); border: 1px solid rgba(255, 220, 175, 0.22); border-radius: 1.5rem; background: rgba(24, 13, 32, 0.84); box-shadow: 0 30px 70px -30px #000;
 }
 .travel .lit-why .label { color: #ffd6a3; }
 .travel .lit h1 { font-size: clamp(2.25rem, 4.4vw, 3.5rem); }
 .lit-why > p:not(.label) { margin-top: 1.1rem; color: #efe6f0; font-size: 1.0625rem; line-height: 1.7; }
 .lit-scene > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lit-poem { animation: lit-rise 1s 0.25s ease-out both; }
+@keyframes lit-rise { from { opacity: 0; transform: translateY(1rem); } }
 .travel .lit-poem .label { color: #fff; font-size: 0.8125rem; opacity: 0.8; text-shadow: 0 1px 8px #04040a; }
 .lit-text {
-  max-height: calc(100svh - var(--nav) - 21.5rem); margin-top: 0.5rem; padding-block: 0.5rem 1.25rem; overflow-y: auto; overscroll-behavior: contain;
-  font: 400 clamp(1rem, calc((100svh - var(--nav) - 23.5rem) / var(--rows) / 1.6), 1.375rem)/1.6 'STIX Two Text', Georgia, 'Times New Roman', serif;
-  text-shadow: 0 1px 3px rgba(4, 4, 10, 0.75), 0 0 16px rgba(4, 4, 10, 0.6); scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
-  -webkit-mask-image: linear-gradient(#000 calc(100% - 1.25rem), transparent); mask-image: linear-gradient(#000 calc(100% - 1.25rem), transparent);
+  max-height: calc(100svh - var(--nav) - 16.5rem); margin-top: 0.75rem; padding-block: 0.25rem 2.5rem; overflow-y: auto; overscroll-behavior: contain;
+  font: 400 1.1875rem/1.7 'STIX Two Text', Georgia, 'Times New Roman', serif; text-shadow: 0 1px 3px rgba(4, 4, 10, 0.8), 0 0 18px rgba(4, 4, 10, 0.65);
+  scrollbar-width: none; -webkit-mask-image: linear-gradient(#000 calc(100% - 3rem), transparent); mask-image: linear-gradient(#000 calc(100% - 3rem), transparent);
 }
-.lit-text p { break-inside: avoid; }
-.lit-text p + p { margin-top: 0.7lh; }
-.lit-text span[style] { display: block; animation: lit-line 0.9s calc(0.5s + var(--n) * 0.07s) both; }
-@keyframes lit-line { from { opacity: 0; transform: translateY(0.4rem); } }
+.lit-text p + p { margin-top: 0.95lh; }
+/* A line too long for the screen goes on a little further in, so it still reads as one line */
+.lit-line { display: block; padding-left: 1.25em; text-indent: -1.25em; }
 .lit-gold { color: #ffc84a; }
-.travel .lit-poem[data-ink='dark'] :is(.label, .lit-text) { color: #1d0716; text-shadow: none; opacity: 1; }
 @media (min-width: 900px) {
-  .lit-poem { width: 48%; max-width: 40rem; }
-  .lit-text { max-height: calc(100svh - var(--nav) - 4.75rem); font-size: clamp(1rem, calc((100svh - var(--nav) - 9rem) / var(--rows) / 1.6), 1.5rem); }
-  /* Dark letters stay above the dark hedge */
-  .lit-poem[data-ink='dark'] { align-self: flex-start; margin-bottom: auto; }
-  .lit-poem[data-ink='dark'] .lit-text { font-size: clamp(1rem, calc((100svh - var(--nav) - 14.5rem) / var(--rows) / 1.6), 1.5rem); }
-  .lit-poem[data-long] .lit-text { columns: 2; column-gap: 2rem; font-size: clamp(1rem, calc((100svh - var(--nav) - 9rem) / var(--rows) / 1.85), 1.375rem); }
+  /* The words flow down the page itself, beside the podium */
+  .lit-poem { width: 63%; margin-block: auto; }
+  .lit-text { max-height: none; margin-top: 1.25rem; padding-block: 0; overflow: visible; font-size: clamp(1.375rem, 2.05vw, 1.875rem); line-height: 1.75; -webkit-mask-image: none; mask-image: none; }
 }
 
-.podium { position: fixed; z-index: 2; left: 50%; bottom: 1rem; width: 10.5rem; margin-left: -5.25rem; text-align: center; text-decoration: none; }
+.podium { position: fixed; z-index: 2; left: 50%; bottom: 0.75rem; width: 8rem; margin-left: -4rem; display: flex; flex-direction: column; align-items: center; text-align: center; text-decoration: none; }
 .podium svg { display: block; width: 100%; overflow: visible; }
 .podium-hint {
   display: inline-block; padding: 0.4rem 0.95rem; border: 1px solid rgba(91, 224, 245, 0.4); border-radius: 99px; background: rgba(6, 10, 26, 0.78);
   color: #d5f8ff; font-size: 0.875rem; font-weight: 500; line-height: 1.4; white-space: nowrap;
 }
-.podium-button { transition: transform 0.2s var(--ease); }
-.podium-glow { animation: podium-pulse 2.6s ease-in-out infinite; transform-origin: 120px 82px; }
+.podium-button { transition: transform 0.35s var(--ease); }
+.podium-art { position: relative; display: block; width: 100%; }
+.podium-glow { position: absolute; top: 7%; left: 3%; width: 94%; height: 43%; background: radial-gradient(closest-side, rgba(91, 224, 245, 0.55), transparent); will-change: transform, opacity; animation: podium-pulse 2.6s ease-in-out infinite; }
 @keyframes podium-pulse { 0%, 100% { opacity: 0.45; transform: scale(0.92); } 50% { opacity: 1; transform: scale(1.08); } }
 .podium:hover .podium-button { transform: translateY(4px); }
 .podium:active .podium-button, .podium[data-beaming] .podium-button { transform: translateY(13px); }
 .podium:focus-visible { border-radius: 1rem; }
 @media (min-width: 900px) {
-  .travel .lit { display: flex; flex-direction: column; justify-content: center; padding-block: calc(var(--nav) + 1rem) 1.5rem; }
+  .travel .lit { display: flex; flex-direction: column; justify-content: center; padding-block: calc(var(--nav) + 2.5rem) 5rem; }
   .podium { left: 74%; bottom: 5svh; width: clamp(11rem, min(17vw, 34svh), 16rem); margin-left: 0; translate: -50% 0; }
 }
 
-/* Teleporting: a beam shoots up from the podium, then widens into light */
-.beam { position: fixed; inset: 0; z-index: 30; pointer-events: none; background: #eafcff; animation: beam-out 1.3s both; }
-@keyframes beam-out {
-  0% { opacity: 0.2; clip-path: inset(80% calc(50% - 1rem) 20%); }
-  22% { opacity: 0.95; clip-path: inset(0 calc(50% - 1.5rem) 15%); }
-  46%, 52% { opacity: 1; clip-path: inset(0); }
-  100% { opacity: 0; clip-path: inset(0); }
+/* Teleporting: a ray rises from the podium, its light fills the screen, and clears once the next place is there.
+   Only opacity and transform move, so it stays smooth even while that place is being drawn. */
+.beam { --x: 50%; position: fixed; inset: 0; z-index: 30; overflow: hidden; pointer-events: none; }
+.beam-light { position: absolute; inset: 0; background: radial-gradient(circle at var(--x) 75%, #f4feff, #a9e6f4 45%, #5fb4d6); will-change: opacity; animation: beam-fill 0.42s 0.2s ease-in both; }
+.beam-ray {
+  position: absolute; bottom: 7rem; left: var(--x); width: 9rem; height: 100%; margin-left: -4.5rem; transform-origin: 50% 100%; will-change: transform, opacity;
+  background: linear-gradient(90deg, transparent, rgba(120, 232, 250, 0.45) 30%, #f4feff 50%, rgba(120, 232, 250, 0.45) 70%, transparent); animation: beam-rise 0.62s cubic-bezier(0.3, 0, 0.2, 1) both;
 }
-@media (min-width: 900px) {
-  @keyframes beam-out {
-    0% { opacity: 0.2; clip-path: inset(75% calc(26% - 1rem) 25% calc(74% - 1rem)); }
-    22% { opacity: 0.95; clip-path: inset(0 calc(26% - 2rem) 20% calc(74% - 2rem)); }
-    46%, 52% { opacity: 1; clip-path: inset(0); }
-    100% { opacity: 0; clip-path: inset(0); }
-  }
-}
+.beam[data-stage='in'] { animation: beam-clear 0.9s cubic-bezier(0.4, 0, 0.3, 1) both; }
+@keyframes beam-fill { from { opacity: 0; } }
+@keyframes beam-rise { from { opacity: 0; transform: scale(0.25, 0); } 45% { opacity: 1; transform: scale(0.6, 1); } to { opacity: 1; transform: scale(3, 1); } }
+@keyframes beam-clear { to { opacity: 0; } }
+@media (min-width: 900px) { .beam { --x: 74%; } .beam-ray { bottom: 28svh; } }
 
-@media (prefers-reduced-motion: reduce) { .planet-orbit, .hub-body, .hub-ship > .ship, .lit-quill, .lit-page, .lit-text span, .podium-glow { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .planet-orbit, .hub-body, .hub-ship > .ship, .lit-quill, .lit-page, .lit-scene, .lit-poem, .podium-glow { animation: none; } }

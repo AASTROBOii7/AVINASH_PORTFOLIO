@@ -1,5 +1,6 @@
 import { useReducedMotion } from 'framer-motion'
 import { useEffect, useRef } from 'react'
+import { pace } from '../lib/pace.js'
 
 const COLORS = ['91,224,245', '124,131,255', '167,139,250']
 const DEPTH = 500 // half the depth of the cloud, in px
@@ -7,6 +8,7 @@ const LENS = 900 // distance from the eye to the middle of the cloud
 const SPREAD = 1.9 // how far the cloud reaches past the screen edges
 const FADE = 160 // soft edge below the hero
 
+const root = document.documentElement
 const wrap = (v) => ((((v + 1) % 2) + 2) % 2) - 1
 
 /** A faint cloud of points behind the page that turns gently with the cursor. It starts below the hero, which has the wing. */
@@ -82,7 +84,13 @@ export default function ParticleField({ active }) {
       draw()
     }
 
+    const due = pace()
     const tick = (now) => {
+      // Nothing to see while the intro or the ride covers the page
+      if (root.classList.contains('intro-playing') || !due(now)) {
+        frame = requestAnimationFrame(tick)
+        return
+      }
       const dt = last === null ? 0 : Math.min(now - last, 50) / 1000
       last = now
       clock += dt

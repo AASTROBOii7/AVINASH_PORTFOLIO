@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { clamp, easeAperture } from './intro/fall.js'
 import FallingBoy from './intro/FallingBoy.jsx'
+import { pace } from '../lib/pace.js'
 import { ShipBack, ShipFront } from './Ship.jsx'
 
 // The ride out to the planets, in seconds. Everything is a function of time,
@@ -157,16 +158,18 @@ export default function SpaceRide({ onNavigate, onDone }) {
       el.style.opacity = at.opacity
     }
 
-    const draw = () => {
+    const draw = (sky = true) => {
       const size = shipSize(w, h)
       const dock = findDock(w, h)
       const ship = shipAt(t, w, h, dock)
-      drawSky(ctx, { w, h, t, stars, drift })
-      drawTrail(ctx, { w, h, t, dock })
+      if (sky) {
+        drawSky(ctx, { w, h, t, stars, drift })
+        drawTrail(ctx, { w, h, t, dock })
+      }
       place(backRef.current, ship, size, (size * 260) / 480)
       place(frontRef.current, ship, size, (size * 260) / 480)
       place(boyRef.current, boyAt(t, w, h, dock), size * 0.75, size * 0.75)
-      boyRef.current.style.setProperty('--dive', easeOut(span(t, 0.3, 0.85)))
+      if (t < 1) boyRef.current.style.setProperty('--dive', easeOut(span(t, 0.3, 0.85)))
       canopyRef.current.style.transform = `rotate(${-62 * (1 - easeAperture(span(t, CATCH - 0.05, CATCH + 0.3)))}deg)`
       const thrust = 0.45 + 0.75 * span(t, LAUNCH - 0.1, LAUNCH + 0.25) * (1 - span(t, DOCK - 0.5, DOCK)) + Math.sin(t * 70) * 0.06
       flameRef.current.style.transform = `scale(${thrust}, ${0.7 + thrust * 0.3})`
@@ -175,7 +178,7 @@ export default function SpaceRide({ onNavigate, onDone }) {
     }
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
       w = canvas.clientWidth
       h = canvas.clientHeight
       canvas.width = Math.round(w * dpr)
@@ -190,6 +193,7 @@ export default function SpaceRide({ onNavigate, onDone }) {
       draw()
     }
 
+    const due = pace()
     const tick = (now) => {
       // Capped, so a stalled or hidden tab resumes instead of jumping ahead.
       const dt = last === null ? 0 : Math.min(now - last, 50) / 1000
@@ -202,9 +206,11 @@ export default function SpaceRide({ onNavigate, onDone }) {
       drift.y += drift.vy * dt
       if (!navigated && t >= NAVIGATE) {
         navigated = true
+        document.documentElement.classList.remove('ride-over')
         onNavigate()
       }
-      draw()
+      if (!navigated && t > 0.35) document.documentElement.classList.add('ride-over')
+      draw(due(now))
       if (t >= END) onDone()
       else frame = requestAnimationFrame(tick)
     }
@@ -221,7 +227,7 @@ export default function SpaceRide({ onNavigate, onDone }) {
     skipButton.addEventListener('click', skip)
     return () => {
       cancelAnimationFrame(frame)
-      document.documentElement.classList.remove('intro-playing')
+      document.documentElement.classList.remove('intro-playing', 'ride-over')
       window.removeEventListener('resize', resize)
       window.removeEventListener('keydown', onKey)
       skipButton.removeEventListener('click', skip)

@@ -6,7 +6,6 @@ export const WHY = [
 
 // The poems, in the order the teleporter visits them. An empty line starts a new verse.
 //   scene: the moving background, from src/lib/scenes.js
-//   ink: 'dark' for dark letters on a bright scene
 //   gold: a word to pick out in gold
 export const POEMS = [
   {
@@ -173,7 +172,6 @@ step of life.`,
   },
   {
     scene: 'pink',
-    ink: 'dark',
     text: `The sky wore shades of pink tonight,
 as if the evening knew your name,
 and every drop upon the road

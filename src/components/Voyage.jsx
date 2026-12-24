@@ -29,6 +29,7 @@ export default function Voyage({ planet, onDone }) {
     let t = 0
     let last = null
     let landed = false
+    let drawn = 0 // the width it is drawn at; every other size is a scale of that, which costs nothing
     let frame = 0
 
     const draw = () => {
@@ -38,8 +39,7 @@ export default function Voyage({ planet, onDone }) {
       const slope = (k) => (1 - go) * (bend[k] - dock[k]) + go * (from[k] - bend[k])
       const tilt = clamp((Math.atan2(slope('y'), Math.abs(slope('x')) + 1) * 180) / Math.PI, -40, 40) * span(t, 0.1, 0.5)
       const turn = away < 0 ? Math.cos(Math.PI * span(t, 0, 0.3)) : 1
-      ship.style.width = `${dock.size}px`
-      ship.style.transform = `translate(${curve('x')}px, ${curve('y')}px) translate(-50%, -50%) scaleX(${turn}) rotate(${tilt}deg) scale(${mix(1, 0.07, go)})`
+      ship.style.transform = `translate3d(${curve('x')}px, ${curve('y')}px, 0) translate(-50%, -50%) scaleX(${turn}) rotate(${tilt}deg) scale(${mix(1, 0.07, go)})`
       ship.style.opacity = 1 - span(t, REACH - 0.08, REACH)
       const thrust = 0.45 + 0.8 * span(t, 0, 0.3) + Math.sin(t * 70) * 0.06
       flameRef.current.style.transform = `scale(${thrust}, ${0.7 + thrust * 0.3})`
@@ -54,8 +54,12 @@ export default function Voyage({ planet, onDone }) {
         world.style.opacity = 1 - span(k, 0.45, 0.95)
       }
       const size = from.size * (to.size / from.size) ** k
-      world.style.width = `${size}px`
-      world.style.transform = `translate(${mix(from.x, to.x, k) - size / 2}px, ${mix(from.y, to.y, k) - size / 2}px)`
+      const width = landed && to !== from ? Math.min(to.size, 900) : from.size
+      if (Math.abs(width - drawn) > 1) {
+        drawn = width
+        world.style.width = `${width}px`
+      }
+      world.style.transform = `translate3d(${mix(from.x, to.x, k) - size / 2}px, ${mix(from.y, to.y, k) - size / 2}px, 0) scale(${size / drawn})`
     }
 
     const tick = (now) => {
@@ -71,6 +75,7 @@ export default function Voyage({ planet, onDone }) {
     }
     const skip = (e) => { if (e.key === 'Escape') t = Math.max(t, REACH) }
 
+    ship.style.width = `${dock.size}px`
     draw()
     frame = requestAnimationFrame(tick)
     window.addEventListener('keydown', skip)
