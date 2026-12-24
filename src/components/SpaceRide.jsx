@@ -12,7 +12,7 @@ const ENTER = 2.8 // the ship reaches the portal, which then opens up
 const END = 3.7
 
 const BIG = 1.5 // he starts nearer the camera, then settles to cockpit size
-const SEATED = 78 // degrees that turn his falling pose into a sitting one
+const SEATED = 70 // degrees that turn his falling pose into sitting upright
 const TAU = Math.PI * 2
 
 const mix = (a, b, k) => a + (b - a) * k
@@ -20,7 +20,7 @@ const span = (t, from, to) => clamp((t - from) / (to - from))
 const easeOut = (k) => 1 - (1 - k) ** 3
 
 const shipSize = (w, h) => Math.min(w * 0.78, h * 0.75, 620)
-const portalAt = (w, h) => ({ x: w * 0.76, y: h * 0.32 })
+const portalAt = (w, h) => ({ x: w * 0.76, y: h * (w < h ? 0.34 : 0.4) })
 
 function shipAt(t, w, h) {
   const arrive = easeOut(span(t, 0.3, CATCH))
@@ -30,12 +30,14 @@ function shipAt(t, w, h) {
   const windUp = Math.sin(Math.PI * span(t, LAUNCH - 0.3, LAUNCH + 0.2))
   const go = span(t, LAUNCH, ENTER) ** 2.2
   const end = portalAt(w, h)
-  const bend = { x: w * 0.66, y: h * 0.66 }
+  const bend = { x: w * 0.6, y: hold.y } // level at first, then a gentle climb
   const curve = (k) => (1 - go) ** 2 * hold[k] + 2 * go * (1 - go) * bend[k] + go * go * end[k]
+  const slope = (k) => (1 - go) * (bend[k] - hold[k]) + go * (end[k] - bend[k])
+  const heading = (Math.atan2(slope('y'), slope('x')) * 180) / Math.PI
   return {
     x: curve('x') - (1 - arrive) * (hold.x + shipSize(w, h) * 0.7) - windUp * w * 0.04,
-    y: curve('y') + (1 - arrive) * h * 0.26 + bob * h * 0.07,
-    rotate: -20 * (1 - arrive) + bob * 5 - windUp * 5 - 26 * go,
+    y: curve('y') + (1 - arrive) * h * 0.06 + bob * h * 0.05,
+    rotate: Math.max(-32, heading) - 4 * (1 - arrive),
     scale: mix(1, 0.05, go),
     opacity: 1 - span(t, ENTER - 0.06, ENTER),
   }
@@ -175,7 +177,7 @@ function ShipBack({ flameRef }) {
       {/* Seat back and the dark inside of the cockpit */}
       <path d="M160 128C150 108 150 90 160 84C168 80 176 84 178 92L190 130Z" fill="#343862" />
       <path d="M160 122C190 108 280 108 310 122V140H160Z" fill="#14151f" />
-      <path d="M306 126L292 82M284 84L300 78" fill="none" stroke="#5d638f" strokeWidth="6" strokeLinecap="round" />
+      <path d="M304 126L287 78M278 80L296 75" fill="none" stroke="#5d638f" strokeWidth="6" strokeLinecap="round" />
     </svg>
   )
 }
@@ -239,7 +241,7 @@ export default function SpaceRide({ onNavigate, onDone }) {
       place(backRef.current, ship, size, (size * 260) / 480)
       place(frontRef.current, ship, size, (size * 260) / 480)
       place(boyRef.current, boyAt(t, w, h), size * 0.5 * BIG, size * 0.5 * BIG)
-      boyRef.current.style.setProperty('--hair', `${-55 * span(t, CATCH - 0.4, CATCH + 0.1)}deg`)
+      boyRef.current.style.setProperty('--seat', span(t, CATCH - 0.4, CATCH + 0.1))
       const thrust = 0.45 + 0.75 * span(t, LAUNCH - 0.1, LAUNCH + 0.25) + Math.sin(t * 70) * 0.06
       flameRef.current.style.transform = `scale(${thrust}, ${0.7 + thrust * 0.3})`
       skipButton.style.opacity = span(t, 0.3, 0.6) * (1 - span(t, ENTER, ENTER + 0.2))
@@ -267,8 +269,8 @@ export default function SpaceRide({ onNavigate, onDone }) {
       last = now
       t += dt
       const launch = span(t, LAUNCH, LAUNCH + 0.4)
-      drift.vy = mix(-1.5 * (1 - span(t, CATCH - 0.2, CATCH + 0.3)), 0.4, launch)
-      drift.vx = mix(-0.12, -2, launch)
+      drift.vy = -1.5 * (1 - span(t, CATCH - 0.2, CATCH + 0.3))
+      drift.vx = -2 * launch
       drift.x += drift.vx * dt
       drift.y += drift.vy * dt
       if (!navigated && t >= NAVIGATE) {
