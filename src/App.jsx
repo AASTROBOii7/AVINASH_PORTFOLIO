@@ -1,5 +1,5 @@
 import { MotionConfig } from 'framer-motion'
-import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import About from './components/About.jsx'
 import Contact from './components/Contact.jsx'
 import Education from './components/Education.jsx'
@@ -19,6 +19,7 @@ import TravelBlog from './components/TravelBlog.jsx'
 import Voyage from './components/Voyage.jsx'
 import { poemAt } from './data/poems.js'
 import { PLANETS } from './data/planets.js'
+import { prepareSky } from './lib/sky.js'
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -51,9 +52,21 @@ export default function App() {
     } else if (leftPortfolio.current) {
       leftPortfolio.current = false
       document.getElementById('about').scrollIntoView({ behavior: 'instant' })
+      if (!prefersReducedMotion()) document.getElementById('main').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: 'ease-out' })
       document.getElementById('know-me-better').focus({ preventScroll: true })
     }
   }, [route])
+
+  // Get the night sky ready in a quiet moment, before anyone sets off
+  useEffect(() => {
+    if (phase !== 'done') return
+    if (!window.requestIdleCallback) {
+      const timer = setTimeout(prepareSky, 1500)
+      return () => clearTimeout(timer)
+    }
+    const idle = window.requestIdleCallback(prepareSky, { timeout: 4000 })
+    return () => window.cancelIdleCallback(idle)
+  }, [phase])
 
   const open = useCallback(() => setPhase('opening'), [])
   const finish = useCallback(() => setPhase('done'), [])
@@ -81,7 +94,7 @@ export default function App() {
     const arriving = voyage !== null
     return (
       <MotionConfig reducedMotion="user">
-        {!poemAt(route) && <SpaceBackdrop key="sky" />}
+        {!poemAt(route) && <SpaceBackdrop key="sky" calm={riding || arriving} />}
         {!planet && <Planets key="planets" still={riding} leaving={voyage?.id} onChoose={startVoyage} />}
         {planet?.id === 'earth' && <TravelBlog key="earth" arriving={arriving} />}
         {planet?.id === 'literature' && <LiteraturePage key="literature" route={route} arriving={arriving} />}

@@ -42,13 +42,16 @@ const Quill = ({ x, y, scale, delay }) => (
   </g>
 )
 
+/** The scene is a stack of these. What sways has its own, so the dunes are painted only once. */
+const Sheet = ({ children }) => <svg className="lit-sheet" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">{children}</svg>
+
 const PAGES = [[8, 30, 1], [23, 62, 0.7], [39, 16, 0.6], [52, 44, 0.85], [63, 20, 1.1], [80, 50, 0.75], [92, 26, 0.95]]
 
 export default function LiteratureSurface() {
   return (
     <div className="lit-scene" data-landing aria-hidden="true">
       <div className="lit-moon"><Planet id="music" /></div>
-      <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+      <Sheet>
         <defs>
           <linearGradient id="srf-sky" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#2a1744" stopOpacity="0" /><stop offset="0.55" stopColor="#5b2c55" stopOpacity="0.55" /><stop offset="0.85" stopColor="#c9693f" stopOpacity="0.75" /><stop offset="1" stopColor="#ffc27a" />
@@ -74,9 +77,13 @@ export default function LiteratureSurface() {
         <rect y="420" width="1600" height="240" fill="url(#srf-haze)" />
         <path d={ground(far)} fill="url(#srf-far)" />
         <Writing height={far} rows={3} gap={16} size={2.4} opacity={0.4} />
+      </Sheet>
+      <Sheet>
         <Quill x={250} y={672} scale={0.62} delay={-1} />
         <Quill x={905} y={650} scale={0.42} delay={-2.4} />
         <Quill x={1460} y={690} scale={0.78} delay={-0.4} />
+      </Sheet>
+      <Sheet>
         <path d={ground(mid)} fill="url(#srf-mid)" />
         <Writing height={mid} rows={4} gap={22} size={3.4} opacity={0.45} />
         {/* A river of ink */}
@@ -84,8 +91,10 @@ export default function LiteratureSurface() {
         <path d="M792 706C850 720 850 736 800 752M640 800C690 820 640 850 600 880" fill="none" stroke="#aeb8ff" strokeOpacity="0.6" strokeWidth="3.5" strokeLinecap="round" />
         <path d={ground(near)} fill="url(#srf-near)" />
         <Writing height={near} rows={4} gap={26} size={4.6} opacity={0.5} />
+      </Sheet>
+      <Sheet>
         <Quill x={60} y={850} scale={1.05} delay={-1.7} />
-      </svg>
+      </Sheet>
       {PAGES.map(([left, top, scale], i) => (
         <span key={left} className="lit-page" style={{ left: `${left}%`, top: `${top}%`, scale, animationDelay: `${-i * 2.3}s`, animationDuration: `${11 + (i % 3) * 3}s` }}>
           <svg viewBox="0 0 40 50"><path d="M3 5L34 1L38 9L36 47L5 49Z" fill="#fff1d6" /><path d="M10 14L30 12M10 22L31 20M11 30L28 28M11 38L30 36" stroke="#6b4a35" strokeOpacity="0.65" strokeWidth="2" strokeLinecap="round" /></svg>
