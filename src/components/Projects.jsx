@@ -30,13 +30,13 @@ export default function Projects() {
             Real-time Indian Sign Language (ISL) to speech translation system built in two modes: a
             wearable glove (10 flex sensors, MPU6050 IMU, ESP32, Raspberry Pi 3B+ running a Random
             Forest classifier) and a webcam-based lightweight CNN with pyttsx3 text-to-speech. Built
-            at IIIT Kota under Dr. Vinita Tiwari (with Gouransh Sattavan).
+            at IIIT Kota under Dr. Vinita Tiwari.
           </p>
         </ProjectCard>
         <ProjectCard title="CampusPulse" stack={['React', 'Tailwind CSS', 'Supabase', 'Capacitor', 'Android']} demo={<LoanDemo />}>
           <p>
-            A student manager for the web and Android. It tracks attendance, repeats the tasks that
-            repeat, keeps the timetable, and nets out what you and your friends owe each other.
+            A student manager for the web and Android. It tracks attendance, sets up daily tasks, and
+            nets out what you and your friends owe each other, along with reports of the data.
           </p>
         </ProjectCard>
         <ProjectCard title="Def-Space Engineering Exploration" stack={['Aircraft design', 'Drone design', 'Helicopter design']} demo={<AirframeDemo />}>
