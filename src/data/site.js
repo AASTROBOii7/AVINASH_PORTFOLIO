@@ -17,25 +17,6 @@ export const sections = [
   { id: 'contact', label: 'Contact' },
 ]
 
-export const focus = [
-  {
-    title: 'Electronics and communication',
-    text: 'Signals, channels and the hardware underneath. This is my main focus.',
-  },
-  {
-    title: 'Python systems',
-    text: 'Simulation and plotting with NumPy and Matplotlib, and scripts that make theory testable.',
-  },
-  {
-    title: 'Networking',
-    text: 'TCP sockets, client and server programs, and catching errors on noisy channels.',
-  },
-  {
-    title: 'Full-stack and mobile',
-    text: 'Polished React apps, packaged for Android with Capacitor.',
-  },
-]
-
 // Add a `note` to either entry to show a line about your branch, dates or coursework.
 export const education = [
   {
