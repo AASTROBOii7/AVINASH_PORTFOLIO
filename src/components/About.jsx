@@ -1,25 +1,47 @@
-import { focus } from '../data/site.js'
+import { CircuitBoard, Compass, MapPin, Users } from 'lucide-react'
+import { spotlight } from '../lib/spotlight.js'
 import Reveal from './Reveal.jsx'
 import SectionHead from './SectionHead.jsx'
+
+const highlights = [
+  { Icon: MapPin, label: 'Based in', value: 'Bengaluru, India' },
+  { Icon: Compass, label: 'Mindset', value: 'Lifelong Learner & Explorer' },
+  { Icon: CircuitBoard, label: 'Craft', value: 'Electronics & Building Things' },
+  { Icon: Users, label: 'Energy', value: 'People-First & Leadership' },
+]
 
 export default function About() {
   return (
     <section className="section wrap about" id="about">
-      <SectionHead index="01" label="About" title="From the signal on the wire to the app in your hand" accent="signal on the wire">
+      <SectionHead index="01" label="About me" title="A bit about me" accent="about me">
         <p>
-          I’m a student at IIIT Kota and IIT Madras. My focus is electronics and communication engineering, and I like
-          following an idea all the way through: the physics, the code that models it, and the
-          product people end up using.
+          Originally from Bengaluru, I’m someone who loves exploring—whether that means traveling to new places across
+          India, diving into unfamiliar subjects, or picking up a brand-new hobby just to see where it leads.
+        </p>
+        <p>
+          At heart, I’m a builder who genuinely enjoys electronics and turning ideas into real, working things. Between
+          tinkering with circuits, coding, and exploring space and design, I thrive when I’m learning something new and
+          figuring out how it fits together.
+        </p>
+        <p>
+          Beyond the screen and workbench, I love meeting new people, swapping ideas, and bringing teams together.
+          Through campus clubs, councils, and collaborative projects, I’ve grown comfortable stepping into leadership
+          roles—keeping things organized, energized, and moving forward.
         </p>
       </SectionHead>
-      <dl className="focus">
-        {focus.map(({ title, text }, i) => (
-          <Reveal key={title} delay={i * 0.08}>
-            <dt>{title}</dt>
-            <dd>{text}</dd>
+      <div className="highlights">
+        {highlights.map(({ Icon, label, value }, i) => (
+          <Reveal key={label} className="card-slot" onPointerMove={spotlight} delay={i * 0.08}>
+            <div className="card highlight">
+              <Icon size={20} aria-hidden="true" />
+              <div>
+                <p className="muted">{label}</p>
+                <p>{value}</p>
+              </div>
+            </div>
           </Reveal>
         ))}
-      </dl>
+      </div>
     </section>
   )
 }
