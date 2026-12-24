@@ -19,7 +19,7 @@ export default function ParticleField({ active }) {
     const canvas = canvasRef.current
     const ctx = canvas.getContext('2d')
     const hero = document.getElementById('top')
-    const count = window.innerWidth < 700 ? 90 : 260
+    const count = window.innerWidth < 700 ? 130 : 380
     const points = Array.from({ length: count }, (_, i) => ({
       x: Math.random() * 2 - 1,
       y: Math.random() * 2 - 1,
@@ -64,10 +64,10 @@ export default function ParticleField({ active }) {
         if (x < -5 || x > w + 5 || y < edge || y > h + 5) continue
 
         const fade = Math.min(1, (y - edge) / FADE)
-        const alpha = Math.min(0.32, Math.max(0.08, (scale - 0.5) * 0.3)) * fade
+        const alpha = Math.min(0.55, Math.max(0.14, (scale - 0.5) * 0.55)) * fade
         ctx.fillStyle = `rgba(${p.color},${alpha.toFixed(3)})`
         ctx.beginPath()
-        ctx.arc(x, y, Math.min(1.8, 1.1 * scale), 0, Math.PI * 2)
+        ctx.arc(x, y, Math.min(2.2, 1.3 * scale), 0, Math.PI * 2)
         ctx.fill()
       }
     }
