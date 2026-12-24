@@ -221,6 +221,39 @@ main > .section::after {
   color: var(--muted); font-size: 0.875rem; line-height: 1.5; text-align: right;
 }
 .flow-note .num { display: inline-block; min-width: 3.2em; color: var(--cyan); }
+/* Formulas around the wing. FlowField draws it at 72% / 40% of the stage when wide and near the
+   top when narrow, so these spots stay above it, or below it and right of the copy. */
+.formulas { position: absolute; inset: 0; pointer-events: none; user-select: none; -webkit-user-select: none; }
+.formula {
+  position: absolute; display: none; white-space: nowrap;
+  color: rgba(165, 243, 252, 0.32); font: 400 0.625rem/1.4 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.05em;
+}
+.formula::before { content: ''; display: inline-block; width: 1.1rem; height: 1px; margin-right: 0.6rem; vertical-align: middle; background: linear-gradient(90deg, currentColor, transparent); }
+.formula sub { font-size: 0.75em; line-height: 0; }
+/* The monospace ½ reads as a % sign this small. */
+.formula .half { font-family: var(--body); font-size: 1.3em; line-height: 0; }
+@media (max-width: 699px) and (min-height: 800px) {
+  .formula-lift, .formula-ratio { display: block; }
+  .formula-lift { left: 1.25rem; top: calc(var(--nav) + 1rem); }
+  .formula-ratio { right: 1.25rem; top: calc(var(--nav) + 2.5rem); }
+}
+@media (min-width: 700px) { .formula { font-size: 0.75rem; } }
+@media (min-width: 700px) and (max-width: 919px) and (min-height: 720px) {
+  .formula-lift, .formula-bernoulli, .formula-reynolds { display: block; top: calc(var(--nav) + 1rem); }
+  .formula-lift { left: 1.25rem; }
+  .formula-bernoulli { left: 36%; }
+  .formula-reynolds { right: 1.25rem; }
+}
+@media (min-width: 920px) {
+  .formula:not(.formula-drag) { display: block; }
+  .formula-lift { left: 45%; top: 17%; }
+  .formula-bernoulli { left: 62%; top: 14%; }
+  .formula-reynolds { left: 83%; top: 19%; }
+  .formula-drag { left: 66%; top: 63%; }
+  .formula-aspect { left: 85%; top: 60%; }
+  .formula-ratio { left: 77%; top: 72%; }
+}
+@media (min-width: 1100px) { .formula-drag { display: block; } }
 .hero-copy { position: relative; padding-bottom: clamp(2rem, 7vh, 4.5rem); pointer-events: none; }
 .hero-copy .button { pointer-events: auto; }
 .hero h1 {

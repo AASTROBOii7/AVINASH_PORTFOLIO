@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { name } from '../data/site.js'
 import FlowField from './FlowField.jsx'
+import WingFormulas from './WingFormulas.jsx'
 
 export default function Hero({ revealed }) {
   return (
@@ -13,6 +14,7 @@ export default function Hero({ revealed }) {
         transition={revealed ? { duration: 1.7, ease: [0.16, 1, 0.3, 1] } : { duration: 0 }}
       >
         <FlowField active={revealed} />
+        <WingFormulas />
         <div className="hero-copy wrap">
           <h1 aria-label={name.join(' ')}>
             {name.map((word, i) => <span key={word} className={i === name.length - 1 ? 'accent' : undefined} aria-hidden="true">{word}</span>)}
