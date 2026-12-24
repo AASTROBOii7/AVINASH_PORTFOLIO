@@ -1,4 +1,4 @@
-import { ArrowRight, CircuitBoard, Compass, MapPin, Users } from 'lucide-react'
+import { ArrowRight, CircuitBoard, Compass, MapPin, Rocket, Users } from 'lucide-react'
 import { spotlight } from '../lib/spotlight.js'
 import Reveal from './Reveal.jsx'
 import SectionHead from './SectionHead.jsx'
@@ -43,7 +43,9 @@ export default function About({ onKnowMore }) {
         ))}
         <Reveal className="about-cta" delay={highlights.length * 0.08}>
           <a className="button" id="know-me-better" href="#/travel" onClick={onKnowMore}>
-            Know Me Better <ArrowRight size={18} aria-hidden="true" />
+            <Rocket className="cta-rocket" size={19} aria-hidden="true" />
+            Know Me Better
+            <ArrowRight className="cta-arrow" size={18} aria-hidden="true" />
           </a>
         </Reveal>
       </div>
