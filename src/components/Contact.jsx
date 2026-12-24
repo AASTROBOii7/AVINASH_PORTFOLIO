@@ -8,6 +8,7 @@ import { GitHubIcon, LinkedInIcon } from './BrandIcons.jsx'
 import Reveal from './Reveal.jsx'
 import SectionHead from './SectionHead.jsx'
 
+const year = new Date().getFullYear()
 const gmailCompose = `https://mail.google.com/mail/?view=cm&fs=1&to=${contact.email}&su=Hello%20Avinash%20-%20Portfolio%20Inquiry`
 
 export default function Contact() {
@@ -72,7 +73,7 @@ export default function Contact() {
           </Reveal>
         </div>
         <div className="footer-row">
-          <p>{name.join(' ')}</p>
+          <p>© {year} {name.join(' ')}. All rights reserved.</p>
           <a href="#top">Back to top</a>
         </div>
       </div>
