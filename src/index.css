@@ -779,87 +779,14 @@ html:has(.travel) body::before { content: none; }
 .ride-boy .sway-a { --from: calc(var(--dive, 0) * -62deg - 5deg); --to: calc(var(--dive, 0) * -62deg + 6deg); }
 .ride-boy .sway-b { --from: calc(var(--dive, 0) * 46deg + 3deg); --to: calc(var(--dive, 0) * 46deg - 4deg); }
 
-/* The ship, and the planets page ------------------------------------------ */
-
-.ship { position: relative; display: block; aspect-ratio: 480 / 260; }
-.ship > svg { position: absolute; inset: 0; }
-
-.travel[data-arriving] .page-planet { opacity: 0; }
-.planet { display: block; width: 100%; aspect-ratio: 1; }
-.planet svg, .planet canvas { display: block; width: 100%; height: 100%; overflow: visible; }
-.planet-orbit { transform-box: view-box; transform-origin: 150px 150px; animation: planet-orbit 28s linear infinite; }
-@keyframes planet-orbit { to { transform: rotate(360deg); } }
-@keyframes planet-float { from { transform: translateY(-6px); } to { transform: translateY(7px); } }
-
-.travel .hub { display: flex; flex-direction: column; width: min(100% - 2 * var(--gutter), 80rem); margin-inline: auto; padding-block: calc(var(--nav) + 1.75rem) 2.5rem; }
-.hub-head { text-align: center; transition: opacity 0.4s; }
-.travel .hub-head h1 { font-size: clamp(2.25rem, 4.4vw, 3.5rem); }
-.hub-head .label { margin-bottom: 0.75rem; }
-.hub-head .travel-intro { margin: 0.9rem auto 0; font-size: 1.0625rem; }
-.hub-space { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 1rem; justify-items: center; margin-top: 1.5rem; }
-.hub-ship { grid-column: 1 / -1; width: 13rem; margin-block: 1.75rem 0.5rem; }
-.hub-ship > .ship { animation: planet-float 2.6s ease-in-out infinite alternate; }
-.hub-ship[data-still] > .ship { animation: none; }
-.hub-planet { display: block; width: min(100%, 10.5rem); text-align: center; text-decoration: none; transition: opacity 0.4s; }
-.hub-planet:nth-of-type(3) { grid-column: 1 / -1; }
-.hub-body { display: block; animation: planet-float 4.5s ease-in-out infinite alternate; }
-.hub-planet:nth-of-type(2n) .hub-body { animation-duration: 5.4s; animation-direction: alternate-reverse; }
-.hub-planet .planet { transition: scale 0.5s var(--ease), filter 0.4s; }
-.hub-name { display: block; font: 500 1.1875rem/1.3 var(--display); letter-spacing: -0.02em; text-shadow: 0 1px 12px #04040a; }
-.hub-line { display: block; color: #aeb2c8; font-size: 0.875rem; line-height: 1.4; text-shadow: 0 1px 10px #04040a; }
-.hub-planet:hover .planet, .hub-planet:focus-visible .planet { scale: 1.08; filter: brightness(1.15); }
-.hub-planet:hover .hub-name { color: var(--cyan); }
-.hub-planet:focus-visible { border-radius: 1.25rem; }
-.hub-route { display: none; }
-/* Once a planet is chosen the voyage draws it and the ship, and the rest makes way */
-.hub[data-leaving] .hub-head, .hub[data-leaving] .hub-planet, .hub[data-leaving] .hub-route { opacity: 0; }
-/* Not visibility: the voyage's copies share these drawings' clip paths, and a hidden one clips everything away */
-.hub[data-leaving] .hub-ship, .hub[data-leaving] [data-chosen] .planet { opacity: 0; }
-@media (min-width: 900px) {
-  /* One wide arc with Earth at the top of it, and the ship alone in the open space beneath */
-  .travel .hub { width: min(100% - 2 * var(--gutter), 86rem); min-height: max(100svh, 43rem); padding-block: calc(var(--nav) + 1.5rem) 1rem; }
-  .hub-space { display: block; flex: 1; margin-top: 0; }
-  .hub-planet, .hub-ship { position: absolute; margin: 0; translate: -50% -50%; }
-  .hub-planet { width: clamp(8.5rem, min(12.5vw, 24svh), 11.5rem); }
-  .hub-planet:nth-of-type(3) { width: clamp(10rem, min(15vw, 29svh), 14rem); }
-  .hub-ship { left: 50%; top: 82%; width: clamp(11rem, 16vw, 15rem); }
-  .hub-planet:nth-of-type(1) { left: 8%; top: 72%; }
-  .hub-planet:nth-of-type(2) { left: 25%; top: 39%; }
-  .hub-planet:nth-of-type(3) { left: 50%; top: 30%; }
-  .hub-planet:nth-of-type(4) { left: 75%; top: 39%; }
-  .hub-planet:nth-of-type(5) { left: 92%; top: 72%; }
-  .hub-route { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transition: opacity 0.4s; }
-  .hub-route path { fill: none; stroke: rgba(160, 180, 255, 0.16); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
-}
-@media (min-width: 900px) and (hover: hover) {
-  .hub-line { opacity: 0; translate: 0 -4px; transition: opacity 0.3s, translate 0.4s var(--ease); }
-  .hub-planet:hover .hub-line, .hub-planet:focus-visible .hub-line { opacity: 1; translate: none; }
-}
-
-.voyage { position: fixed; inset: 0; z-index: 18; overflow: hidden; }
-.voyage-planet, .voyage-ship { position: absolute; top: 0; left: 0; will-change: transform; }
-.voyage-planet { transform-origin: 0 0; }
-.voyage .planet-orbit, .hub[data-leaving] .planet-orbit { animation-play-state: paused; }
-
-/* A planet's own page ------------------------------------------------------ */
-
-.world { width: min(100%, 24rem); margin-inline: auto; }
-.world-body { max-width: 46rem; margin: clamp(2rem, 6vw, 4rem) auto 0; }
-.world-soon {
-  padding: 2.5rem 1.5rem; border: 1px solid rgba(160, 175, 255, 0.16); border-radius: 1.25rem; background: rgba(10, 11, 28, 0.5); text-align: center;
-  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-}
-.world-soon h2 { font-size: 1.5rem; line-height: 1.3; }
-.world-soon p { margin-top: 0.75rem; color: #b4b7c9; }
-@media (min-width: 900px) { .world { width: min(40vw, 100svh - var(--nav) - 8rem, 31rem); } }
-
-/* Planet Literature -------------------------------------------------------- */
+/* Literature ---------------------------------------------------------------- */
 
 .lit-scene { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .lit-scene { animation: lit-in 0.6s ease-out both; }
 @keyframes lit-in { from { opacity: 0; } }
 .lit-sheet { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform; }
-.lit-moon { position: absolute; top: 13%; right: 9%; width: clamp(4.5rem, 9vw, 8.5rem); opacity: 0.85; }
+.lit-moon { position: absolute; top: 13%; right: 9%; width: clamp(4.5rem, 9vw, 8.5rem); }
+.lit-moon canvas { display: block; width: 100%; aspect-ratio: 1; }
 .lit-quill { animation: lit-sway 5s ease-in-out infinite alternate; }
 @keyframes lit-sway { from { transform: rotate(-3deg); } to { transform: rotate(4deg); } }
 .lit-page { position: absolute; width: 1.75rem; animation: lit-drift 12s ease-in-out infinite alternate; }
@@ -871,28 +798,33 @@ html:has(.travel) body::before { content: none; }
   max-width: 33rem; padding: clamp(1.4rem, 3vw, 2.25rem); border: 1px solid rgba(255, 220, 175, 0.22); border-radius: 1.5rem; background: rgba(24, 13, 32, 0.84); box-shadow: 0 30px 70px -30px #000;
 }
 .travel .lit-why .label { color: #ffd6a3; }
-.travel .lit h1 { font-size: clamp(2.25rem, 4.4vw, 3.5rem); }
+.travel .lit h1, .lit-why h2 { font-size: clamp(2.25rem, 4.4vw, 3.5rem); }
 .lit-why > p:not(.label) { margin-top: 1.1rem; color: #efe6f0; font-size: 1.0625rem; line-height: 1.7; }
 .lit-scene > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.lit-poem { animation: lit-rise 1s 0.25s ease-out both; }
-@keyframes lit-rise { from { opacity: 0; transform: translateY(1rem); } }
-.travel .lit-poem .label { color: #fff; font-size: 0.8125rem; opacity: 0.8; text-shadow: 0 1px 8px #04040a; }
-.lit-text {
-  max-height: calc(100svh - var(--nav) - 16.5rem); margin-top: 0.75rem; padding-block: 0.25rem 2.5rem; overflow-y: auto; overscroll-behavior: contain;
-  font: 400 1.1875rem/1.7 'STIX Two Text', Georgia, 'Times New Roman', serif; text-shadow: 0 1px 3px rgba(4, 4, 10, 0.8), 0 0 18px rgba(4, 4, 10, 0.65);
-  scrollbar-width: none; -webkit-mask-image: linear-gradient(#000 calc(100% - 3rem), transparent); mask-image: linear-gradient(#000 calc(100% - 3rem), transparent);
+/* All the room there is above the podium, or on a wide screen beside it. The words are sized to fit (src/lib/fit.js). */
+.lit { --podium: min(8rem, 14svh); }
+.lit-poem {
+  position: fixed; inset: calc(var(--nav) + 0.7rem) var(--gutter) calc(var(--podium) * 1.21 + 3.4rem); display: flex; flex-direction: column; gap: 0.4rem;
+  animation: lit-rise 1s 0.25s ease-out both;
 }
-.lit-text p + p { margin-top: 0.95lh; }
-/* A line too long for the screen goes on a little further in, so it still reads as one line */
-.lit-line { display: block; padding-left: 1.25em; text-indent: -1.25em; }
+@keyframes lit-rise { from { opacity: 0; transform: translateY(1rem); } }
+.travel .lit-poem .label { flex: none; margin: 0; color: #fff; font-size: 0.8125rem; opacity: 0.8; text-shadow: 0 1px 8px #04040a; }
+.lit-text {
+  flex: 1; min-height: 0; display: flex; align-items: flex-start; font-family: 'STIX Two Text', Georgia, 'Times New Roman', serif;
+  text-shadow: 0 1px 3px rgba(4, 4, 10, 0.8), 0 0 18px rgba(4, 4, 10, 0.65);
+}
+.lit-columns { display: flex; gap: 2.4em; }
+.lit-text p + p { margin-top: 0.8lh; }
+.lit-line { display: block; white-space: nowrap; }
 .lit-gold { color: #ffc84a; }
 @media (min-width: 900px) {
-  /* The words flow down the page itself, beside the podium */
-  .lit-poem { width: 63%; margin-block: auto; }
-  .lit-text { max-height: none; margin-top: 1.25rem; padding-block: 0; overflow: visible; font-size: clamp(1.375rem, 2.05vw, 1.875rem); line-height: 1.75; -webkit-mask-image: none; mask-image: none; }
+  .lit { --podium: clamp(11rem, min(17vw, 34svh), 16rem); }
+  .lit-poem { inset: calc(var(--nav) + 1.5rem) calc(26% + var(--podium) / 2 + 1.5rem) 1.5rem 4vw; gap: 1rem; }
+  .lit-text { align-items: center; }
+  .travel:has(.lit-poem) .nav-row { width: 92vw; }
 }
 
-.podium { position: fixed; z-index: 2; left: 50%; bottom: 0.75rem; width: 8rem; margin-left: -4rem; display: flex; flex-direction: column; align-items: center; text-align: center; text-decoration: none; }
+.podium { position: fixed; z-index: 2; left: 50%; bottom: 0.75rem; width: var(--podium); margin-left: calc(var(--podium) / -2); display: flex; flex-direction: column; align-items: center; text-align: center; text-decoration: none; }
 .podium svg { display: block; width: 100%; overflow: visible; }
 .podium-hint {
   display: inline-block; padding: 0.4rem 0.95rem; border: 1px solid rgba(91, 224, 245, 0.4); border-radius: 99px; background: rgba(6, 10, 26, 0.78);
@@ -907,7 +839,20 @@ html:has(.travel) body::before { content: none; }
 .podium:focus-visible { border-radius: 1rem; }
 @media (min-width: 900px) {
   .travel .lit { display: flex; flex-direction: column; justify-content: center; padding-block: calc(var(--nav) + 2.5rem) 5rem; }
-  .podium { left: 74%; bottom: 5svh; width: clamp(11rem, min(17vw, 34svh), 16rem); margin-left: 0; translate: -50% 0; }
+  .podium { left: 74%; bottom: 5svh; margin-left: 0; translate: -50% 0; }
+}
+
+/* The ground at the foot of the travel page. Space deepens into its dusk, so scrolling down is the landing. */
+.travel .travel-down { padding-bottom: 0; }
+.lit-land { position: relative; isolation: isolate; margin-top: var(--section); }
+.lit-land .lit-scene {
+  position: absolute; animation: none; content-visibility: auto; /* off screen it costs nothing */
+  background: linear-gradient(rgba(42, 23, 68, 0), rgba(91, 44, 85, 0.55) 39%, rgba(201, 105, 63, 0.75) 60%, #ffc27a 71%);
+}
+.lit-land .podium { position: absolute; }
+@media (max-width: 899px) {
+  .travel .lit-land { padding-top: 13rem; } /* open sky above the card, with Earth in it */
+  .lit-land .lit-moon { top: 5.5rem; }
 }
 
 /* Teleporting: a ray rises from the podium, its light fills the screen, and clears once the next place is there.
@@ -924,4 +869,4 @@ html:has(.travel) body::before { content: none; }
 @keyframes beam-clear { to { opacity: 0; } }
 @media (min-width: 900px) { .beam { --x: 74%; } .beam-ray { bottom: 28svh; } }
 
-@media (prefers-reduced-motion: reduce) { .planet-orbit, .hub-body, .hub-ship > .ship, .lit-quill, .lit-page, .lit-scene, .lit-poem, .podium-glow { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .lit-quill, .lit-page, .lit-scene, .lit-poem, .podium-glow { animation: none; } }

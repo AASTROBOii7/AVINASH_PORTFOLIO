@@ -11,15 +11,12 @@ import Navbar from './components/Navbar.jsx'
 import ParticleField from './components/ParticleField.jsx'
 import Projects from './components/Projects.jsx'
 import Skills from './components/Skills.jsx'
-import PlanetPage from './components/PlanetPage.jsx'
-import Planets from './components/Planets.jsx'
 import SpaceBackdrop from './components/SpaceBackdrop.jsx'
 import SpaceRide from './components/SpaceRide.jsx'
 import TravelBlog from './components/TravelBlog.jsx'
-import Voyage from './components/Voyage.jsx'
 import { poemAt } from './data/poems.js'
-import { PLANETS } from './data/planets.js'
 import { prepareSky } from './lib/sky.js'
+import { SURFACE, TRAVEL, useTeleport } from './lib/useTeleport.js'
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -27,8 +24,8 @@ const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
 // The pages out in space; any other hash is the portfolio.
 const spaceRoute = () => {
   const { hash } = window.location
-  const known = hash === '#/planets' || PLANETS.some((p) => p.href === hash) || poemAt(hash)
-  return known ? hash : null
+  if (/^#\/(planets|music|sport|hobbies)$/.test(hash)) return TRAVEL // links from when there were more planets
+  return hash === TRAVEL || hash === SURFACE || poemAt(hash) ? hash : null
 }
 const onHashChange = (notify) => {
   window.addEventListener('hashchange', notify)
@@ -41,14 +38,15 @@ export default function App() {
   const [phase, setPhase] = useState(() => (prefersReducedMotion() || spaceRoute() ? 'done' : 'playing'))
   const route = useSyncExternalStore(onHashChange, spaceRoute)
   const [riding, setRiding] = useState(false)
-  const [voyage, setVoyage] = useState(null) // the planet the ship is flying to
+  const { stage, teleport } = useTeleport(route)
   const leftPortfolio = useRef(false)
 
-  // Open each page in space at its top, and come back to the button that led there.
+  // Open each page in space at its top (Literature is the foot of the travel page), and come back to the button that led there.
   useLayoutEffect(() => {
     if (route) {
       leftPortfolio.current = true
-      window.scrollTo({ top: 0, behavior: 'instant' })
+      if (route === SURFACE) document.getElementById('literature').scrollIntoView({ block: 'end', behavior: 'instant' })
+      else window.scrollTo({ top: 0, behavior: 'instant' })
     } else if (leftPortfolio.current) {
       leftPortfolio.current = false
       document.getElementById('about').scrollIntoView({ behavior: 'instant' })
@@ -75,31 +73,26 @@ export default function App() {
     setPhase('playing')
   }
 
-  const goToPlanets = useCallback(() => { window.location.hash = '#/planets' }, [])
+  const goToTravel = useCallback(() => { window.location.hash = TRAVEL }, [])
   const endRide = useCallback(() => setRiding(false), [])
-  const endVoyage = useCallback(() => setVoyage(null), [])
-  // The links still work by themselves: for reduced motion, and for opening in a new tab.
-  const animates = (e) => {
-    if (prefersReducedMotion() || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return false
+  // The link still works by itself: for reduced motion, and for opening in a new tab.
+  const startRide = (e) => {
+    if (prefersReducedMotion() || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
     e.preventDefault()
-    return true
+    setRiding(true)
   }
-  const startRide = (e) => { if (animates(e)) setRiding(true) }
-  const startVoyage = (e, planet) => { if (animates(e) && !voyage && !riding) setVoyage(planet) }
   // Keyed, so the ride carries on while the page beneath it changes.
-  const ride = riding && <SpaceRide key="ride" onNavigate={goToPlanets} onDone={endRide} />
+  const ride = riding && <SpaceRide key="ride" onNavigate={goToTravel} onDone={endRide} />
 
   if (route) {
-    const planet = PLANETS.find((p) => p.href === route || route.startsWith(`${p.href}/`))
-    const arriving = voyage !== null
+    const poem = poemAt(route)
     return (
       <MotionConfig reducedMotion="user">
-        {!poemAt(route) && <SpaceBackdrop key="sky" calm={riding || arriving} />}
-        {!planet && <Planets key="planets" still={riding} leaving={voyage?.id} onChoose={startVoyage} />}
-        {planet?.id === 'earth' && <TravelBlog key="earth" arriving={arriving} />}
-        {planet?.id === 'literature' && <LiteraturePage key="literature" route={route} arriving={arriving} />}
-        {planet && !['earth', 'literature'].includes(planet.id) && <PlanetPage key={planet.id} planet={planet} arriving={arriving} />}
-        {voyage && <Voyage key="voyage" planet={voyage} onDone={endVoyage} />}
+        {!poem && <SpaceBackdrop key="sky" calm={riding || stage === 'out'} />}
+        {poem
+          ? <LiteraturePage key="literature" poem={poem} stage={stage} teleport={teleport} />
+          : <TravelBlog key="travel" arriving={riding} stage={stage} teleport={teleport} />}
+        {stage && <div key="beam" className="beam" data-stage={stage} aria-hidden="true"><span className="beam-light" /><span className="beam-ray" /></div>}
         {ride}
       </MotionConfig>
     )

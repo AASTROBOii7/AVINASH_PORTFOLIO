@@ -153,7 +153,7 @@ export default function Globe({ regions, still, note, children }) {
           <p className="globe-hint muted">Drag the globe to turn it, or pick a place.</p>
         </div>
         {/* The list below says the same thing in words. */}
-        <canvas ref={canvasRef} className="globe page-planet" aria-hidden="true" />
+        <canvas ref={canvasRef} className="globe" aria-hidden="true" />
       </div>
 
       <section className="travel-note">{note}</section>

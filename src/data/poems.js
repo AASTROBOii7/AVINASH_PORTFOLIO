@@ -1,4 +1,4 @@
-/** Why poetry matters, shown on the surface of planet Literature. */
+/** Why poetry matters, shown on the ground of Literature, below the globe. */
 export const WHY = [
   'Some feelings are too big to say out loud, so I write them down. Poetry gave me a quiet place to set a thought down, turn it over and finally understand it.',
   'It taught me to slow down, to notice small things, and to be honest in a few words when many would only hide the truth.',

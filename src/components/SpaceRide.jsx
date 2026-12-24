@@ -1,17 +1,20 @@
 import { useLayoutEffect, useRef } from 'react'
+import { HOME, REGIONS } from '../data/travel.js'
+import { drawGlobe, RADIUS } from '../lib/globe.js'
 import { clamp, easeAperture } from './intro/fall.js'
 import FallingBoy from './intro/FallingBoy.jsx'
 import { pace } from '../lib/pace.js'
 import { ShipBack, ShipFront } from './Ship.jsx'
 
-// The ride out to the planets, in seconds. Everything is a function of time,
-// so the boy, the ship and its trail always agree.
+// The ride to the travel page, in seconds. Everything is a function of time,
+// so the boy, the ship, its trail and Earth always agree.
 const CATCH = 1.2 // he is all the way in, and the canopy shuts over him
 const NAVIGATE = 1.55 // the page changes, still hidden behind the ride
 const LAUNCH = 1.85
-const DOCK = 3.3 // the ship is exactly where the planets page keeps its own
-const FADE = 3.0 // space gives way to that page
-const END = 3.7
+const EARTH = 1.4 // Earth comes into sight
+const ENTER = 2.9 // the ship reaches it, and we follow it in
+const FADE = 3.9 // Earth now covers the page's globe, so space can fade away
+const END = 4.3
 
 const INSIDE = 0.3 // he starts nearer the camera, and is this much smaller once aboard
 const UPRIGHT = 66 // degrees that turn him from lying on his back to feet first
@@ -23,28 +26,26 @@ const easeOut = (k) => 1 - (1 - k) ** 3
 
 const shipSize = (w, h) => Math.min(w * 0.78, h * 0.75, 620)
 
-/** Where the planets page has its ship. A guess, until that page is there. */
-function findDock(w, h) {
-  const box = document.querySelector('.hub-ship')?.getBoundingClientRect()
-  if (!box) return { x: w * 0.5, y: h * 0.7, width: shipSize(w, h) * 0.45 }
-  return { x: box.left + box.width / 2, y: box.top + box.height / 2, width: box.width }
-}
+const earthAt = (w, h) => ({ x: w * 0.76, y: h * (w < h ? 0.34 : 0.4) })
 
-function shipAt(t, w, h, dock) {
+function shipAt(t, w, h) {
   const arrive = easeOut(span(t, 0.3, CATCH))
   const hold = { x: w * 0.42, y: h * 0.58 }
   const since = Math.max(0, t - CATCH)
   const bob = Math.sin(since * 9) * Math.exp(-since * 4) // his weight landing
   const windUp = Math.sin(Math.PI * span(t, LAUNCH - 0.3, LAUNCH + 0.2))
-  const go = easeAperture(span(t, LAUNCH, DOCK))
-  const bend = { x: w * 0.98, y: h * 0.2 } // a wide sweep through space
-  const curve = (k) => (1 - go) ** 2 * hold[k] + 2 * go * (1 - go) * bend[k] + go * go * dock[k]
+  const go = span(t, LAUNCH, ENTER) ** 2.2
+  const end = earthAt(w, h)
+  const bend = { x: w * 0.6, y: hold.y } // level at first, then a gentle climb
+  const curve = (k) => (1 - go) ** 2 * hold[k] + 2 * go * (1 - go) * bend[k] + go * go * end[k]
+  const slope = (k) => (1 - go) * (bend[k] - hold[k]) + go * (end[k] - bend[k])
+  const heading = (Math.atan2(slope('y'), slope('x')) * 180) / Math.PI
   return {
     x: curve('x') - (1 - arrive) * (hold.x + shipSize(w, h) * 0.7) - windUp * w * 0.04,
     y: curve('y') + (1 - arrive) * h * 0.06 + bob * h * 0.05,
-    rotate: -14 * Math.sin(Math.PI * go) - 4 * (1 - arrive),
-    scale: mix(1, dock.width / shipSize(w, h), go),
-    opacity: 1,
+    rotate: Math.max(-32, heading) - 4 * (1 - arrive),
+    scale: mix(1, 0.05, go),
+    opacity: 1 - span(t, ENTER - 0.06, ENTER),
   }
 }
 
@@ -56,9 +57,9 @@ function onShip(ship, size, px, py) {
   return { x: ship.x + dx * Math.cos(a) - dy * Math.sin(a), y: ship.y + dx * Math.sin(a) + dy * Math.cos(a) }
 }
 
-function boyAt(t, w, h, dock) {
+function boyAt(t, w, h) {
   const size = shipSize(w, h)
-  const ship = shipAt(Math.max(t, CATCH), w, h, dock)
+  const ship = shipAt(Math.max(t, CATCH), w, h)
   const seat = onShip(ship, size, 238, 166) // below the rim, hidden by the hull
   const k = span(t, 0, CATCH)
   return {
@@ -98,15 +99,38 @@ function drawSky(ctx, { w, h, t, stars, drift }) {
   }
 }
 
-function drawTrail(ctx, { w, h, t, dock }) {
+/** Earth, far off at first. Once the ship is there it swells onto the page's own globe. */
+function drawEarth(ctx, { w, h, t }) {
+  const shown = span(t, EARTH, EARTH + 0.4)
+  if (!shown) return
+  const box = document.querySelector('.globe')?.getBoundingClientRect()
+  const start = earthAt(w, h)
+  const to = box ? { x: box.left + box.width / 2, y: box.top + box.height / 2, r: box.width * RADIUS, size: box.width } : { ...start, r: h * 0.3, size: h }
+  const k = easeAperture(span(t, ENTER - 0.1, FADE))
+  const far = Math.min(w, h) * mix(0.03, 0.11, easeOut(span(t, EARTH, ENTER)))
+  ctx.globalAlpha = shown
+  drawGlobe(ctx, {
+    x: mix(start.x, to.x, k),
+    y: mix(start.y, to.y, k),
+    r: far * (to.r / far) ** k,
+    lat: HOME.lat,
+    lon: HOME.lon - 90 * (1 - easeOut(span(t, EARTH, FADE))),
+    regions: REGIONS,
+    names: 0, // the page's globe brings in its own
+    size: to.size,
+  })
+  ctx.globalAlpha = 1
+}
+
+function drawTrail(ctx, { w, h, t }) {
   const size = shipSize(w, h)
-  const fade = 1 - span(t, FADE, DOCK)
+  const fade = 1 - span(t, ENTER, ENTER + 0.25)
   if (fade <= 0) return
   const steps = 26
   let previous = null
   ctx.lineCap = 'butt'
   for (let i = 0; i <= steps; i++) {
-    const ship = shipAt(t - i * 0.018, w, h, dock)
+    const ship = shipAt(Math.min(t, ENTER) - i * 0.018, w, h)
     const at = onShip(ship, size, 34, 153)
     if (previous) {
       ctx.strokeStyle = `rgba(${mix(150, 124, i / steps)},${mix(236, 131, i / steps)},252,${fade * 0.55 * (1 - i / steps) ** 1.5})`
@@ -122,7 +146,7 @@ function drawTrail(ctx, { w, h, t, dock }) {
   // A ring of light as he lands
   const ring = span(t, CATCH, CATCH + 0.55)
   if (ring > 0 && ring < 1) {
-    const seat = onShip(shipAt(t, w, h, dock), size, 235, 118)
+    const seat = onShip(shipAt(t, w, h), size, 235, 118)
     ctx.strokeStyle = `rgba(190,245,255,${(1 - ring) * 0.8})`
     ctx.lineWidth = 2.5 * (1 - ring) + 0.5
     ctx.beginPath()
@@ -131,7 +155,7 @@ function drawTrail(ctx, { w, h, t, dock }) {
   }
 }
 
-/** `onNavigate` must show the planets page beneath; `onDone` unmounts the ride. */
+/** `onNavigate` must show the travel page beneath; `onDone` unmounts the ride. */
 export default function SpaceRide({ onNavigate, onDone }) {
   const canvasRef = useRef(null)
   const backRef = useRef(null)
@@ -160,21 +184,21 @@ export default function SpaceRide({ onNavigate, onDone }) {
 
     const draw = (sky = true) => {
       const size = shipSize(w, h)
-      const dock = findDock(w, h)
-      const ship = shipAt(t, w, h, dock)
+      const ship = shipAt(t, w, h)
       if (sky) {
         drawSky(ctx, { w, h, t, stars, drift })
-        drawTrail(ctx, { w, h, t, dock })
+        drawEarth(ctx, { w, h, t })
+        drawTrail(ctx, { w, h, t })
       }
       place(backRef.current, ship, size, (size * 260) / 480)
       place(frontRef.current, ship, size, (size * 260) / 480)
-      place(boyRef.current, boyAt(t, w, h, dock), size * 0.75, size * 0.75)
+      place(boyRef.current, boyAt(t, w, h), size * 0.75, size * 0.75)
       if (t < 1) boyRef.current.style.setProperty('--dive', easeOut(span(t, 0.3, 0.85)))
       canopyRef.current.style.transform = `rotate(${-62 * (1 - easeAperture(span(t, CATCH - 0.05, CATCH + 0.3)))}deg)`
-      const thrust = 0.45 + 0.75 * span(t, LAUNCH - 0.1, LAUNCH + 0.25) * (1 - span(t, DOCK - 0.5, DOCK)) + Math.sin(t * 70) * 0.06
+      const thrust = 0.45 + 0.75 * span(t, LAUNCH - 0.1, LAUNCH + 0.25) + Math.sin(t * 70) * 0.06
       flameRef.current.style.transform = `scale(${thrust}, ${0.7 + thrust * 0.3})`
       canvas.style.opacity = 1 - span(t, FADE, END)
-      skipButton.style.opacity = span(t, 0.3, 0.6) * (1 - span(t, FADE, FADE + 0.2))
+      skipButton.style.opacity = span(t, 0.3, 0.6) * (1 - span(t, ENTER, ENTER + 0.2))
     }
 
     const resize = () => {
@@ -199,7 +223,7 @@ export default function SpaceRide({ onNavigate, onDone }) {
       const dt = last === null ? 0 : Math.min(now - last, 50) / 1000
       last = now
       t += dt
-      const launch = span(t, LAUNCH, LAUNCH + 0.4) * (1 - span(t, DOCK - 0.5, DOCK))
+      const launch = span(t, LAUNCH, LAUNCH + 0.4)
       drift.vy = -1.5 * (1 - span(t, CATCH - 0.2, CATCH + 0.3))
       drift.vx = -2 * launch
       drift.x += drift.vx * dt
@@ -216,7 +240,7 @@ export default function SpaceRide({ onNavigate, onDone }) {
     }
 
     // Skipping goes straight to the approach.
-    const skip = () => { t = Math.max(t, FADE - 0.05) }
+    const skip = () => { t = Math.max(t, ENTER - 0.05) }
     const onKey = (e) => e.key === 'Escape' && skip()
 
     resize()

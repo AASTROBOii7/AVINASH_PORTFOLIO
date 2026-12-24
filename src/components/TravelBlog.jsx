@@ -1,9 +1,12 @@
 import { REGIONS } from '../data/travel.js'
 import Globe from './Globe.jsx'
+import LiteratureSurface from './LiteratureSurface.jsx'
 import SpacePage from './SpacePage.jsx'
 
 const states = REGIONS[0].places.length
 const countries = 1 + REGIONS.slice(1).reduce((sum, r) => sum + r.places.length, 0)
+
+const PORTFOLIO = { href: '#about', label: 'Back to Portfolio' }
 
 const NOTE = (
   <>
@@ -19,17 +22,20 @@ const NOTE = (
   </>
 )
 
-/** `arriving`: the ship is still landing its Earth on this page's globe. */
-export default function TravelBlog({ arriving }) {
+/** The globe, and further down the ground of Literature. `arriving`: the ship is still landing its Earth on this page's globe. */
+export default function TravelBlog({ arriving, stage, teleport }) {
   return (
-    <SpacePage title="Places I’ve Been" arriving={arriving}>
-      <Globe regions={REGIONS} still={arriving} note={NOTE}>
-        <p className="label">Beyond everything here are</p>
-        <h1>Places I’ve <span className="accent">Been</span></h1>
-        <p className="travel-intro">
-          {countries} countries and {states} states and union territories across India.
-        </p>
-      </Globe>
+    <SpacePage title="Places I’ve Been" back={PORTFOLIO} className="travel-down">
+      <div className="wrap">
+        <Globe regions={REGIONS} still={arriving} note={NOTE}>
+          <p className="label">Beyond everything here are</p>
+          <h1>Places I’ve <span className="accent">Been</span></h1>
+          <p className="travel-intro">
+            {countries} countries and {states} states and union territories across India.
+          </p>
+        </Globe>
+      </div>
+      <LiteratureSurface stage={stage} teleport={teleport} />
     </SpacePage>
   )
 }

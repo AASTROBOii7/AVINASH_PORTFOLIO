@@ -71,9 +71,9 @@ const foot = ({ w, h, podium, tall }, rise = 0.12) => (x) => h * (1 - rise * Mat
 
 /** Darkens the side the poem is on, so that it can be read. */
 function shade(ctx, { w, h, tall }, alpha, color = '5,6,14') {
-  const g = tall ? ctx.createLinearGradient(0, 0, 0, h * 0.85) : ctx.createLinearGradient(0, 0, w * 0.62, 0)
+  const g = tall ? ctx.createLinearGradient(0, 0, 0, h * 0.85) : ctx.createLinearGradient(0, 0, w * 0.7, 0)
   g.addColorStop(0, `rgba(${color},${alpha})`)
-  g.addColorStop(0.6, `rgba(${color},${alpha * 0.85})`)
+  g.addColorStop(0.68, `rgba(${color},${alpha * 0.85})`)
   g.addColorStop(1, `rgba(${color},0)`)
   ctx.fillStyle = g
   ctx.fillRect(0, 0, w, h)
@@ -165,7 +165,7 @@ function dusk(g) {
   const front = layer(g, (ctx) => {
     land(ctx, g, (x) => horizon - u * (0.5 + 1.1 * rnd(Math.floor(x / 26)) * (0.4 + 0.6 * Math.sin(x / 170) ** 2)), '#070609')
     const pole = tall ? left * 0.75 : left
-    lamp(ctx, pole, h * 0.95, h * (tall ? 0.3 : 0.62), u * 5, '#09080b')
+    lamp(ctx, pole, h * 0.95, h * (tall ? 0.16 : 0.62), u * 5, '#09080b')
   })
   const field = grass(g, (x) => horizon + (x % 7), w / 7, u * 5, ['#070609', '#0c090a'])
   const stars = makeStars(g, 90, 0.6)
@@ -193,9 +193,9 @@ function dusk(g) {
     })
     front(ctx)
     const pole = (tall ? left * 0.75 : left) + u * 5
-    const py = h * 0.95 - h * (tall ? 0.3 : 0.62)
+    const py = h * 0.95 - h * (tall ? 0.16 : 0.62)
     const hum = 0.92 + 0.08 * Math.sin(t * 2.3)
-    glow(ctx, pole, py, u * 26, '170,215,120', 0.24 * hum)
+    glow(ctx, pole, py, u * (tall ? 14 : 26), '170,215,120', 0.24 * hum)
     glow(ctx, pole, py, u * 6, '225,255,170', 0.95 * hum)
     ctx.fillStyle = '#fbffe9'
     dot(ctx, pole, py, u * 0.9)
@@ -243,8 +243,8 @@ function trawler(ctx, x, y, size, tilt) {
 /** 2. The sun meets the waves, the last ship leaves, the moon comes up, and someone waits. */
 function sea(g) {
   const { w, h, u, left, right, podium, tall } = g
-  const horizon = h * (tall ? 0.66 : 0.56)
-  const sunX = tall ? w * 0.7 : podium
+  const horizon = h * (tall ? 0.79 : 0.56)
+  const sunX = tall ? w * 0.84 : podium
   const stars = makeStars(g, 170, horizon / h)
   const DAY = [[70, 112, 142], [150, 174, 184], [38, 104, 116], [12, 56, 64]]
   const SET = [[52, 48, 92], [238, 132, 84], [92, 74, 98], [14, 34, 52]]
@@ -322,7 +322,7 @@ function sea(g) {
 /** 3. A crescent, tilted like a smile, and the gold stars around it. */
 function crescent(g) {
   const { w, h, u, podium, tall } = g
-  const [mx, my, r] = tall ? [w * 0.85, h * 0.77, w * 0.12] : [podium, h * 0.27, u * 17]
+  const [mx, my, r] = tall ? [w * 0.85, h * 0.86, w * 0.11] : [podium, h * 0.27, u * 17]
   const box = r * 2.4
   const moon = layer({ w: box, h: box, dpr: g.dpr }, (ctx) => {
     ctx.translate(box / 2, box / 2)
@@ -608,13 +608,12 @@ function meadow(g) {
     ctx.fillRect(0, horizon, w, h)
     glow(ctx, podium, h * 0.9, u * 24, '255,206,110', 0.12 * (1 - down))
     shade(ctx, g, 0.62, '14,12,16')
-    if (tall) {
-      ctx.save()
-      ctx.beginPath(); ctx.rect(0, 0, w, horizon - u * 2.5); ctx.clip()
-      ctx.fillStyle = '#fffbe6'
-      dot(ctx, sunX, y, u * 5.4)
-      ctx.restore()
-    }
+    // The sun itself is never dimmed
+    ctx.save()
+    ctx.beginPath(); ctx.rect(0, 0, w, horizon - u * 2.5); ctx.clip()
+    ctx.fillStyle = '#fffbe6'
+    dot(ctx, sunX, y, u * 5.4)
+    ctx.restore()
   }
 }
 
@@ -654,7 +653,7 @@ function butterfly(ctx, x, y, size, flap, angle) {
 /** 7. A dark garden, until a butterfly brings the light and the flowers open around it. */
 function garden(g) {
   const { w, h, u, podium, tall } = g
-  const top = h * (tall ? 0.66 : 0.5)
+  const top = h * (tall ? 0.76 : 0.5)
   const back = layer(g, (ctx) => {
     sky(ctx, g, [0, '#05080a'], [top / h, '#0f1a12'], [1, '#050a05'])
     glow(ctx, w * 0.62, 0, h * 0.8, '110,150,120', 0.16)
@@ -1003,7 +1002,7 @@ function frond({ dpr }, x, y, len, angle, curl, color) {
 /** 11. The moon turns blue, then red, behind the ferns, while a small gold light plays below. */
 function fairy(g) {
   const { w, h, u, podium, left, right, tall } = g
-  const [mx, my, r] = tall ? [w * 0.86, h * 0.72, u * 4] : [podium, h * 0.27, u * 7]
+  const [mx, my, r] = tall ? [w * 0.86, h * 0.83, u * 4] : [podium, h * 0.27, u * 7]
   const back = layer(g, (ctx) => {
     sky(ctx, g, [0, '#080820'], [0.6, '#14123a'], [1, '#0b0a1c'])
     for (let i = 0; i < 40; i++) glow(ctx, rnd(i) * w, h * (0.75 - rnd(i) * 0.5 + 0.2 * rnd(i + 0.5)), u * (10 + 22 * rnd(i + 0.7)), i % 2 ? '70,80,200' : '130,60,170', 0.07)
@@ -1021,7 +1020,7 @@ function fairy(g) {
   const tints = [[235, 232, 255], [110, 165, 255], [255, 84, 74], [235, 232, 255]]
   const path = (t) => [
     tall ? w * (0.5 + 0.42 * Math.sin(t * 0.41)) : mix(left, right, 0.5 + 0.5 * Math.sin(t * 0.41)),
-    h * (tall ? 0.74 : 0.6) + Math.sin(t * 0.93) * h * (tall ? 0.05 : 0.13) + Math.sin(t * 2.2) * u * 1.6,
+    h * (tall ? 0.85 : 0.6) + Math.sin(t * 0.93) * h * (tall ? 0.04 : 0.13) + Math.sin(t * 2.2) * u * 1.6,
   ]
   const drift = (ctx, stars, by, t) => { ctx.save(); const s = (t * by) % w; ctx.translate(-s, 0); drawStars(ctx, stars, t); ctx.translate(w, 0); drawStars(ctx, stars, t); ctx.restore() }
   return (ctx, t) => {
@@ -1069,8 +1068,8 @@ function starfall(g) {
   const stars = makeStars(g, 280, 0.9, 40)
   const clouds = many(tall ? 8 : 12, (i) => ({ x: rnd(i + 3), y: h * mix(0.5, 0.86, rnd(i + 13)), r: u * (24 + 24 * rnd(i + 23)), speed: 0.003 + 0.004 * rnd(i + 33) }))
   // The apparition, in units of its own height, seen from the front with its head a little bowed
-  const S = u * (tall ? 23 : 42)
-  const [cx, cy] = tall ? [w * 0.14, h * 0.675] : [podium, h * 0.09]
+  const S = u * (tall ? 18 : 42)
+  const [cx, cy] = tall ? [w * 0.165, h * 0.795] : [podium, h * 0.09]
   const P = ([x, y]) => [cx + x * S, cy + y * S]
   const curve = (a, b, c, d) => (k) => { const m = 1 - k; return [0, 1].map((i) => m ** 3 * a[i] + 3 * m * m * k * b[i] + 3 * m * k * k * c[i] + k ** 3 * d[i]) }
   // Veil down the left, over the crown and down the right; the face; the shoulders
