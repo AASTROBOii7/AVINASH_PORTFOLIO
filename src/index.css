@@ -670,8 +670,38 @@ main > .section::after {
 /* About CTA and travel page ---------------------------------------------- */
 
 .about-cta { grid-column: 1 / -1; margin-top: 0.5rem; }
-.about-cta .button { width: 100%; justify-content: center; }
-.about-cta .button:hover svg { transform: translateX(4px); }
+.about-cta .button {
+  /* A light circles the edge, a sheen crosses now and then, and the glow breathes */
+  position: relative; isolation: isolate; overflow: hidden; width: 100%; min-height: 3.5rem; justify-content: center;
+  border: 1.5px solid transparent; font-size: 1.0625rem;
+  background:
+    linear-gradient(100deg, #0f2a3a, #1b1f4d 55%, #2b1f52) padding-box,
+    conic-gradient(from var(--turn), #5be0f5, #7c83ff 25%, #a78bfa 45%, rgba(124, 131, 255, 0.35) 65%, #5be0f5) border-box;
+  animation: cta-turn 5s linear infinite, cta-glow 3.2s ease-in-out infinite;
+}
+.about-cta .button::before {
+  content: ''; position: absolute; z-index: -1; inset: 0 auto 0 0; width: 35%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transform: translateX(-120%); animation: cta-sheen 4.5s ease-in-out infinite;
+}
+.about-cta .button:hover {
+  border-color: transparent; animation: cta-turn 1.8s linear infinite;
+  box-shadow: 0 0 0 4px rgba(91, 224, 245, 0.1), 0 14px 46px -10px rgba(104, 130, 255, 0.95);
+}
+.cta-rocket { color: #8cecfb; }
+.about-cta .button:hover .cta-rocket { transform: translate(3px, -3px) scale(1.12); }
+@property --turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes cta-turn { to { --turn: 360deg; } }
+@keyframes cta-glow {
+  0%, 100% { box-shadow: 0 8px 28px -14px rgba(91, 224, 245, 0.55); }
+  50% { box-shadow: 0 10px 40px -8px rgba(124, 131, 255, 0.8); }
+}
+@keyframes cta-sheen { 0%, 55% { transform: translateX(-120%); } 90%, 100% { transform: translateX(400%); } }
+@media (prefers-reduced-motion: reduce) {
+  .about-cta .button, .about-cta .button:hover, .about-cta .button::before { animation: none; }
+  .about-cta .button { box-shadow: 0 10px 36px -10px rgba(124, 131, 255, 0.7); }
+}
+.about-cta .button:hover .cta-arrow { transform: translateX(4px); }
 .travel-back:hover svg { transform: translateX(-4px); }
 .travel-back { min-height: 2.75rem; padding-inline: 1.15rem; font-size: 0.9375rem; }
 
