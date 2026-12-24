@@ -290,7 +290,7 @@ main > .section::after {
 /* Wide: the wing sits beside the copy, so centre the copy between the navbar and the bottom edge. */
 @media (min-width: 920px) {
   .hero-stage { align-items: center; padding-top: var(--nav); }
-  .hero-copy { padding-block: 2rem; top: clamp(0.9rem, 14svh - 4.25rem, 2.5rem); } /* Reads better a touch below true centre. */
+  .hero-copy { padding-block: 2rem; top: clamp(0.9rem, 29svh - 10.2rem, 4rem); } /* Reads better a touch below true centre. */
 }
 .hero h1 {
   /* Sized so the longest word stops short of the wing. */
