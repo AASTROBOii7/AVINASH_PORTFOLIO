@@ -456,6 +456,8 @@ main > .section::after {
 
 /* Skills ----------------------------------------------------------------- */
 
+/* The nav link skips part of the top padding, more on shorter screens, so the whole set is in view. */
+#skills { scroll-margin-top: calc(clamp(1.5rem, 20svh - 6.25rem, var(--section)) - var(--section)); }
 #skills .section-head { text-align: center; }
 #skills .section-head h2 { margin-inline: auto; }
 .bubbles { position: relative; display: grid; gap: 1.75rem; margin-top: 3rem; }
@@ -583,9 +585,10 @@ main > .section::after {
 }
 
 @media (min-width: 700px) {
+  .bubbles { gap: min(1.75rem, 3.5svh); margin-top: min(3rem, 5svh); }
   .bubble-row { display: flex; justify-content: center; align-items: center; gap: min(1.75rem, 5.5vw - 1.9rem); }
-  .bubble { --size: clamp(3.75rem, 7.5vw, 6rem); width: calc(var(--size) + 1rem); }
-  .bubble-large { --size: clamp(5.75rem, 11.25vw, 9rem); }
+  .bubble { --size: clamp(3.75rem, min(7.5vw, 11svh), 6rem); width: calc(var(--size) + 1rem); }
+  .bubble-large { --size: clamp(5.75rem, min(11.25vw, 16.5svh), 9rem); }
 }
 
 @media (min-width: 900px) {
