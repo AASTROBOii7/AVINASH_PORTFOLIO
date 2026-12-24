@@ -49,20 +49,49 @@ export const education = [
   },
 ]
 
-// `dates`, `role` and `topics` are optional: leave one out and its space closes up.
+// Newest role first. `total` and `status` are optional; `status: 'Present'` lights the role up.
 export const experience = [
   {
-    title: 'Def-Space Autumn Internship',
-    org: 'Bharat Space Education Research Centre (BSERC)',
-    role: 'Trainee',
-    dates: 'Oct–Nov 2026',
-    text: 'Training in how three kinds of flying machine are designed.',
-    topics: ['Aircraft Design Technology', 'Advanced Drone Technology', 'Helicopter Design Technology'],
+    org: 'Bharat Space Education Research Centre',
+    type: 'Internship',
+    roles: [
+      { title: 'Autumn Intern', dates: 'Oct 2026 – Nov 2026', length: '2 mos', status: 'Completed' },
+    ],
   },
   {
-    // TODO: replace `text` with what you did, and add `role`, `dates` and `topics`.
-    title: 'Internship',
-    org: 'Space Week of India',
-    text: 'An internship with Space Week of India. A summary of my role and work will follow here.',
+    org: 'India Space Week',
+    type: 'Internship',
+    roles: [
+      { title: 'Summer Intern', dates: 'Jun 2026 – Aug 2026', length: '3 mos', status: 'Completed' },
+    ],
+  },
+  {
+    org: 'ODYSSEY : Literary club IIIT kota',
+    type: 'Full-time',
+    total: '2 yrs 4 mos',
+    roles: [
+      { title: 'Lead', dates: 'Aug 2026 – Present', length: '5 mos', status: 'Present' },
+      { title: 'Senior Executive', dates: 'Jul 2025 – Aug 2026', length: '1 yr 2 mos' },
+      { title: 'Junior Executive', dates: 'Sep 2024 – Jul 2025', length: '11 mos' },
+    ],
+  },
+  {
+    org: 'TechKnow | Technical Council, IIIT Kota',
+    type: 'Full-time',
+    total: '1 yr 5 mos',
+    roles: [
+      { title: 'Marketing And Public Relations Manager', dates: 'Aug 2026 – Present', length: '5 mos', status: 'Present' },
+      { title: 'Senior Executive Treasurer', dates: 'Aug 2025 – Aug 2026', length: '1 yr 1 mo' },
+    ],
+  },
+  {
+    org: 'Neon Cinematics',
+    type: 'Full-time',
+    total: '2 yrs 4 mos',
+    roles: [
+      { title: 'Cinematographer', dates: 'Aug 2026 – Present', length: '5 mos', status: 'Present' },
+      { title: 'Senior Executive', dates: 'Jul 2025 – Aug 2026', length: '1 yr 2 mos' },
+      { title: 'Junior Executive', dates: 'Sep 2024 – Jul 2025', length: '11 mos' },
+    ],
   },
 ]
