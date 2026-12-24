@@ -239,41 +239,50 @@ main > .section::after {
 .frac { display: inline-flex; vertical-align: middle; margin-inline: 0.1em; flex-direction: column; align-items: center; font-size: 0.8em; line-height: 1.2; }
 .frac > span:first-child { padding: 0 0.2em 0.1em; border-bottom: 1px solid currentColor; }
 .frac > span:last-child { padding: 0.05em 0.2em 0; }
+/* Narrow: centred in the gap between the navbar and the wing. */
 @media (max-width: 699px) and (min-height: 800px) {
   .formula-lift, .formula-ratio { display: block; }
-  .formula-lift { left: 1.25rem; top: calc(var(--nav) + 0.75rem); }
-  .formula-ratio { right: 1.25rem; top: calc(var(--nav) + 1.75rem); }
+  .formula-lift { left: 1.25rem; top: calc(14.5% - 22px); }
+  .formula-ratio { right: 1.25rem; top: calc(14.5% - 12px); }
 }
 @media (min-width: 700px) and (max-width: 919px) and (min-height: 760px) {
-  .formula-lift, .formula-bernoulli, .formula-reynolds { display: block; top: calc(var(--nav) + 0.8rem); }
+  .formula-lift, .formula-bernoulli, .formula-reynolds { display: block; top: calc(14.5% - 27px); }
   .formula-lift { left: 1.25rem; }
   .formula-bernoulli { left: 38%; }
   .formula-reynolds { right: 1.25rem; }
 }
+/* Wide: four above the wing, the rest below it. */
 @media (min-width: 920px) {
-  .formula-lift, .formula-bernoulli, .formula-reynolds { display: block; top: calc(var(--nav) + max(1.5%, 0.8rem)); }
+  .formula-lift, .formula-bernoulli, .formula-reynolds, .formula-airfoil { top: calc(var(--nav) + 4.5%); }
+  .formula-lift, .formula-bernoulli, .formula-reynolds { display: block; }
   .formula-lift { left: 41%; }
-  .formula-bernoulli { left: 59%; }
-  .formula-reynolds { left: 83%; }
-  .formula-aspect, .formula-ratio { display: block; left: 80%; }
-  .formula-aspect { top: 56%; }
-  .formula-ratio { top: 70%; }
+  .formula-bernoulli { left: 56%; }
+  .formula-reynolds { left: 80%; }
+  .formula-aspect, .formula-mach, .formula-induced { display: block; left: 81%; }
+  .formula-aspect { top: 50.5%; }
+  .formula-mach { top: 61%; }
+  .formula-induced { top: 71.5%; }
 }
-@media (min-width: 920px) and (min-height: 768px) {
-  .formula-circulation, .formula-mach, .formula-airfoil { display: block; top: calc(var(--nav) + 10.75%); }
-  .formula-circulation { left: 50%; }
-  .formula-mach { left: 71%; }
-  .formula-airfoil { left: 86%; }
+@media (min-width: 920px) and (min-height: 720px) {
+  .formula-lift, .formula-reynolds { top: calc(var(--nav) + 5.5%); }
+  .formula-bernoulli, .formula-airfoil { top: calc(var(--nav) + 9%); }
 }
 @media (min-width: 1100px) {
   .formula-label { font-size: 0.625rem; }
   .formula-body { font-size: 1.1875rem; }
-  .formula-drag, .formula-induced { display: block; }
-  .formula-drag { left: 66%; top: 60%; }
-  .formula-aspect { left: 85%; top: 55%; }
-  .formula-ratio { left: 70%; top: 73%; }
-  .formula-induced { left: 83%; top: 69%; }
+  .formula-drag, .formula-circulation, .formula-ratio { display: block; }
+  .formula-drag { left: 66%; top: 53%; }
+  .formula-circulation { left: 69%; top: 63.5%; }
+  .formula-ratio { left: 67%; top: 74%; }
+  .formula-aspect { left: 84%; }
+  .formula-mach { left: 86%; }
+  .formula-induced { left: 84%; }
 }
+@media (min-width: 1200px) {
+  .formula-airfoil { display: block; left: 88%; }
+  .formula-reynolds { left: 75%; }
+}
+@media (max-height: 639px) { .formula-circulation, .formula-mach { display: none; } }
 .hero-copy { position: relative; padding-bottom: clamp(2rem, 7vh, 4.5rem); pointer-events: none; }
 .hero-copy .button { pointer-events: auto; }
 .hero h1 {
