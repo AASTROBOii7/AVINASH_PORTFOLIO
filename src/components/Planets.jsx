@@ -10,13 +10,12 @@ export default function Planets({ still, leaving, onChoose }) {
   return (
     <SpacePage title="Know Me Better" back={PORTFOLIO} className="hub" data-leaving={leaving} inert={Boolean(leaving)}>
       <div className="hub-head">
-        <p className="label">Know me better</p>
         <h1>Where to <span className="accent">next?</span></h1>
-        <p className="travel-intro">Five small worlds, one for each side of me. Pick one and the ship will take you there.</p>
+        <p className="travel-intro">Pick a planet and the ship will take you there.</p>
       </div>
       <div className="hub-space">
         <svg className="hub-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M9 27C13 62 18 72 26 72S41 31 50 31S66 72 74 72S87 62 91 27" />
+          <path d="M-4 104C4 62 22 26 50 26S96 62 104 104" />
         </svg>
         <div className="hub-ship" data-still={still || undefined} aria-hidden="true"><Ship /></div>
         {PLANETS.map((planet) => (

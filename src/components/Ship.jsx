@@ -1,6 +1,7 @@
-import FallingBoy from './intro/FallingBoy.jsx'
+// The ship is drawn in two halves on a 480 x 260 sheet, so that someone can drop in between them.
+// Its canopy is dark glass: once it shuts, only the ship is to be seen.
 
-export function ShipBack({ flameRef }) {
+export function ShipBack({ flameRef, canopyRef }) {
   return (
     <svg viewBox="0 0 480 260" className="boy" aria-hidden="true">
       <defs>
@@ -9,14 +10,24 @@ export function ShipBack({ flameRef }) {
           <stop offset="0.35" stopColor="#5be0f5" />
           <stop offset="1" stopColor="#7c83ff" stopOpacity="0" />
         </linearGradient>
+        <linearGradient id="ship-canopy" x1="0.2" y1="0" x2="0.7" y2="1">
+          <stop offset="0" stopColor="#4a7fb5" />
+          <stop offset="0.4" stopColor="#1f2f63" />
+          <stop offset="1" stopColor="#0d1130" />
+        </linearGradient>
       </defs>
       <path ref={flameRef} d="M44 134C10 138 -30 146 -70 153C-30 160 10 168 44 172Z" fill="url(#ship-flame)" style={{ transformOrigin: '44px 153px' }} />
       <path d="M32 136L64 126V180L32 170Z" fill="#23253d" />
-      <path d="M74 132L34 66C44 62 56 62 64 66L142 124Z" fill="#4a4e78" />
-      {/* Seat back and the dark inside of the cockpit */}
-      <path d="M160 128C150 108 150 90 160 84C168 80 176 84 178 92L190 130Z" fill="#343862" />
-      <path d="M160 122C190 108 280 108 310 122V140H160Z" fill="#14151f" />
-      <path d="M304 126L287 78M278 80L296 75" fill="none" stroke="#5d638f" strokeWidth="6" strokeLinecap="round" />
+      <path d="M38 134V172M48 131V175" stroke="#5d638f" strokeWidth="2.5" />
+      <path d="M72 134L36 62C48 57 62 58 71 64L150 126Z" fill="#4a4e78" />
+      <path d="M36 62C48 57 62 58 71 64L78 70L42 74Z" fill="#5be0f5" />
+      <path d="M160 122C190 108 290 108 322 122V140H160Z" fill="#0b0c18" />
+      {/* Hinged at the back */}
+      <g ref={canopyRef} style={{ transformOrigin: '162px 124px' }}>
+        <path d="M160 126C168 84 206 62 246 64C288 66 318 92 332 128Z" fill="url(#ship-canopy)" stroke="#c9d6ff" strokeWidth="3" strokeLinejoin="round" />
+        <path d="M182 106C192 86 212 76 236 75" fill="none" stroke="#e8fbff" strokeOpacity="0.75" strokeWidth="5" strokeLinecap="round" />
+        <path d="M262 65C274 82 280 104 281 127" fill="none" stroke="#c9d6ff" strokeOpacity="0.55" strokeWidth="2.5" />
+      </g>
     </svg>
   )
 }
@@ -26,31 +37,37 @@ export function ShipFront() {
     <svg viewBox="0 0 480 260" className="boy" aria-hidden="true">
       <defs>
         <linearGradient id="ship-hull" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#5d638f" />
-          <stop offset="0.5" stopColor="#a9b0d6" />
-          <stop offset="1" stopColor="#f4f4f6" />
+          <stop offset="0" stopColor="#6f77a8" />
+          <stop offset="0.45" stopColor="#b9c0e2" />
+          <stop offset="1" stopColor="#f7f7fb" />
         </linearGradient>
-        <linearGradient id="ship-glass" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#5be0f5" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#7c83ff" stopOpacity="0.15" />
-        </linearGradient>
+        <clipPath id="ship-body"><path d="M58 130C96 114 132 116 160 122C200 134 286 134 330 124C388 124 438 138 466 160C430 194 340 214 232 212C152 212 92 198 56 178C48 162 48 144 58 130Z" /></clipPath>
       </defs>
-      <path d="M306 122C314 104 312 86 304 70C336 78 358 98 368 126Z" fill="url(#ship-glass)" stroke="#bdf3fd" strokeOpacity="0.6" strokeWidth="1.5" />
-      <path d="M58 130C96 114 132 116 160 122C200 134 268 134 308 122C372 120 432 134 464 160C430 194 340 214 232 212C152 212 92 198 56 178C48 162 48 144 58 130Z" fill="url(#ship-hull)" />
-      <path d="M53 158C160 172 330 176 452 151C457 154 461 157 464 160C340 188 160 184 53 170Z" fill="#5be0f5" opacity="0.85" />
-      <path d="M160 122C200 134 268 134 308 122" fill="none" stroke="#f4f4f6" strokeWidth="4" strokeLinecap="round" />
-      <circle cx="376" cy="148" r="13" fill="#14151f" stroke="#f4f4f6" strokeWidth="4" />
-      <path d="M172 186L84 240C74 244 64 242 60 236L98 180Z" fill="#7c83c8" />
+      <g clipPath="url(#ship-body)">
+        <rect x="40" y="100" width="440" height="120" fill="url(#ship-hull)" />
+        <path d="M404 100H480V220H392C410 190 414 150 404 100Z" fill="#4f5fc4" />
+        <path d="M40 168C160 184 320 184 408 168V178C320 195 160 195 40 180Z" fill="#5be0f5" />
+        <path d="M112 100C102 140 104 180 116 220" fill="none" stroke="#5d638f" strokeOpacity="0.5" strokeWidth="2" />
+        <path d="M40 200C180 222 340 218 440 186V230H40Z" fill="#6a72b0" fillOpacity="0.3" />
+      </g>
+      <path d="M160 122C200 134 286 134 330 124" fill="none" stroke="#f4f4f6" strokeWidth="4" strokeLinecap="round" />
+      {[204, 246, 288].map((x) => (
+        <g key={x}>
+          <circle cx={x} cy="154" r="8" fill="#141a3c" stroke="#f7f7fb" strokeWidth="3" />
+          <path d={`M${x - 4} 152a5 5 0 0 1 4 -3`} fill="none" stroke="#8cecfb" strokeWidth="2" strokeLinecap="round" />
+        </g>
+      ))}
+      <path d="M182 192L92 242C80 246 70 243 66 236L108 184Z" fill="#7c83c8" />
+      <path d="M92 242C80 246 70 243 66 236L78 222L112 231Z" fill="#5be0f5" />
     </svg>
   )
 }
 
-/** The ship with the boy at the controls, as wide as its container. */
+/** The ship, shut and ready to fly, as wide as its container. */
 export default function Ship({ flameRef }) {
   return (
     <span className="ship">
       <ShipBack flameRef={flameRef} />
-      <span className="ship-boy ride-boy"><FallingBoy /></span>
       <ShipFront />
     </span>
   )
