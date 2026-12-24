@@ -59,8 +59,10 @@ export default function Projects() {
           demo={<WingDemo />}
         >
           <p>
-            The site you are looking at. It opens with a fall through space, computes the airflow
-            around the wing on the home page, and gives each project its own small interactive demo.
+            My corner of the internet, and a picture of how I think. I never wanted to pick just one
+            thing, so space, flight, circuits and code all live here together. The fall through space
+            is my curiosity, the wing is my love of flight, and every project is something you can
+            play with, because I learn best by making things.
           </p>
         </ProjectCard>
       </div>
