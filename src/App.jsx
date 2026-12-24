@@ -10,13 +10,22 @@ import Navbar from './components/Navbar.jsx'
 import ParticleField from './components/ParticleField.jsx'
 import Projects from './components/Projects.jsx'
 import Skills from './components/Skills.jsx'
+import PlanetPage from './components/PlanetPage.jsx'
+import Planets from './components/Planets.jsx'
+import SpaceBackdrop from './components/SpaceBackdrop.jsx'
 import SpaceRide from './components/SpaceRide.jsx'
 import TravelBlog from './components/TravelBlog.jsx'
+import Voyage from './components/Voyage.jsx'
+import { PLANETS } from './data/planets.js'
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // Hash routing: the server only ever sees the base URL, so a refresh on GitHub Pages never 404s.
-const isTravelRoute = () => window.location.hash === '#/travel'
+// The pages out in space; any other hash is the portfolio.
+const spaceRoute = () => {
+  const { hash } = window.location
+  return hash === '#/planets' || PLANETS.some((p) => p.href === hash) ? hash : null
+}
 const onHashChange = (notify) => {
   window.addEventListener('hashchange', notify)
   return () => window.removeEventListener('hashchange', notify)
@@ -25,14 +34,15 @@ const onHashChange = (notify) => {
 // playing: the fall covers the page. opening: the page shows through the
 // aperture. done: the intro is unmounted.
 export default function App() {
-  const [phase, setPhase] = useState(() => (prefersReducedMotion() || isTravelRoute() ? 'done' : 'playing'))
-  const travel = useSyncExternalStore(onHashChange, isTravelRoute)
+  const [phase, setPhase] = useState(() => (prefersReducedMotion() || spaceRoute() ? 'done' : 'playing'))
+  const route = useSyncExternalStore(onHashChange, spaceRoute)
   const [riding, setRiding] = useState(false)
+  const [voyage, setVoyage] = useState(null) // the planet the ship is flying to
   const leftPortfolio = useRef(false)
 
-  // Open the travel page at its top, and come back to the button that led there.
+  // Open each page in space at its top, and come back to the button that led there.
   useLayoutEffect(() => {
-    if (travel) {
+    if (route) {
       leftPortfolio.current = true
       window.scrollTo({ top: 0, behavior: 'instant' })
     } else if (leftPortfolio.current) {
@@ -40,7 +50,7 @@ export default function App() {
       document.getElementById('about').scrollIntoView({ behavior: 'instant' })
       document.getElementById('know-me-better').focus({ preventScroll: true })
     }
-  }, [travel])
+  }, [route])
 
   const open = useCallback(() => setPhase('opening'), [])
   const finish = useCallback(() => setPhase('done'), [])
@@ -49,18 +59,34 @@ export default function App() {
     setPhase('playing')
   }
 
-  const goToTravel = useCallback(() => { window.location.hash = '#/travel' }, [])
+  const goToPlanets = useCallback(() => { window.location.hash = '#/planets' }, [])
   const endRide = useCallback(() => setRiding(false), [])
-  // The link still works by itself: for reduced motion, and for opening in a new tab.
-  const startRide = (e) => {
-    if (prefersReducedMotion() || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
+  const endVoyage = useCallback(() => setVoyage(null), [])
+  // The links still work by themselves: for reduced motion, and for opening in a new tab.
+  const animates = (e) => {
+    if (prefersReducedMotion() || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return false
     e.preventDefault()
-    setRiding(true)
+    return true
   }
+  const startRide = (e) => { if (animates(e)) setRiding(true) }
+  const startVoyage = (e, planet) => { if (animates(e) && !voyage && !riding) setVoyage(planet) }
   // Keyed, so the ride carries on while the page beneath it changes.
-  const ride = riding && <SpaceRide key="ride" onNavigate={goToTravel} onDone={endRide} />
+  const ride = riding && <SpaceRide key="ride" onNavigate={goToPlanets} onDone={endRide} />
 
-  if (travel) return <MotionConfig reducedMotion="user"><TravelBlog arriving={riding} />{ride}</MotionConfig>
+  if (route) {
+    const planet = PLANETS.find((p) => p.href === route)
+    const arriving = voyage !== null
+    return (
+      <MotionConfig reducedMotion="user">
+        <SpaceBackdrop key="sky" />
+        {!planet && <Planets key="planets" still={riding} leaving={voyage?.id} onChoose={startVoyage} />}
+        {planet?.id === 'earth' && <TravelBlog key="earth" arriving={arriving} />}
+        {planet && planet.id !== 'earth' && <PlanetPage key={planet.id} planet={planet} arriving={arriving} />}
+        {voyage && <Voyage key="voyage" planet={voyage} onDone={endVoyage} />}
+        {ride}
+      </MotionConfig>
+    )
+  }
 
   return (
     <MotionConfig reducedMotion="user">

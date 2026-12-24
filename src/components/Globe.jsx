@@ -6,10 +6,10 @@ import { clamp, easeAperture } from './intro/fall.js'
 
 const FLIGHT = 1.3 // seconds to turn to a region
 
-/** A globe to drag around. `still` holds it in its first pose while the ride lands on it. */
+/** A globe to drag around. `still` holds it in its first pose while the ship is still arriving. */
 export default function Globe({ regions, still, note, children }) {
   const canvasRef = useRef(null)
-  const globe = useRef({ ...HOME, focus: 'world', active: null, hover: null, flight: null, spin: 0, touched: false, sway: 0 })
+  const globe = useRef({ ...HOME, focus: 'world', active: null, hover: null, flight: null, spin: 0, touched: false, sway: 0, names: 0 })
   const reduced = useReducedMotion()
   const [focus, setFocus] = useState('world')
   const [active, setActive] = useState(null)
@@ -27,12 +27,13 @@ export default function Globe({ regions, still, note, children }) {
     const view = () => ({ x: size / 2, y: size / 2, r: size * RADIUS * g.zoom, lat: g.lat, lon: g.lon })
     const draw = () => {
       ctx.clearRect(0, 0, size, size)
-      drawGlobe(ctx, { ...view(), regions, focus: g.focus, active: g.active, hover: g.hover, size })
+      drawGlobe(ctx, { ...view(), regions, focus: g.focus, active: g.active, hover: g.hover, names: g.names, size })
     }
 
     const tick = (now) => {
       const dt = last === null ? 0 : Math.min(now - last, 50) / 1000
       last = now
+      g.names = Math.min(1, g.names + dt * 2.5)
       if (g.flight) {
         const f = g.flight
         f.t = reduced ? 1 : Math.min(1, f.t + dt / FLIGHT)
@@ -152,7 +153,7 @@ export default function Globe({ regions, still, note, children }) {
           <p className="globe-hint muted">Drag the globe to turn it, or pick a place.</p>
         </div>
         {/* The list below says the same thing in words. */}
-        <canvas ref={canvasRef} className="globe" aria-hidden="true" />
+        <canvas ref={canvasRef} className="globe page-planet" aria-hidden="true" />
       </div>
 
       <section className="travel-note">{note}</section>

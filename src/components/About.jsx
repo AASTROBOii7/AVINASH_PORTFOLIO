@@ -42,7 +42,7 @@ export default function About({ onKnowMore }) {
           </Reveal>
         ))}
         <Reveal className="about-cta" delay={highlights.length * 0.08}>
-          <a className="button" id="know-me-better" href="#/travel" onClick={onKnowMore}>
+          <a className="button" id="know-me-better" href="#/planets" onClick={onKnowMore}>
             <Rocket className="cta-rocket" size={19} aria-hidden="true" />
             Know Me Better
             <ArrowRight className="cta-arrow" size={18} aria-hidden="true" />
