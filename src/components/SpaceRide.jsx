@@ -2,8 +2,9 @@ import { useLayoutEffect, useRef } from 'react'
 import { HOME, REGIONS } from '../data/travel.js'
 import { drawGlobe, RADIUS } from '../lib/globe.js'
 import { clamp, easeAperture } from './intro/fall.js'
+import { jointsOf, poseBoy } from '../lib/boy.js'
 import { pace } from '../lib/pace.js'
-import RideBoy from './RideBoy.jsx'
+import Boy from './Boy.jsx'
 import { ShipBack, ShipFront } from './Ship.jsx'
 
 // The ride to the travel page, in seconds. Everything is a function of time,
@@ -75,7 +76,7 @@ function boyAt(t, w, h) {
   }
 }
 
-// Falling, about to land, and sitting at the controls. See poseBoy for what the numbers mean.
+// Falling, about to land, and sitting at the controls. See lib/boy.js for what the numbers mean.
 const FALL = { torso: 6, head: -6, nearShoulder: 150, nearElbow: 34, farShoulder: 196, farElbow: 26, nearHip: 44, nearKnee: 62, farHip: -6, farKnee: 48, hair: 1.5 }
 const READY = { torso: 9, head: 20, nearShoulder: 104, nearElbow: 22, farShoulder: 128, farElbow: 18, nearHip: 58, nearKnee: 64, farHip: 44, farKnee: 56, hair: 1.35 }
 const SIT = { torso: -3, head: 0, nearShoulder: 44, nearElbow: 52, farShoulder: 54, farElbow: 50, nearHip: 84, nearKnee: 92, farHip: 78, farKnee: 92, hair: 0.8 }
@@ -92,16 +93,6 @@ function poseAt(t) {
     mix(mix(FALL[name], READY[name], ready), SIT[name], sit) + (swing[name] ?? 0) * flail + (name === 'torso' ? nod * 0.6 : name === 'head' ? nod : 0),
   ]))
 }
-
-/** Bends him. Degrees: limbs swing forward from hanging down, elbows and knees fold, torso and head lean forward. */
-function poseBoy(joints, pose) {
-  for (const { el, name } of joints) {
-    const a = pose[name]
-    if (name === 'hair') el.setAttribute('transform', `scale(1 ${a})`)
-    else el.setAttribute('transform', `rotate(${/torso|head|Knee/.test(name) ? a : -a})`)
-  }
-}
-const jointsOf = (el) => [...el.querySelectorAll('[data-joint]')].map((joint) => ({ el: joint, name: joint.dataset.joint }))
 
 const makeStars = (count) => Array.from({ length: count }, (_, i) => ({
   x: Math.random(),
@@ -297,7 +288,7 @@ export default function SpaceRide({ onNavigate, onDone }) {
     <div className="intro">
       <canvas ref={canvasRef} aria-hidden="true" />
       <div ref={backRef} className="boy-layer"><ShipBack flameRef={flameRef} /></div>
-      <div ref={boyRef} className="boy-layer"><RideBoy /></div>
+      <div ref={boyRef} className="boy-layer"><Boy /></div>
       <div ref={frontRef} className="boy-layer"><ShipFront canopyRef={canopyRef} /></div>
       <button ref={skipRef} type="button" className="intro-skip">Skip</button>
     </div>

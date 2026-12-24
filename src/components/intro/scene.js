@@ -1,7 +1,6 @@
-import { clamp, easeAperture, fallAt, figureSize } from './fall.js'
+import { tipsOf } from '../../lib/boy.js'
+import { clamp, easeAperture, fallAt, figureSize, poseAt } from './fall.js'
 
-// Points on the figure (relative to its centre, in figure widths) that leave trails.
-const TRAILS = [[-0.36, 0], [-0.2, -0.24], [-0.1, 0.1], [0.04, 0.12], [0.16, 0.08], [0.3, -0.18], [0.42, -0.1]]
 const TAU = Math.PI * 2
 
 export function makeStars(count) {
@@ -69,12 +68,13 @@ export function drawScene(ctx, { w, h, t, stars, openAt, openFor }) {
   if (trailAlpha > 0) {
     const steps = 18
     ctx.lineCap = 'butt' // round caps would overlap into beads
-    TRAILS.forEach(([ox, oy], i) => {
-      const span = 0.55 + (i % 3) * 0.2
+    const spans = [0.75, 0.55, 0.95, 0.7, 0.6] // seconds behind his hands, feet and hair
+    spans.forEach((span, i) => {
       let previous = null
       for (let s = 0; s <= steps; s++) {
         const past = t - (s / steps) * span
         const at = fallAt(past, w, h)
+        const [ox, oy] = tipsOf(poseAt(past))[i]
         // Before the fall began, keep extending straight up.
         const lift = past < 0 ? past * h * 0.9 : 0
         const angle = (at.rotate * Math.PI) / 180

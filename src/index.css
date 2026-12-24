@@ -141,11 +141,6 @@ main > .section::after {
 .boy-layer { position: absolute; top: 0; left: 0; will-change: transform, opacity; pointer-events: none; }
 .boy { display: block; width: 100%; height: 100%; overflow: visible; }
 .ride-over #root > [inert] { visibility: hidden; } /* the ride covers it, so it need not be drawn */
-.sway { animation: sway 1.5s ease-in-out infinite alternate; }
-.sway-a { --from: -5deg; --to: 6deg; }
-.sway-b { --from: 3deg; --to: -4deg; animation-duration: 1.8s; }
-.sway-hair { --from: -4deg; --to: 5deg; animation-duration: 0.5s; }
-@keyframes sway { from { transform: rotate(var(--from)); } to { transform: rotate(var(--to)); } }
 
 .intro-skip {
   position: absolute; right: clamp(1rem, 3vw, 2rem); bottom: clamp(1rem, 3vw, 2rem);
