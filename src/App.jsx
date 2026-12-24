@@ -6,6 +6,7 @@ import Education from './components/Education.jsx'
 import Experience from './components/Experience.jsx'
 import Hero from './components/Hero.jsx'
 import Intro from './components/intro/Intro.jsx'
+import LiteraturePage from './components/LiteraturePage.jsx'
 import Navbar from './components/Navbar.jsx'
 import ParticleField from './components/ParticleField.jsx'
 import Projects from './components/Projects.jsx'
@@ -16,6 +17,7 @@ import SpaceBackdrop from './components/SpaceBackdrop.jsx'
 import SpaceRide from './components/SpaceRide.jsx'
 import TravelBlog from './components/TravelBlog.jsx'
 import Voyage from './components/Voyage.jsx'
+import { poemAt } from './data/poems.js'
 import { PLANETS } from './data/planets.js'
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -24,7 +26,8 @@ const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
 // The pages out in space; any other hash is the portfolio.
 const spaceRoute = () => {
   const { hash } = window.location
-  return hash === '#/planets' || PLANETS.some((p) => p.href === hash) ? hash : null
+  const known = hash === '#/planets' || PLANETS.some((p) => p.href === hash) || poemAt(hash)
+  return known ? hash : null
 }
 const onHashChange = (notify) => {
   window.addEventListener('hashchange', notify)
@@ -74,14 +77,15 @@ export default function App() {
   const ride = riding && <SpaceRide key="ride" onNavigate={goToPlanets} onDone={endRide} />
 
   if (route) {
-    const planet = PLANETS.find((p) => p.href === route)
+    const planet = PLANETS.find((p) => p.href === route || route.startsWith(`${p.href}/`))
     const arriving = voyage !== null
     return (
       <MotionConfig reducedMotion="user">
-        <SpaceBackdrop key="sky" />
+        {!poemAt(route) && <SpaceBackdrop key="sky" />}
         {!planet && <Planets key="planets" still={riding} leaving={voyage?.id} onChoose={startVoyage} />}
         {planet?.id === 'earth' && <TravelBlog key="earth" arriving={arriving} />}
-        {planet && planet.id !== 'earth' && <PlanetPage key={planet.id} planet={planet} arriving={arriving} />}
+        {planet?.id === 'literature' && <LiteraturePage key="literature" route={route} arriving={arriving} />}
+        {planet && !['earth', 'literature'].includes(planet.id) && <PlanetPage key={planet.id} planet={planet} arriving={arriving} />}
         {voyage && <Voyage key="voyage" planet={voyage} onDone={endVoyage} />}
         {ride}
       </MotionConfig>

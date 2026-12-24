@@ -14,7 +14,7 @@ const middle = (el) => {
   return { x: box.left + box.width / 2, y: box.top + box.height / 2, size: box.width }
 }
 
-/** Flies the ship from the planets page to `planet`, which then grows into the planet on its own page. */
+/** Flies the ship from the planets page to `planet`, which then grows into the planet on its own page, or into its surface. */
 export default function Voyage({ planet, onDone }) {
   const planetRef = useRef(null)
   const shipRef = useRef(null)
@@ -45,8 +45,14 @@ export default function Voyage({ planet, onDone }) {
       flameRef.current.style.transform = `scale(${thrust}, ${0.7 + thrust * 0.3})`
 
       const page = document.querySelector('.page-planet')
-      const to = page ? middle(page) : from
       const k = easeAperture(span(t, REACH, END))
+      let to = page ? middle(page) : from
+      if (document.querySelector('[data-landing]')) {
+        // No planet on that page: we come down on it, until its surface is all there is
+        const [w, h] = [window.innerWidth, window.innerHeight]
+        to = { x: w / 2, y: h * 0.75, size: Math.max(w, h) * 1.9 }
+        world.style.opacity = 1 - span(k, 0.45, 0.95)
+      }
       const size = from.size * (to.size / from.size) ** k
       world.style.width = `${size}px`
       world.style.transform = `translate(${mix(from.x, to.x, k) - size / 2}px, ${mix(from.y, to.y, k) - size / 2}px)`
