@@ -15,7 +15,7 @@ export default function Projects() {
   return (
     <section className="section wrap" id="projects">
       <SectionHead index="03" label="Projects" title="Things I’ve built and explored" accent="built and explored">
-        <p>My main project first, then two with a small working piece of the idea to try.</p>
+        <p>Circuits, code and curiosity, turned into things you can use.</p>
       </SectionHead>
       <div className="grid-2 projects-grid">
         <ProjectCard
