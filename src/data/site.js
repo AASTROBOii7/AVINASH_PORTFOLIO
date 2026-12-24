@@ -23,11 +23,13 @@ export const education = [
     degree: 'B.Tech',
     school: 'Indian Institute of Information Technology Kota',
     short: 'IIIT Kota',
+    note: '2024 – 2028',
   },
   {
     degree: 'Diploma',
     school: 'Indian Institute of Technology Madras',
     short: 'IIT Madras',
+    note: '2025 – 2027',
   },
 ]
 
