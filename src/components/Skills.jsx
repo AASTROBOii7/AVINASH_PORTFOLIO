@@ -15,9 +15,9 @@ const rows = [
     { name: 'Tailwind CSS', Icon: SiTailwindcss, color: '#38bdf8' },
   ],
   [
-    { name: 'Arduino IDE', Icon: SiArduino, color: '#14b0b6' },
+    { name: 'React', Icon: SiReact, color: '#61dafb' },
     { name: 'ESP32', Icon: SiEspressif, color: '#f0483f' },
-    { name: 'React', Icon: SiReact, color: '#61dafb', large: true },
+    { name: 'Arduino IDE', Icon: SiArduino, color: '#14b0b6', large: true },
     { name: 'Python', Icon: SiPython, color: '#5a9fd4' },
     { name: 'STM32', Icon: SiStmicroelectronics, color: '#3cb4e6' },
   ],
