@@ -799,7 +799,7 @@ html:has(.travel) body::before { content: none; }
 
 /* The ground at the foot of the travel page. Space deepens into its dusk, so scrolling down is the landing. */
 .travel .travel-down { padding-bottom: 0; }
-.lit-land { position: relative; isolation: isolate; margin-top: var(--section); padding-block: 10rem var(--section); scroll-margin-top: -2rem; }
+.lit-land { position: relative; isolation: isolate; margin-top: var(--section); padding-top: 10rem; scroll-margin-top: -2rem; }
 .lit-ground { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .lit-scene {
   position: sticky; top: 0; height: 100lvh; max-height: 100%; overflow: hidden; content-visibility: auto; /* off screen it costs nothing */
@@ -807,11 +807,13 @@ html:has(.travel) body::before { content: none; }
 }
 
 /* The book of poems, lying open beside the words */
-.lit-open { display: grid; gap: 3rem; }
-.lit-land { min-height: 100svh; }
-.book { --w: min(82%, 20rem, max(13rem, (100svh - var(--nav) - 12rem) * 0.62)); min-width: 0; }
+.lit-open { --view: calc(100lvh - var(--nav)); display: grid; }
+.book { --w: min(82%, 20rem, max(13rem, (100svh - var(--nav) - 12rem) * 0.62));
+  /* As tall as the screen below the top bar, so the page ends with the book in the middle of it */
+  display: flex; flex-direction: column; justify-content: center; min-width: 0; min-height: var(--view); padding-block: 0.6rem 0;
+}
 .book-pages {
-  position: relative; width: var(--w); aspect-ratio: 0.62; margin-inline: auto; perspective: 2200px; cursor: pointer;
+  position: relative; flex: none; width: var(--w); aspect-ratio: 0.62; margin-inline: auto; perspective: 2200px; cursor: pointer;
   touch-action: pan-y; user-select: none; -webkit-user-select: none; /* a sideways swipe turns a page, an upright one still scrolls */
 }
 /* Its cover, showing all round, and the edges of the pages beneath */
@@ -850,7 +852,8 @@ html:has(.travel) body::before { content: none; }
 .book-controls button:disabled { opacity: 0.3; cursor: default; }
 @media (min-width: 700px) { .book-controls span { min-width: 10.5rem; } .book { --w: min(100% - 1.2rem, 38rem, max(24rem, (100svh - var(--nav) - 14rem) * 1.24)); } }
 @media (min-width: 1000px) {
-  .lit-open { grid-template-columns: minmax(18rem, 25rem) minmax(0, 1.5fr); align-items: center; }
+  .lit-open { grid-template-columns: minmax(18rem, 25rem) minmax(0, 1.5fr); gap: 3rem; align-items: center; }
+  .lit-land { scroll-margin-top: -10rem; }
   .lit-land .lit-why h2 { font-size: 2.75rem; }
 }
 
