@@ -1,6 +1,7 @@
 import AirframeDemo from './demos/AirframeDemo.jsx'
 import LoanDemo from './demos/LoanDemo.jsx'
 import SignDemo from './demos/SignDemo.jsx'
+import WingDemo from './demos/WingDemo.jsx'
 import ProjectCard from './ProjectCard.jsx'
 import SectionHead from './SectionHead.jsx'
 
@@ -33,7 +34,12 @@ export default function Projects() {
             at IIIT Kota under Dr. Vinita Tiwari.
           </p>
         </ProjectCard>
-        <ProjectCard title="CampusPulse" stack={['React', 'Tailwind CSS', 'Supabase', 'Capacitor', 'Android']} demo={<LoanDemo />}>
+        <ProjectCard
+          title="CampusPulse"
+          link="https://student-management-seven-psi.vercel.app/"
+          stack={['React', 'Tailwind CSS', 'Supabase', 'Capacitor', 'Android']}
+          demo={<LoanDemo />}
+        >
           <p>
             A student manager for the web and Android. It tracks attendance, sets up daily tasks, and
             nets out what you and your friends owe each other, along with reports of the data.
@@ -43,6 +49,18 @@ export default function Projects() {
           <p>
             Technical project work on how three kinds of flying machine are designed: aircraft,
             advanced drones and helicopters.
+          </p>
+        </ProjectCard>
+        <ProjectCard
+          wide
+          title="Portfolio Website"
+          repo="https://github.com/AASTROBOii7/AVINASH_PORTFOLIO"
+          stack={['React', 'Vite', 'Framer Motion', 'CSS', 'GitHub Pages']}
+          demo={<WingDemo />}
+        >
+          <p>
+            The site you are looking at. It opens with a fall through space, computes the airflow
+            around the wing on the home page, and gives each project its own small interactive demo.
           </p>
         </ProjectCard>
       </div>
