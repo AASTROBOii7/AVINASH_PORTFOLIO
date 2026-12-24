@@ -6,6 +6,8 @@ import { GitHubIcon, LinkedInIcon } from './BrandIcons.jsx'
 import Reveal from './Reveal.jsx'
 import SectionHead from './SectionHead.jsx'
 
+const gmailCompose = `https://mail.google.com/mail/?view=cm&fs=1&to=${contact.email}&su=Hello%20Avinash%20-%20Portfolio%20Inquiry`
+
 export default function Contact() {
   const [toast, setToast] = useState(null)
 
@@ -38,7 +40,7 @@ export default function Contact() {
               <Copy size={16} aria-hidden="true" />
               Copy email
             </button>
-            <a className="button" href={`mailto:${contact.email}`}>
+            <a className="button" href={gmailCompose} target="_blank" rel="noopener noreferrer">
               <Mail size={18} aria-hidden="true" />
               Send email
             </a>
