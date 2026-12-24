@@ -686,10 +686,13 @@ main > .section::after {
 .travel h1 { font-size: clamp(2.75rem, 7vw, 5rem); line-height: 1; letter-spacing: -0.03em; }
 .travel-intro { max-width: 36rem; margin-top: 1.25rem; color: var(--muted); font-size: 1.125rem; }
 
-.travel-grid { margin-top: 3rem; column-gap: var(--gap); }
-.travel-grid > * { break-inside: avoid; margin-bottom: var(--gap); }
-@media (min-width: 700px) { .travel-grid { columns: 2; } }
-.travel-card { display: block; width: 100%; padding: 0.6rem; border: 0; border-radius: 1.25rem; background: none; text-align: left; }
+.travel-grid { display: grid; gap: var(--gap); margin-top: 3rem; }
+@media (min-width: 560px) { .travel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 860px) { .travel-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1160px) { .travel-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Cropped to one shape so rows line up; the lightbox shows the full photo. */
+.travel-grid .travel-photo img { aspect-ratio: 4 / 5; object-fit: cover; }
+.travel-card { display: flex; flex-direction: column; align-items: stretch; width: 100%; padding: 0.6rem; border: 0; border-radius: 1.25rem; background: none; text-align: left; }
 .travel-copy { display: block; padding: 1.1rem 0.75rem 0.75rem; }
 .travel-title { display: block; font: 500 1.375rem/1.25 var(--display); letter-spacing: -0.02em; }
 .travel-meta { display: flex; flex-wrap: wrap; gap: 0.25rem 1.1rem; margin-top: 0.5rem; color: var(--muted); font-size: 0.875rem; }
@@ -705,7 +708,7 @@ main > .section::after {
   background: radial-gradient(circle at 30% 20%, rgba(91, 224, 245, 0.1), transparent 55%), radial-gradient(circle at 80% 90%, rgba(124, 131, 255, 0.16), transparent 60%), #0d0d13;
   color: var(--muted); font-size: 0.875rem;
 }
-.travel-grid > :nth-child(4n + 1) .travel-placeholder, .travel-grid > :nth-child(4n) .travel-placeholder { aspect-ratio: 1; }
+.travel-grid .travel-placeholder { aspect-ratio: 4 / 5; }
 
 .lightbox {
   position: fixed; inset: 0; display: grid; place-items: center; overflow-y: auto; overscroll-behavior: contain;
@@ -725,5 +728,7 @@ html:has(.lightbox) { overflow: hidden; }
 .lightbox-close { position: absolute; z-index: 1; top: 1.1rem; right: 1.1rem; background: rgba(7, 7, 10, 0.75); color: var(--text); }
 .lightbox-close:hover { background: #16222a; }
 
-/* Seated in the ship, his hair streams back instead of up */
-.ride-boy .sway-hair { transform-origin: 98px 194px !important; --from: calc(var(--hair, 0deg) - 4deg); --to: calc(var(--hair, 0deg) + 5deg); }
+/* As he sits (--seat goes 0 to 1), his hair settles and both hands come to rest on the controls */
+.ride-boy .sway-hair { transform-origin: 98px 194px !important; --from: calc(var(--seat, 0) * -55deg - 4deg); --to: calc(var(--seat, 0) * -55deg + 5deg); }
+.ride-boy .sway-a { --from: calc(var(--seat, 0) * 4deg - 5deg); --to: calc(var(--seat, 0) * -5deg + 6deg); }
+.ride-boy g.sway-a { --from: calc(var(--seat, 0) * 20deg - 5deg); --to: calc(var(--seat, 0) * 11deg + 6deg); }
