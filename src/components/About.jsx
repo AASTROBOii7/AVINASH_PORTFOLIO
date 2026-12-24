@@ -7,7 +7,7 @@ const highlights = [
   { Icon: MapPin, label: 'Based in', value: 'Bengaluru, India' },
   { Icon: Compass, label: 'Mindset', value: 'Lifelong Learner & Explorer' },
   { Icon: CircuitBoard, label: 'Craft', value: 'Electronics & Building Things' },
-  { Icon: Users, label: 'Energy', value: 'People-First & Leadership' },
+  { Icon: Users, label: 'Energy', value: 'People-First & Interactive' },
 ]
 
 export default function About() {
@@ -15,7 +15,7 @@ export default function About() {
     <section className="section wrap about" id="about">
       <SectionHead index="01" label="About me" title="A bit about me" accent="about me">
         <p>
-          Originally from Bengaluru, I’m someone who loves exploring—whether that means traveling to new places across
+          Originally from Bengaluru, I’m someone who loves exploring, whether that means traveling to new places across
           India, diving into unfamiliar subjects, or picking up a brand-new hobby just to see where it leads.
         </p>
         <p>
@@ -26,7 +26,7 @@ export default function About() {
         <p>
           Beyond the screen and workbench, I love meeting new people, swapping ideas, and bringing teams together.
           Through campus clubs, councils, and collaborative projects, I’ve grown comfortable stepping into leadership
-          roles—keeping things organized, energized, and moving forward.
+          roles and keeping things organized, energized, and moving forward.
         </p>
       </SectionHead>
       <div className="highlights">
