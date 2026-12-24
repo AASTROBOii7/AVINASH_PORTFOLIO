@@ -126,7 +126,7 @@ export function drawGlobe(ctx, { regions, focus = 'world', active, hover, names 
   ctx.stroke()
 
   // Places
-  const small = size < 480
+  const small = size < 560
   const pin = Math.min(focus === 'world' ? (small ? 1.7 : 2.5) : 3.6, r * 0.02)
   ctx.font = `500 ${small ? 11 : 13}px Inter, system-ui, sans-serif`
   ctx.textBaseline = 'middle'

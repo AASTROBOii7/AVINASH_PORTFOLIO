@@ -5,6 +5,7 @@ export const REGIONS = [
   {
     id: 'india',
     name: 'India',
+    unit: 'states and union territories',
     look: { lat: 21.5, lon: 79.5, zoom: 4.1 },
     label: [21, 86], // where "India" is written on the whole globe
     places: [
@@ -28,6 +29,7 @@ export const REGIONS = [
   {
     id: 'africa',
     name: 'Africa & the Gulf',
+    unit: 'countries',
     look: { lat: -7, lon: 38, zoom: 1.7 },
     places: [
       { name: 'Qatar', at: [25.3, 51.2], side: 'left' },
@@ -45,6 +47,7 @@ export const REGIONS = [
   {
     id: 'asia',
     name: 'Sri Lanka & Southeast Asia',
+    unit: 'countries',
     look: { lat: 1, lon: 97, zoom: 2.3 },
     places: [
       { name: 'Sri Lanka', at: [7.7, 80.7], side: 'left' },

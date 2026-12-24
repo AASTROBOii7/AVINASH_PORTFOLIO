@@ -7,7 +7,7 @@ import { clamp, easeAperture } from './intro/fall.js'
 const FLIGHT = 1.3 // seconds to turn to a region
 
 /** A globe to drag around. `still` holds it in its first pose while the ride lands on it. */
-export default function Globe({ regions, still, children }) {
+export default function Globe({ regions, still, note, children }) {
   const canvasRef = useRef(null)
   const globe = useRef({ ...HOME, focus: 'world', active: null, hover: null, flight: null, spin: 0, touched: false, sway: 0 })
   const reduced = useReducedMotion()
@@ -155,14 +155,17 @@ export default function Globe({ regions, still, children }) {
         <canvas ref={canvasRef} className="globe" aria-hidden="true" />
       </div>
 
+      <section className="travel-note">{note}</section>
+
       <div className="place-lists">
         {regions.map((region) => (
           <section key={region.id}>
-            <h2>{region.name} <span className="num">{region.places.length}</span></h2>
+            <h2>{region.name}</h2>
+            <p className="muted"><span className="num">{region.places.length}</span> {region.unit}</p>
             <ul>
               {region.places.map(({ name }) => (
                 <li key={name}>
-                  <button type="button" className="pill place" aria-pressed={active === name} onClick={() => pickFromList(region.id, name)}>{name}</button>
+                  <button type="button" className="place" aria-pressed={active === name} onClick={() => pickFromList(region.id, name)}>{name}</button>
                 </li>
               ))}
             </ul>
