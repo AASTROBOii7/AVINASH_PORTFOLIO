@@ -1,3 +1,4 @@
+import { motion, useScroll } from 'framer-motion'
 import { Menu, RotateCcw, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { sections } from '../data/site.js'
@@ -22,6 +23,7 @@ function useCurrentSection() {
 export default function Navbar({ onReplay }) {
   const [open, setOpen] = useState(false)
   const current = useCurrentSection()
+  const { scrollYProgress } = useScroll()
 
   useEffect(() => {
     if (!open) return
@@ -32,6 +34,7 @@ export default function Navbar({ onReplay }) {
 
   return (
     <header className="nav">
+      <motion.div className="progress" style={{ scaleX: scrollYProgress }} aria-hidden="true" />
       <div className="nav-row wrap">
         <a className="monogram" href="#top" aria-label="GSA, back to top">GSA</a>
         <p className="status">Available to connect</p>

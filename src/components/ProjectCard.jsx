@@ -1,15 +1,17 @@
 import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion'
+import { spotlight } from '../lib/spotlight.js'
 import Reveal from './Reveal.jsx'
 
 const spring = { stiffness: 180, damping: 22, mass: 0.6 }
 
 /** A glass card that leans toward the pointer. A `badge` marks it as featured; `demo` and `metrics` are optional. */
-export default function ProjectCard({ title, children, stack, demo, badge, metrics, wide = false }) {
+export default function ProjectCard({ title, children, stack, demo, badge, metrics, wide = false, delay = 0 }) {
   const reduced = useReducedMotion()
   const rotateX = useSpring(useMotionValue(0), spring)
   const rotateY = useSpring(useMotionValue(0), spring)
 
   const lean = (e) => {
+    spotlight(e)
     if (reduced || e.pointerType !== 'mouse') return
     const box = e.currentTarget.getBoundingClientRect()
     const strength = wide ? 2.5 : 4.5
@@ -23,7 +25,7 @@ export default function ProjectCard({ title, children, stack, demo, badge, metri
 
   return (
     // The wrapper holds still and takes the pointer, so the lean never feeds back into itself.
-    <Reveal className={wide ? 'card-slot card-slot-wide' : 'card-slot'} onPointerMove={lean} onPointerLeave={rest}>
+    <Reveal className={wide ? 'card-slot card-slot-wide' : 'card-slot'} delay={delay} onPointerMove={lean} onPointerLeave={rest}>
       <motion.article className={badge ? 'card project project-featured' : 'card project'} style={{ rotateX, rotateY, transformPerspective: 1100 }}>
         {demo && <div className="card-demo">{demo}</div>}
         <div className="card-copy">

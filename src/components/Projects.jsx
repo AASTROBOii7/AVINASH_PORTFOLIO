@@ -14,7 +14,7 @@ const signMetrics = [
 export default function Projects() {
   return (
     <section className="section wrap" id="projects">
-      <SectionHead label="Projects" title="Things I’ve built and explored">
+      <SectionHead index="03" label="Projects" title="Things I’ve built and explored" accent="built and explored">
         <p>My main project first, then two with a small working piece of the idea to try.</p>
       </SectionHead>
       <div className="grid-2 projects-grid">
@@ -39,7 +39,7 @@ export default function Projects() {
             nets out what you and your friends owe each other, along with reports of the data.
           </p>
         </ProjectCard>
-        <ProjectCard title="Def-Space Engineering Exploration" stack={['Aircraft design', 'Drone design', 'Helicopter design']} demo={<AirframeDemo />}>
+        <ProjectCard delay={0.12} title="Def-Space Engineering Exploration" stack={['Aircraft design', 'Drone design', 'Helicopter design']} demo={<AirframeDemo />}>
           <p>
             Technical project work on how three kinds of flying machine are designed: aircraft,
             advanced drones and helicopters.

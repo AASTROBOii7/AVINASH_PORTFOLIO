@@ -1,11 +1,15 @@
 import Reveal from './Reveal.jsx'
 
-export default function SectionHead({ label, title, children }) {
+/** `accent` is the part of the title to pick out in the gradient. */
+export default function SectionHead({ index, label, title, accent, children }) {
+  const [before, after] = accent ? title.split(accent) : [title]
   return (
     <Reveal className="section-head">
       <h2>
-        <span className="label">{label}</span>
-        {title}
+        <span className="label"><span className="label-index num">{index} /</span> {label}</span>
+        {before}
+        {accent && <span className="accent">{accent}</span>}
+        {after}
       </h2>
       {children}
     </Reveal>
