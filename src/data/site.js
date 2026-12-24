@@ -53,7 +53,7 @@ export const education = [
 export const experience = [
   {
     org: 'TechKnow | Technical Council, IIIT Kota',
-    type: 'Full-time',
+    type: 'Student Council',
     total: '1 yr 5 mos',
     roles: [
       { title: 'Marketing And Public Relations Manager', dates: 'Aug 2026 – Present', length: '5 mos', status: 'Present' },
@@ -62,7 +62,7 @@ export const experience = [
   },
   {
     org: 'ODYSSEY : Literary club IIIT kota',
-    type: 'Full-time',
+    type: 'Club',
     total: '2 yrs 4 mos',
     roles: [
       { title: 'Lead', dates: 'Aug 2026 – Present', length: '5 mos', status: 'Present' },
@@ -72,7 +72,7 @@ export const experience = [
   },
   {
     org: 'Neon Cinematics',
-    type: 'Full-time',
+    type: 'Club',
     total: '2 yrs 4 mos',
     roles: [
       { title: 'Cinematographer', dates: 'Aug 2026 – Present', length: '5 mos', status: 'Present' },
