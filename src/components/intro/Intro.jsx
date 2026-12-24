@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
-import { clamp, fallAt, figureSize, OPEN_AT, OPEN_FOR } from './fall.js'
-import FallingBoy from './FallingBoy.jsx'
+import { clamp, fallAt, figureSize, OPEN_AT, OPEN_FOR, poseAt } from './fall.js'
+import Boy from '../Boy.jsx'
+import { jointsOf, poseBoy } from '../../lib/boy.js'
 import { drawScene, makeStars } from './scene.js'
 
 export default function Intro({ onOpen, onDone }) {
@@ -14,6 +15,7 @@ export default function Intro({ onOpen, onDone }) {
     const skipButton = skipRef.current
     const ctx = canvas.getContext('2d')
     const stars = makeStars(window.innerWidth < 700 ? 130 : 240)
+    const joints = jointsOf(boy)
     let openAt = OPEN_AT
     let openFor = OPEN_FOR
     let t = 0
@@ -28,6 +30,7 @@ export default function Intro({ onOpen, onDone }) {
       const { x, y, scale, rotate } = fallAt(t, w, h)
       const half = figureSize(w, h) / 2
       boy.style.transform = `translate3d(${x - half}px, ${y - half}px, 0) rotate(${rotate}deg) scale(${scale})`
+      if (t < openAt + 0.35) poseBoy(joints, poseAt(t))
       // The light takes him as the aperture opens.
       const swallowed = clamp((t - openAt) / 0.35)
       boy.style.opacity = 1 - swallowed
@@ -84,7 +87,7 @@ export default function Intro({ onOpen, onDone }) {
   return (
     <div className="intro">
       <canvas ref={canvasRef} aria-hidden="true" />
-      <div ref={boyRef} className="boy-layer"><FallingBoy /></div>
+      <div ref={boyRef} className="boy-layer"><Boy /></div>
       <button ref={skipRef} type="button" className="intro-skip">Skip intro</button>
     </div>
   )

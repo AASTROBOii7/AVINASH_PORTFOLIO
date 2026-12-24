@@ -1,4 +1,5 @@
-// The boy who catches the ship: drawn from the side, facing the way it flies, and jointed so that he can move.
+// The boy who falls through the intro and catches the ship: drawn from the side, facing right, and jointed so that
+// he can move (see lib/boy.js).
 // His hips are at 0, 0 in the middle of a 400 x 400 sheet, and every limb hangs straight down until posed.
 
 /** A tapered limb of a given length, round at both ends. */
@@ -32,11 +33,11 @@ const Leg = ({ side, skin, shorts, shoe }) => (
   </g>
 )
 
-export default function RideBoy() {
+export default function Boy() {
   return (
     <svg viewBox="-200 -200 400 400" className="boy" aria-hidden="true">
       <defs>
-        <linearGradient id="ride-shirt" x1="0" y1="0" x2="0.35" y2="1">
+        <linearGradient id="boy-shirt" x1="0" y1="0" x2="0.35" y2="1">
           <stop offset="0" stopColor="#fbfbfe" /><stop offset="1" stopColor="#b3badf" />
         </linearGradient>
       </defs>
@@ -57,7 +58,7 @@ export default function RideBoy() {
             </g>
           </g>
         </g>
-        <path d="M-9 -85C-19 -83 -24 -68 -23 -46C-23 -26 -23 -10 -26 7C-10 14 11 14 24 7C22 -8 22 -26 21 -46C20 -68 17 -83 8 -85C3 -82 -4 -82 -9 -85Z" fill="url(#ride-shirt)" />
+        <path d="M-9 -85C-19 -83 -24 -68 -23 -46C-23 -26 -23 -10 -26 7C-10 14 11 14 24 7C22 -8 22 -26 21 -46C20 -68 17 -83 8 -85C3 -82 -4 -82 -9 -85Z" fill="url(#boy-shirt)" />
         <Arm side="near" skin="#c3c9ea" sleeve="#dfe3f6" />
       </g>
     </svg>
