@@ -60,7 +60,7 @@ export default function App() {
   // Keyed, so the ride carries on while the page beneath it changes.
   const ride = riding && <SpaceRide key="ride" onNavigate={goToTravel} onDone={endRide} />
 
-  if (travel) return <MotionConfig reducedMotion="user"><TravelBlog />{ride}</MotionConfig>
+  if (travel) return <MotionConfig reducedMotion="user"><TravelBlog arriving={riding} />{ride}</MotionConfig>
 
   return (
     <MotionConfig reducedMotion="user">
