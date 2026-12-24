@@ -2,34 +2,37 @@ import { useLayoutEffect, useRef } from 'react'
 import { HOME, REGIONS } from '../data/travel.js'
 import { drawGlobe, RADIUS } from '../lib/globe.js'
 import { clamp, easeAperture } from './intro/fall.js'
-import FallingBoy from './intro/FallingBoy.jsx'
 import { pace } from '../lib/pace.js'
+import RideBoy from './RideBoy.jsx'
 import { ShipBack, ShipFront } from './Ship.jsx'
 
 // The ride to the travel page, in seconds. Everything is a function of time,
 // so the boy, the ship, its trail and Earth always agree.
-const CATCH = 1.2 // he is all the way in, and the canopy shuts over him
-const NAVIGATE = 1.55 // the page changes, still hidden behind the ride
-const LAUNCH = 1.85
-const EARTH = 1.4 // Earth comes into sight
-const ENTER = 2.9 // the ship reaches it, and we follow it in
-const FADE = 3.9 // Earth now covers the page's globe, so space can fade away
-const END = 4.3
+const HOVER = 1.4 // the ship is waiting beneath him
+const CATCH = 1.75 // he lands in his seat
+const SHUT = 2.3 // the canopy has closed over him
+const NAVIGATE = 2.35 // the page changes, still hidden behind the ride
+const LAUNCH = 2.5
+const EARTH = 2.05 // Earth comes into sight
+const ENTER = 3.5 // the ship reaches it, and we follow it in
+const FADE = 4.5 // Earth now covers the page's globe, so space can fade away
+const END = 4.9
 
-const INSIDE = 0.3 // he starts nearer the camera, and is this much smaller once aboard
-const UPRIGHT = 66 // degrees that turn him from lying on his back to feet first
+const BOY = 0.46 // the width of his sheet, in ships
+const NEAR = 1.6 // he starts nearer the camera
 const TAU = Math.PI * 2
 
 const mix = (a, b, k) => a + (b - a) * k
 const span = (t, from, to) => clamp((t - from) / (to - from))
 const easeOut = (k) => 1 - (1 - k) ** 3
+const smooth = (k) => k * k * (3 - 2 * k)
 
 const shipSize = (w, h) => Math.min(w * 0.78, h * 0.75, 620)
 
 const earthAt = (w, h) => ({ x: w * 0.76, y: h * (w < h ? 0.34 : 0.4) })
 
 function shipAt(t, w, h) {
-  const arrive = easeOut(span(t, 0.3, CATCH))
+  const arrive = easeOut(span(t, 0.3, HOVER))
   const hold = { x: w * 0.42, y: h * 0.58 }
   const since = Math.max(0, t - CATCH)
   const bob = Math.sin(since * 9) * Math.exp(-since * 4) // his weight landing
@@ -58,18 +61,47 @@ function onShip(ship, size, px, py) {
 }
 
 function boyAt(t, w, h) {
-  const size = shipSize(w, h)
   const ship = shipAt(Math.max(t, CATCH), w, h)
-  const seat = onShip(ship, size, 238, 166) // below the rim, hidden by the hull
-  const k = span(t, 0, CATCH)
+  const since = Math.max(0, t - CATCH)
+  const sink = 9 * Math.sin(since * 13) * Math.exp(-since * 7) // into the cushion, and up again
+  const seat = onShip(ship, shipSize(w, h), 238, 160 + sink)
+  const k = span(t, 0.15, CATCH)
   return {
-    x: mix(w * 0.44, seat.x, k),
-    y: mix(-h * 0.35, seat.y, k ** 1.1),
-    rotate: mix(-25, UPRIGHT + ship.rotate, easeOut(span(t, 0.3, 0.85))),
-    scale: mix(1, INSIDE * ship.scale, k ** 1.6),
-    opacity: t < CATCH ? 1 : 0,
+    x: mix(w * 0.5, seat.x, easeOut(k)),
+    y: mix(-h * 0.2, seat.y, k ** 1.1),
+    rotate: mix(-24, ship.rotate, smooth(span(t, 0.5, 1.45))),
+    scale: mix(NEAR, 1, smooth(k)) / NEAR,
+    opacity: t < SHUT ? 1 : 0,
   }
 }
+
+// Falling, about to land, and sitting at the controls. See poseBoy for what the numbers mean.
+const FALL = { torso: 6, head: -6, nearShoulder: 150, nearElbow: 34, farShoulder: 196, farElbow: 26, nearHip: 44, nearKnee: 62, farHip: -6, farKnee: 48, hair: 1.5 }
+const READY = { torso: 9, head: 20, nearShoulder: 104, nearElbow: 22, farShoulder: 128, farElbow: 18, nearHip: 58, nearKnee: 64, farHip: 44, farKnee: 56, hair: 1.35 }
+const SIT = { torso: -3, head: 0, nearShoulder: 44, nearElbow: 52, farShoulder: 54, farElbow: 50, nearHip: 84, nearKnee: 92, farHip: 78, farKnee: 92, hair: 0.8 }
+
+function poseAt(t) {
+  const ready = smooth(span(t, 0.95, 1.4))
+  const sit = smooth(span(t, CATCH - 0.16, CATCH + 0.2))
+  const flail = 1 - ready
+  const jolt = Math.max(0, t - CATCH)
+  const nod = 16 * Math.sin(jolt * 12) * Math.exp(-jolt * 6)
+  const swing = { nearShoulder: 24 * Math.sin(t * 11), farShoulder: 24 * Math.sin(t * 11 + 2.4), nearElbow: 14 * Math.sin(t * 11 - 1), farElbow: 14 * Math.sin(t * 11 + 1.4), nearHip: 20 * Math.sin(t * 8), farHip: -20 * Math.sin(t * 8), nearKnee: 16 * Math.sin(t * 8 + 1), farKnee: -16 * Math.sin(t * 8 + 1), hair: 0.15 * Math.sin(t * 24) }
+  return Object.fromEntries(Object.keys(FALL).map((name) => [
+    name,
+    mix(mix(FALL[name], READY[name], ready), SIT[name], sit) + (swing[name] ?? 0) * flail + (name === 'torso' ? nod * 0.6 : name === 'head' ? nod : 0),
+  ]))
+}
+
+/** Bends him. Degrees: limbs swing forward from hanging down, elbows and knees fold, torso and head lean forward. */
+function poseBoy(joints, pose) {
+  for (const { el, name } of joints) {
+    const a = pose[name]
+    if (name === 'hair') el.setAttribute('transform', `scale(1 ${a})`)
+    else el.setAttribute('transform', `rotate(${/torso|head|Knee/.test(name) ? a : -a})`)
+  }
+}
+const jointsOf = (el) => [...el.querySelectorAll('[data-joint]')].map((joint) => ({ el: joint, name: joint.dataset.joint }))
 
 const makeStars = (count) => Array.from({ length: count }, (_, i) => ({
   x: Math.random(),
@@ -133,7 +165,8 @@ function drawTrail(ctx, { w, h, t }) {
     const ship = shipAt(Math.min(t, ENTER) - i * 0.018, w, h)
     const at = onShip(ship, size, 34, 153)
     if (previous) {
-      ctx.strokeStyle = `rgba(${mix(150, 124, i / steps)},${mix(236, 131, i / steps)},252,${fade * 0.55 * (1 - i / steps) ** 1.5})`
+      const speed = clamp(Math.hypot(at.x - previous.x, at.y - previous.y) / (size * 0.012 * ship.scale)) // none while it hovers
+      ctx.strokeStyle = `rgba(${mix(150, 124, i / steps)},${mix(236, 131, i / steps)},252,${fade * speed * 0.55 * (1 - i / steps) ** 1.5})`
       ctx.lineWidth = Math.max(1, size * 0.05 * ship.scale * (1 - (i / steps) * 0.6))
       ctx.beginPath()
       ctx.moveTo(previous.x, previous.y)
@@ -171,6 +204,7 @@ export default function SpaceRide({ onNavigate, onDone }) {
     const ctx = canvas.getContext('2d')
     const stars = makeStars(window.innerWidth < 700 ? 90 : 170)
     const drift = { x: 0, y: 0, vx: 0, vy: 0 }
+    const joints = jointsOf(boyRef.current)
     let t = 0
     let last = null
     let navigated = false
@@ -192,9 +226,9 @@ export default function SpaceRide({ onNavigate, onDone }) {
       }
       place(backRef.current, ship, size, (size * 260) / 480)
       place(frontRef.current, ship, size, (size * 260) / 480)
-      place(boyRef.current, boyAt(t, w, h), size * 0.75, size * 0.75)
-      if (t < 1) boyRef.current.style.setProperty('--dive', easeOut(span(t, 0.3, 0.85)))
-      canopyRef.current.style.transform = `rotate(${-62 * (1 - easeAperture(span(t, CATCH - 0.05, CATCH + 0.3)))}deg)`
+      place(boyRef.current, boyAt(t, w, h), size * BOY * NEAR, size * BOY * NEAR)
+      if (t < SHUT) poseBoy(joints, poseAt(t))
+      canopyRef.current.style.transform = `rotate(${-80 * (1 - easeAperture(span(t, CATCH + 0.12, SHUT)))}deg)`
       const thrust = 0.45 + 0.75 * span(t, LAUNCH - 0.1, LAUNCH + 0.25) + Math.sin(t * 70) * 0.06
       flameRef.current.style.transform = `scale(${thrust}, ${0.7 + thrust * 0.3})`
       canvas.style.opacity = 1 - span(t, FADE, END)
@@ -213,7 +247,7 @@ export default function SpaceRide({ onNavigate, onDone }) {
         ref.current.style.width = `${size}px`
         ref.current.style.height = `${(size * 260) / 480}px`
       }
-      boyRef.current.style.width = boyRef.current.style.height = `${size * 0.75}px`
+      boyRef.current.style.width = boyRef.current.style.height = `${size * BOY * NEAR}px`
       draw()
     }
 
@@ -262,9 +296,9 @@ export default function SpaceRide({ onNavigate, onDone }) {
   return (
     <div className="intro">
       <canvas ref={canvasRef} aria-hidden="true" />
-      <div ref={backRef} className="boy-layer"><ShipBack flameRef={flameRef} canopyRef={canopyRef} /></div>
-      <div ref={boyRef} className="boy-layer ride-boy"><FallingBoy /></div>
-      <div ref={frontRef} className="boy-layer"><ShipFront /></div>
+      <div ref={backRef} className="boy-layer"><ShipBack flameRef={flameRef} /></div>
+      <div ref={boyRef} className="boy-layer"><RideBoy /></div>
+      <div ref={frontRef} className="boy-layer"><ShipFront canopyRef={canopyRef} /></div>
       <button ref={skipRef} type="button" className="intro-skip">Skip</button>
     </div>
   )
