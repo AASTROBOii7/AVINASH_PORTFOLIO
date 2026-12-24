@@ -809,7 +809,7 @@ html:has(.travel) body::before { content: none; }
 /* The book of poems, lying open beside the words */
 .lit-open { display: grid; gap: 3rem; }
 .lit-land { min-height: 100svh; }
-.book { --w: min(100%, 26rem, (100svh - var(--nav) - 7rem) * 0.62); min-width: 0; }
+.book { --w: min(82%, 20rem, max(13rem, (100svh - var(--nav) - 12rem) * 0.62)); min-width: 0; }
 .book-pages {
   position: relative; width: var(--w); aspect-ratio: 0.62; margin-inline: auto; perspective: 2200px; cursor: pointer;
   touch-action: pan-y; user-select: none; -webkit-user-select: none; /* a sideways swipe turns a page, an upright one still scrolls */
@@ -848,9 +848,9 @@ html:has(.travel) body::before { content: none; }
 .book-controls button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 220, 175, 0.12); color: #ffe3c2; cursor: pointer; transition: background-color 0.2s, opacity 0.2s; }
 .book-controls button:hover { background: rgba(255, 220, 175, 0.28); }
 .book-controls button:disabled { opacity: 0.3; cursor: default; }
-@media (min-width: 700px) { .book-controls span { min-width: 10.5rem; } .book { --w: min(100% - 1.2rem, 48rem, (100svh - var(--nav) - 7rem) * 1.24); } }
+@media (min-width: 700px) { .book-controls span { min-width: 10.5rem; } .book { --w: min(100% - 1.2rem, 38rem, max(24rem, (100svh - var(--nav) - 14rem) * 1.24)); } }
 @media (min-width: 1000px) {
-  .lit-open { grid-template-columns: minmax(18rem, 21rem) minmax(0, 1fr); align-items: center; }
+  .lit-open { grid-template-columns: minmax(18rem, 25rem) minmax(0, 1.5fr); align-items: center; }
   .lit-land .lit-why h2 { font-size: 2.75rem; }
 }
 
