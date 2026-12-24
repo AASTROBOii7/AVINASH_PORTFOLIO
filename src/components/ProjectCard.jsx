@@ -1,11 +1,13 @@
 import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion'
 import { spotlight } from '../lib/spotlight.js'
+import { ArrowUpRight } from 'lucide-react'
+import { GitHubIcon } from './BrandIcons.jsx'
 import Reveal from './Reveal.jsx'
 
 const spring = { stiffness: 180, damping: 22, mass: 0.6 }
 
-/** A glass card that leans toward the pointer. A `badge` marks it as featured; `demo` and `metrics` are optional. */
-export default function ProjectCard({ title, children, stack, demo, badge, metrics, wide = false, delay = 0 }) {
+/** A glass card that leans toward the pointer. A `badge` marks it as featured; `demo`, `metrics`, `link` and `repo` are optional. */
+export default function ProjectCard({ title, children, stack, demo, badge, metrics, link, repo, wide = false, delay = 0 }) {
   const reduced = useReducedMotion()
   const rotateX = useSpring(useMotionValue(0), spring)
   const rotateY = useSpring(useMotionValue(0), spring)
@@ -30,7 +32,25 @@ export default function ProjectCard({ title, children, stack, demo, badge, metri
         {demo && <div className="card-demo">{demo}</div>}
         <div className="card-copy">
           {badge && <p className="pill badge">{badge}</p>}
-          <h3>{title}</h3>
+          <div className="project-title">
+            <h3>{title}</h3>
+            {(link || repo) && (
+              <div className="project-links">
+                {link && (
+                  <a className="button project-link" href={link} target="_blank" rel="noopener noreferrer" aria-label={`Visit site: ${title} (opens in a new tab)`}>
+                    Visit site
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                  </a>
+                )}
+                {repo && (
+                  <a className="button project-link" href={repo} target="_blank" rel="noopener noreferrer" aria-label={`GitHub: ${title} code (opens in a new tab)`}>
+                    <GitHubIcon />
+                    GitHub
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
           {children}
           {metrics && (
             <ul className="metrics" aria-label="Key metrics">
