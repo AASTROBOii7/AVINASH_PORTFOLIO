@@ -1,4 +1,4 @@
-import { CircuitBoard, Compass, MapPin, Users } from 'lucide-react'
+import { ArrowRight, CircuitBoard, Compass, MapPin, Users } from 'lucide-react'
 import { spotlight } from '../lib/spotlight.js'
 import Reveal from './Reveal.jsx'
 import SectionHead from './SectionHead.jsx'
@@ -10,7 +10,7 @@ const highlights = [
   { Icon: Users, label: 'Energy', value: 'People-First & Interactive' },
 ]
 
-export default function About() {
+export default function About({ onKnowMore }) {
   return (
     <section className="section wrap about" id="about">
       <SectionHead index="01" label="About me" title="A bit about me" accent="about me">
@@ -42,6 +42,11 @@ export default function About() {
           </Reveal>
         ))}
       </div>
+      <Reveal className="about-cta">
+        <a className="button" id="know-me-better" href="#/travel" onClick={onKnowMore}>
+          Know Me Better <ArrowRight size={18} aria-hidden="true" />
+        </a>
+      </Reveal>
     </section>
   )
 }
