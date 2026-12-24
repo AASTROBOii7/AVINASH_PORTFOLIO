@@ -224,36 +224,56 @@ main > .section::after {
 /* Formulas around the wing. FlowField draws it at 72% / 40% of the stage when wide and near the
    top when narrow, so these spots stay above it, or below it and right of the copy. */
 .formulas { position: absolute; inset: 0; pointer-events: none; user-select: none; -webkit-user-select: none; }
-.formula {
-  position: absolute; display: none; white-space: nowrap;
-  color: rgba(165, 243, 252, 0.32); font: 400 0.625rem/1.4 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.05em;
+.formula { position: absolute; display: none; padding-left: 0.8rem; white-space: nowrap; }
+.formula::before {
+  content: ''; position: absolute; left: 0; top: 0.35rem; bottom: 0; width: 1px;
+  background: linear-gradient(rgba(91, 224, 245, 0.6), transparent);
 }
-.formula::before { content: ''; display: inline-block; width: 1.1rem; height: 1px; margin-right: 0.6rem; vertical-align: middle; background: linear-gradient(90deg, currentColor, transparent); }
-.formula sub { font-size: 0.75em; line-height: 0; }
-/* The monospace ½ reads as a % sign this small. */
-.formula .half { font-family: var(--body); font-size: 1.3em; line-height: 0; }
+.formula::after {
+  content: ''; position: absolute; left: -2px; top: 0.25rem; width: 5px; height: 5px; border-radius: 50%;
+  background: var(--cyan); box-shadow: 0 0 8px rgba(91, 224, 245, 0.7); opacity: 0.75;
+}
+.formula-label { display: block; font: 500 0.5625rem/1.5 var(--body); letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255, 255, 255, 0.42); }
+.formula-body { display: block; color: rgba(190, 240, 250, 0.66); font: 400 1rem/2 'STIX Two Text', Cambria, 'Times New Roman', serif; }
+.formula sub { font-size: 0.65em; line-height: 0; }
+.frac { display: inline-flex; vertical-align: middle; margin-inline: 0.1em; flex-direction: column; align-items: center; font-size: 0.8em; line-height: 1.2; }
+.frac > span:first-child { padding: 0 0.2em 0.1em; border-bottom: 1px solid currentColor; }
+.frac > span:last-child { padding: 0.05em 0.2em 0; }
 @media (max-width: 699px) and (min-height: 800px) {
   .formula-lift, .formula-ratio { display: block; }
-  .formula-lift { left: 1.25rem; top: calc(var(--nav) + 1rem); }
-  .formula-ratio { right: 1.25rem; top: calc(var(--nav) + 2.5rem); }
+  .formula-lift { left: 1.25rem; top: calc(var(--nav) + 0.75rem); }
+  .formula-ratio { right: 1.25rem; top: calc(var(--nav) + 1.75rem); }
 }
-@media (min-width: 700px) { .formula { font-size: 0.75rem; } }
-@media (min-width: 700px) and (max-width: 919px) and (min-height: 720px) {
-  .formula-lift, .formula-bernoulli, .formula-reynolds { display: block; top: calc(var(--nav) + 1rem); }
+@media (min-width: 700px) and (max-width: 919px) and (min-height: 760px) {
+  .formula-lift, .formula-bernoulli, .formula-reynolds { display: block; top: calc(var(--nav) + 0.8rem); }
   .formula-lift { left: 1.25rem; }
-  .formula-bernoulli { left: 36%; }
+  .formula-bernoulli { left: 38%; }
   .formula-reynolds { right: 1.25rem; }
 }
 @media (min-width: 920px) {
-  .formula:not(.formula-drag) { display: block; }
-  .formula-lift { left: 45%; top: 17%; }
-  .formula-bernoulli { left: 62%; top: 14%; }
-  .formula-reynolds { left: 83%; top: 19%; }
-  .formula-drag { left: 66%; top: 63%; }
-  .formula-aspect { left: 85%; top: 60%; }
-  .formula-ratio { left: 77%; top: 72%; }
+  .formula-lift, .formula-bernoulli, .formula-reynolds { display: block; top: calc(var(--nav) + max(1.5%, 0.8rem)); }
+  .formula-lift { left: 41%; }
+  .formula-bernoulli { left: 59%; }
+  .formula-reynolds { left: 83%; }
+  .formula-aspect, .formula-ratio { display: block; left: 80%; }
+  .formula-aspect { top: 56%; }
+  .formula-ratio { top: 70%; }
 }
-@media (min-width: 1100px) { .formula-drag { display: block; } }
+@media (min-width: 920px) and (min-height: 768px) {
+  .formula-circulation, .formula-mach, .formula-airfoil { display: block; top: calc(var(--nav) + 10.75%); }
+  .formula-circulation { left: 50%; }
+  .formula-mach { left: 71%; }
+  .formula-airfoil { left: 86%; }
+}
+@media (min-width: 1100px) {
+  .formula-label { font-size: 0.625rem; }
+  .formula-body { font-size: 1.1875rem; }
+  .formula-drag, .formula-induced { display: block; }
+  .formula-drag { left: 66%; top: 60%; }
+  .formula-aspect { left: 85%; top: 55%; }
+  .formula-ratio { left: 70%; top: 73%; }
+  .formula-induced { left: 83%; top: 69%; }
+}
 .hero-copy { position: relative; padding-bottom: clamp(2rem, 7vh, 4.5rem); pointer-events: none; }
 .hero-copy .button { pointer-events: auto; }
 .hero h1 {
