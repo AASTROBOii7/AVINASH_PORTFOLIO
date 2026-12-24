@@ -49,49 +49,47 @@ export const education = [
   },
 ]
 
-// Current organizations first, then by most recent end date; ties go to the later start. Newest role first. `total` and `status` are optional; `status: 'Present'` lights the role up.
+// Current organizations first, then by most recent end date; ties go to the later start. Newest role first.
+// Leave out `end` while a role is ongoing: its length and the total then keep counting by themselves.
 export const experience = [
   {
     org: 'TechKnow | Technical Council, IIIT Kota',
     type: 'Student Council',
-    total: '1 yr 5 mos',
     roles: [
-      { title: 'Marketing And Public Relations Manager', dates: 'Aug 2026 – Present', length: '5 mos', status: 'Present' },
-      { title: 'Senior Executive Treasurer', dates: 'Aug 2025 – Aug 2026', length: '1 yr 1 mo' },
+      { title: 'Marketing And Public Relations Manager', start: '2026-08' },
+      { title: 'Senior Executive Treasurer', start: '2025-08', end: '2026-08' },
     ],
   },
   {
     org: 'ODYSSEY : Literary club IIIT kota',
     type: 'Club',
-    total: '2 yrs 4 mos',
     roles: [
-      { title: 'Lead', dates: 'Aug 2026 – Present', length: '5 mos', status: 'Present' },
-      { title: 'Senior Executive', dates: 'Jul 2025 – Aug 2026', length: '1 yr 2 mos' },
-      { title: 'Junior Executive', dates: 'Sep 2024 – Jul 2025', length: '11 mos' },
+      { title: 'Lead', start: '2026-08' },
+      { title: 'Senior Executive', start: '2025-07', end: '2026-08' },
+      { title: 'Junior Executive', start: '2024-09', end: '2025-07' },
     ],
   },
   {
     org: 'Neon Cinematics',
     type: 'Club',
-    total: '2 yrs 4 mos',
     roles: [
-      { title: 'Cinematographer', dates: 'Aug 2026 – Present', length: '5 mos', status: 'Present' },
-      { title: 'Senior Executive', dates: 'Jul 2025 – Aug 2026', length: '1 yr 2 mos' },
-      { title: 'Junior Executive', dates: 'Sep 2024 – Jul 2025', length: '11 mos' },
+      { title: 'Cinematographer', start: '2026-08' },
+      { title: 'Senior Executive', start: '2025-07', end: '2026-08' },
+      { title: 'Junior Executive', start: '2024-09', end: '2025-07' },
     ],
   },
   {
     org: 'Bharat Space Education Research Centre',
     type: 'Internship',
     roles: [
-      { title: 'Autumn Intern', dates: 'Oct 2026 – Nov 2026', length: '2 mos', status: 'Completed' },
+      { title: 'Autumn Intern', start: '2026-10', end: '2026-11', status: 'Completed' },
     ],
   },
   {
     org: 'India Space Week',
     type: 'Internship',
     roles: [
-      { title: 'Summer Intern', dates: 'Jun 2026 – Aug 2026', length: '3 mos', status: 'Completed' },
+      { title: 'Summer Intern', start: '2026-06', end: '2026-08', status: 'Completed' },
     ],
   },
 ]
