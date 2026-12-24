@@ -319,6 +319,32 @@ main > .section::after {
 .hub { fill: var(--cyan); stroke: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
+.sign { position: relative; display: flex; flex-direction: column; gap: 0.5rem; }
+.sign svg:not(.lucide) { flex: 1; min-height: 0; width: 100%; fill: none; stroke: #c6caf0; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.sign-toggle { position: absolute; z-index: 1; top: 0.6rem; right: 0.6rem; }
+.sign-arm { stroke: url(#sign-arm-fade); }
+.sign-palm, .sign-box { fill: #14151d; }
+.sign-finger-edge { stroke-width: 20; }
+.sign-finger { stroke: #14151d; stroke-width: 16.8; }
+.sign-sensor { stroke: var(--cyan); stroke-opacity: 0.5; stroke-dasharray: 3 5; }
+.sign-dot { fill: var(--cyan); stroke: none; }
+.sign-wave { animation: sign-wave 0.75s ease-in-out infinite alternate; }
+.sign-signal { stroke: var(--cyan); stroke-width: 3; stroke-dasharray: 0.1 12; animation: sign-flow 0.6s linear infinite; }
+.sign-cone { stroke: var(--indigo); }
+.sign-thump { fill: var(--indigo); fill-opacity: 0.35; transform-box: fill-box; transform-origin: center; animation: sign-thump 0.375s ease-in-out infinite alternate; }
+.sign-arc { stroke: var(--cyan); stroke-width: 2.5; animation: sign-arc 1.5s ease-out infinite; }
+.sign-arc:nth-of-type(2) { animation-delay: 0.15s; }
+.sign-arc:nth-of-type(3) { animation-delay: 0.3s; }
+.sign[data-playing='false'] :is(.sign-signal, .sign-thump, .sign-arc) { animation-play-state: paused; }
+.sign-out { text-align: center; }
+.sign-out p { font: 500 1.75rem/1.5 var(--display); }
+.sign-out ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1rem; color: var(--muted); font-size: 0.875rem; }
+.sign-out li[data-on='true'] { color: var(--cyan); }
+@keyframes sign-wave { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+@keyframes sign-flow { to { stroke-dashoffset: -12.1; } }
+@keyframes sign-thump { to { transform: scale(1.18); } }
+@keyframes sign-arc { 0% { opacity: 0.15; } 25% { opacity: 1; } 100% { opacity: 0.15; } }
+
 /* Experience ------------------------------------------------------------- */
 
 .timeline { list-style: none; margin-top: 3rem; }
@@ -385,6 +411,7 @@ main > .section::after {
   .card-slot-wide .project { flex-direction: row-reverse; }
   .card-slot-wide .card-demo { flex: 1.35; padding-bottom: clamp(1.25rem, 3vw, 2rem); padding-left: 0; }
   .card-slot-wide h3 { font-size: 2rem; }
+  .project-featured .demo { height: 100%; min-height: 19rem; }
 
   .timeline > li { display: grid; grid-template-columns: 9rem 1fr; padding-left: 0; column-gap: 4rem; }
   .timeline > li > .card-slot { grid-column: 2; }
@@ -441,5 +468,5 @@ main > .section::after {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: 0.01ms !important; }
-  .rotor, .scroll-cue::after { animation: none; }
+  .rotor, .scroll-cue::after, .sign-wave, .sign-signal, .sign-thump, .sign-arc { animation: none; }
 }

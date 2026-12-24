@@ -1,5 +1,6 @@
 import AirframeDemo from './demos/AirframeDemo.jsx'
 import LoanDemo from './demos/LoanDemo.jsx'
+import SignDemo from './demos/SignDemo.jsx'
 import ProjectCard from './ProjectCard.jsx'
 import SectionHead from './SectionHead.jsx'
 
@@ -22,6 +23,7 @@ export default function Projects() {
           badge="Featured Project"
           title="Dual-Mode Sign Language Translation System"
           metrics={signMetrics}
+          demo={<SignDemo />}
           stack={['ESP32', 'Raspberry Pi', 'Random Forest', 'CNN', 'TensorFlow/Keras', 'MPU6050', 'pyttsx3']}
         >
           <p>
