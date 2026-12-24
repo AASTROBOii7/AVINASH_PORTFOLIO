@@ -7,6 +7,7 @@ import Experience from './components/Experience.jsx'
 import Hero from './components/Hero.jsx'
 import Intro from './components/intro/Intro.jsx'
 import Navbar from './components/Navbar.jsx'
+import ParticleField from './components/ParticleField.jsx'
 import Projects from './components/Projects.jsx'
 import Skills from './components/Skills.jsx'
 
@@ -27,6 +28,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div inert={phase !== 'done'}>
+        <ParticleField active={phase !== 'playing'} />
         <a className="skip-link" href="#main">Skip to content</a>
         <Navbar onReplay={replay} />
         <main id="main" tabIndex={-1}>
