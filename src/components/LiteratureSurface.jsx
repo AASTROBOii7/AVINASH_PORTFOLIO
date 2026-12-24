@@ -1,6 +1,6 @@
 import { WHY } from '../data/poems.js'
 import Earth from './Earth.jsx'
-import PoemPictures from './PoemPictures.jsx'
+import PoemBook from './PoemBook.jsx'
 
 // The scene is drawn 1600 x 900 and cropped to the screen, keeping its middle and its ground.
 const noise = (n) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v) }
@@ -105,13 +105,13 @@ export default function LiteratureSurface() {
   return (
     <section id="literature" className="lit-land">
       <div className="lit-ground"><Scene /></div>
-      <div className="wrap">
+      <div className="wrap lit-open">
         <div className="lit-why">
           <p className="label">Poems I’ve written</p>
           <h2>Why <span className="accent">poetry?</span></h2>
           {WHY.map((text) => <p key={text}>{text}</p>)}
         </div>
-        <PoemPictures />
+        <PoemBook />
       </div>
     </section>
   )
