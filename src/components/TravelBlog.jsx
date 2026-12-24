@@ -2,6 +2,7 @@ import { REGIONS } from '../data/travel.js'
 import Globe from './Globe.jsx'
 import LiteratureSurface from './LiteratureSurface.jsx'
 import SpacePage from './SpacePage.jsx'
+import Underground from './Underground.jsx'
 
 const states = REGIONS[0].places.length
 const countries = 1 + REGIONS.slice(1).reduce((sum, r) => sum + r.places.length, 0)
@@ -22,7 +23,7 @@ const NOTE = (
   </>
 )
 
-/** The globe, and further down the ground of Literature. `arriving`: the ship is still landing its Earth on this page's globe. */
+/** The globe, and further down the ground of Literature and what is buried in it. `arriving`: the ship is still landing its Earth on this page's globe. */
 export default function TravelBlog({ arriving }) {
   return (
     <SpacePage title="Places I’ve Been" back={PORTFOLIO} className="travel-down">
@@ -36,6 +37,7 @@ export default function TravelBlog({ arriving }) {
         </Globe>
       </div>
       <LiteratureSurface />
+      <Underground />
     </SpacePage>
   )
 }
