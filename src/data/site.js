@@ -49,20 +49,15 @@ export const education = [
   },
 ]
 
-// Newest role first. `total` and `status` are optional; `status: 'Present'` lights the role up.
+// Current organizations first, then by most recent end date; ties go to the later start. Newest role first. `total` and `status` are optional; `status: 'Present'` lights the role up.
 export const experience = [
   {
-    org: 'Bharat Space Education Research Centre',
-    type: 'Internship',
+    org: 'TechKnow | Technical Council, IIIT Kota',
+    type: 'Full-time',
+    total: '1 yr 5 mos',
     roles: [
-      { title: 'Autumn Intern', dates: 'Oct 2026 – Nov 2026', length: '2 mos', status: 'Completed' },
-    ],
-  },
-  {
-    org: 'India Space Week',
-    type: 'Internship',
-    roles: [
-      { title: 'Summer Intern', dates: 'Jun 2026 – Aug 2026', length: '3 mos', status: 'Completed' },
+      { title: 'Marketing And Public Relations Manager', dates: 'Aug 2026 – Present', length: '5 mos', status: 'Present' },
+      { title: 'Senior Executive Treasurer', dates: 'Aug 2025 – Aug 2026', length: '1 yr 1 mo' },
     ],
   },
   {
@@ -76,15 +71,6 @@ export const experience = [
     ],
   },
   {
-    org: 'TechKnow | Technical Council, IIIT Kota',
-    type: 'Full-time',
-    total: '1 yr 5 mos',
-    roles: [
-      { title: 'Marketing And Public Relations Manager', dates: 'Aug 2026 – Present', length: '5 mos', status: 'Present' },
-      { title: 'Senior Executive Treasurer', dates: 'Aug 2025 – Aug 2026', length: '1 yr 1 mo' },
-    ],
-  },
-  {
     org: 'Neon Cinematics',
     type: 'Full-time',
     total: '2 yrs 4 mos',
@@ -92,6 +78,20 @@ export const experience = [
       { title: 'Cinematographer', dates: 'Aug 2026 – Present', length: '5 mos', status: 'Present' },
       { title: 'Senior Executive', dates: 'Jul 2025 – Aug 2026', length: '1 yr 2 mos' },
       { title: 'Junior Executive', dates: 'Sep 2024 – Jul 2025', length: '11 mos' },
+    ],
+  },
+  {
+    org: 'Bharat Space Education Research Centre',
+    type: 'Internship',
+    roles: [
+      { title: 'Autumn Intern', dates: 'Oct 2026 – Nov 2026', length: '2 mos', status: 'Completed' },
+    ],
+  },
+  {
+    org: 'India Space Week',
+    type: 'Internship',
+    roles: [
+      { title: 'Summer Intern', dates: 'Jun 2026 – Aug 2026', length: '3 mos', status: 'Completed' },
     ],
   },
 ]
