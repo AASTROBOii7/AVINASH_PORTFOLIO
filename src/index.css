@@ -261,9 +261,10 @@ main > .section::after {
 .highlight .muted { font-size: 0.8125rem; line-height: 1.4; }
 .highlight .muted + p { font: 500 1.0625rem/1.4 var(--display); letter-spacing: -0.01em; }
 
-.degree { display: flex; flex-direction: column; justify-content: space-between; gap: 3.5rem; padding: clamp(1.5rem, 3vw, 2rem); }
-.degree h3 { font-size: clamp(2.25rem, 4vw, 3rem); line-height: 1; letter-spacing: -0.04em; }
-.degree h3 + p { margin-top: 0.9rem; }
+.degree { padding: 1.25rem 1.5rem 1.4rem; font-size: 0.9375rem; line-height: 1.5; }
+.degree header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.1rem; }
+.degree .pill { padding: 0.2rem 0.7rem; font-size: 0.8125rem; }
+.degree-field { margin: 0.35rem 0 0.15rem; font: 500 1.0625rem/1.4 var(--display); letter-spacing: -0.01em; }
 
 /* Projects --------------------------------------------------------------- */
 
@@ -471,7 +472,6 @@ main > .section::after {
 
 @media (min-width: 700px) {
   .highlights { grid-template-columns: 1fr 1fr; }
-  .degree { min-height: 16rem; }
   .grid-2:not(.projects-grid) { grid-template-columns: 1fr 1fr; }
 }
 

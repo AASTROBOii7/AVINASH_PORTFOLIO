@@ -17,19 +17,20 @@ export const sections = [
   { id: 'contact', label: 'Contact' },
 ]
 
-// Add a `note` to either entry to show a line about your branch, dates or coursework.
 export const education = [
   {
     degree: 'B.Tech',
+    field: 'Electronics and Communication Engineering',
     school: 'Indian Institute of Information Technology Kota',
     short: 'IIIT Kota',
-    note: '2024 – 2028',
+    years: '2024 – 2028',
   },
   {
     degree: 'Diploma',
+    field: 'Data Science Engineering',
     school: 'Indian Institute of Technology Madras',
     short: 'IIT Madras',
-    note: '2025 – 2027',
+    years: '2025 – 2027',
   },
 ]
 
