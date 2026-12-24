@@ -55,8 +55,8 @@ const scribble = (y) => `M${Array.from({ length: 71 }, (_, i) => {
 
 /** A world of parchment, ringed by loose pages, with a quill planted on top. */
 function Literature() {
-  const pages = Array.from({ length: 9 }, (_, i) => {
-    const a = i * 40 + 12
+  const pages = Array.from({ length: 6 }, (_, i) => {
+    const a = i * 60 + 24
     return { a, x: 150 + 132 * Math.cos(a * RAD), y: 158 + 34 * Math.sin(a * RAD), size: 0.82 + 0.28 * Math.sin(a * RAD) }
   })
   const page = ({ a, x, y, size }) => (
@@ -120,7 +120,6 @@ function Music() {
       <g transform="rotate(-18 150 150)">{half('front')}</g>
       <g fill="#ffd9f4">
         <path d="M232 34V74A11 9 -20 1 1 226 66V26L262 18V60A11 9 -20 1 1 256 52V32Z" />
-        <path d="M54 214V246A10 8 -20 1 1 49 239V204C56 212 68 212 68 226C64 220 58 218 54 218Z" />
       </g>
     </svg>
   )
@@ -151,7 +150,7 @@ function Sport() {
   )
 }
 
-/** A cut-gem world of many facets, circled by a gear, a chip and a leaf. */
+/** A cut-gem world of many facets, circled by a gear and a leaf. */
 function Hobbies() {
   const outer = Array.from({ length: 10 }, (_, i) => polar([112, 106, 114, 104, 111, 107, 113, 105, 110, 108][i], i * 36 - 80))
   const inner = Array.from({ length: 5 }, (_, i) => polar(60, i * 72 - 62))
@@ -176,11 +175,7 @@ function Hobbies() {
       <g className="planet-orbit">
         <circle cx="262" cy="70" r="13" fill="none" stroke="#ffd27a" strokeWidth="7" />
         <circle cx="262" cy="70" r="18.5" fill="none" stroke="#ffd27a" strokeWidth="6" strokeDasharray="7.3 7.23" />
-        <g transform="translate(34 92) rotate(-15)">
-          <path d="M-20 -7H20M-20 1H20M-20 9H20" stroke="#b9c6f2" strokeWidth="3" />
-          <rect x="-14" y="-14" width="28" height="30" rx="4" fill="#4a55b8" stroke="#b9c6f2" strokeWidth="2" />
-        </g>
-        <g transform="translate(166 280) rotate(20)">
+        <g transform="translate(38 230) rotate(20)">
           <path d="M-22 6C-14 -14 10 -16 24 -8C16 12 -6 18 -22 6Z" fill="#8ee06a" />
           <path d="M-28 10C-12 4 4 0 18 -6" fill="none" stroke="#2f7a34" strokeWidth="2.5" strokeLinecap="round" />
         </g>

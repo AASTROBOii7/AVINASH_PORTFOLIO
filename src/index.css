@@ -772,16 +772,15 @@ html:has(.travel) body::before { content: none; }
   .place-lists section:first-child ul { --cols: 6; }
 }
 
-/* As he sits (--seat goes 0 to 1), his hair settles and both hands come to rest on the controls */
-.ride-boy .sway-hair { transform-origin: 98px 194px !important; --from: calc(var(--seat, 0) * -55deg - 4deg); --to: calc(var(--seat, 0) * -55deg + 5deg); }
-.ride-boy .sway-a { --from: calc(var(--seat, 0) * 4deg - 5deg); --to: calc(var(--seat, 0) * -5deg + 6deg); }
-.ride-boy g.sway-a { --from: calc(var(--seat, 0) * 20deg - 5deg); --to: calc(var(--seat, 0) * 11deg + 6deg); }
+/* As he dives (--dive goes 0 to 1) his arms go up, his legs come down and his hair streams behind */
+.ride-boy .sway-hair { transform-origin: 98px 194px !important; --from: calc(var(--dive, 0) * -55deg - 4deg); --to: calc(var(--dive, 0) * -55deg + 5deg); }
+.ride-boy .sway-a { --from: calc(var(--dive, 0) * -62deg - 5deg); --to: calc(var(--dive, 0) * -62deg + 6deg); }
+.ride-boy .sway-b { --from: calc(var(--dive, 0) * 46deg + 3deg); --to: calc(var(--dive, 0) * 46deg - 4deg); }
 
 /* The ship, and the planets page ------------------------------------------ */
 
 .ship { position: relative; display: block; aspect-ratio: 480 / 260; }
 .ship > svg { position: absolute; inset: 0; }
-.ship-boy { --seat: 1; position: absolute; left: 21.875%; top: -5.77%; width: 50%; aspect-ratio: 1; rotate: 70deg; }
 
 .travel[data-arriving] .page-planet { opacity: 0; }
 .planet { display: block; width: 100%; aspect-ratio: 1; }
@@ -812,20 +811,27 @@ html:has(.travel) body::before { content: none; }
 .hub-route { display: none; }
 /* Once a planet is chosen the voyage draws it and the ship, and the rest makes way */
 .hub[data-leaving] .hub-head, .hub[data-leaving] .hub-planet, .hub[data-leaving] .hub-route { opacity: 0; }
-.hub[data-leaving] .hub-ship, .hub[data-leaving] [data-chosen] .planet { visibility: hidden; }
+/* Not visibility: the voyage's copies share these drawings' clip paths, and a hidden one clips everything away */
+.hub[data-leaving] .hub-ship, .hub[data-leaving] [data-chosen] .planet { opacity: 0; }
 @media (min-width: 900px) {
-  .travel .hub { min-height: max(100svh, 43rem); padding-bottom: 1.5rem; }
+  /* One wide arc with Earth at the top of it, and the ship alone in the open space beneath */
+  .travel .hub { width: min(100% - 2 * var(--gutter), 86rem); min-height: max(100svh, 43rem); padding-block: calc(var(--nav) + 1.5rem) 1rem; }
   .hub-space { display: block; flex: 1; margin-top: 0; }
   .hub-planet, .hub-ship { position: absolute; margin: 0; translate: -50% -50%; }
-  .hub-planet { width: clamp(9.5rem, min(14.5vw, 27svh), 13rem); }
-  .hub-ship { left: 50%; top: 76%; width: clamp(12rem, 18vw, 16rem); }
-  .hub-planet:nth-of-type(1) { left: 9%; top: 27%; }
-  .hub-planet:nth-of-type(2) { left: 26%; top: 72%; }
-  .hub-planet:nth-of-type(3) { left: 50%; top: 31%; }
-  .hub-planet:nth-of-type(4) { left: 74%; top: 72%; }
-  .hub-planet:nth-of-type(5) { left: 91%; top: 27%; }
+  .hub-planet { width: clamp(8.5rem, min(12.5vw, 24svh), 11.5rem); }
+  .hub-planet:nth-of-type(3) { width: clamp(10rem, min(15vw, 29svh), 14rem); }
+  .hub-ship { left: 50%; top: 82%; width: clamp(11rem, 16vw, 15rem); }
+  .hub-planet:nth-of-type(1) { left: 8%; top: 72%; }
+  .hub-planet:nth-of-type(2) { left: 25%; top: 39%; }
+  .hub-planet:nth-of-type(3) { left: 50%; top: 30%; }
+  .hub-planet:nth-of-type(4) { left: 75%; top: 39%; }
+  .hub-planet:nth-of-type(5) { left: 92%; top: 72%; }
   .hub-route { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transition: opacity 0.4s; }
-  .hub-route path { fill: none; stroke: rgba(160, 180, 255, 0.28); stroke-width: 1.5; stroke-dasharray: 2 9; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .hub-route path { fill: none; stroke: rgba(160, 180, 255, 0.16); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
+}
+@media (min-width: 900px) and (hover: hover) {
+  .hub-line { opacity: 0; translate: 0 -4px; transition: opacity 0.3s, translate 0.4s var(--ease); }
+  .hub-planet:hover .hub-line, .hub-planet:focus-visible .hub-line { opacity: 1; translate: none; }
 }
 
 .voyage { position: fixed; inset: 0; z-index: 18; overflow: hidden; }

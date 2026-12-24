@@ -5,15 +5,15 @@ import { ShipBack, ShipFront } from './Ship.jsx'
 
 // The ride out to the planets, in seconds. Everything is a function of time,
 // so the boy, the ship and its trail always agree.
-const CATCH = 1.2 // he drops into the cockpit
+const CATCH = 1.2 // he is all the way in, and the canopy shuts over him
 const NAVIGATE = 1.55 // the page changes, still hidden behind the ride
 const LAUNCH = 1.85
 const DOCK = 3.3 // the ship is exactly where the planets page keeps its own
 const FADE = 3.0 // space gives way to that page
 const END = 3.7
 
-const BIG = 1.5 // he starts nearer the camera, then settles to cockpit size
-const SEATED = 70 // degrees that turn his falling pose into sitting upright
+const INSIDE = 0.3 // he starts nearer the camera, and is this much smaller once aboard
+const UPRIGHT = 66 // degrees that turn him from lying on his back to feet first
 const TAU = Math.PI * 2
 
 const mix = (a, b, k) => a + (b - a) * k
@@ -58,14 +58,14 @@ function onShip(ship, size, px, py) {
 function boyAt(t, w, h, dock) {
   const size = shipSize(w, h)
   const ship = shipAt(Math.max(t, CATCH), w, h, dock)
-  const seat = onShip(ship, size, 225, 105)
+  const seat = onShip(ship, size, 238, 166) // below the rim, hidden by the hull
   const k = span(t, 0, CATCH)
   return {
-    x: mix(w * 0.47, seat.x, k ** 2),
+    x: mix(w * 0.44, seat.x, k),
     y: mix(-h * 0.35, seat.y, k ** 1.1),
-    rotate: mix(-25, SEATED + ship.rotate, k ** 3),
-    scale: mix(1, ship.scale / BIG, k ** 2),
-    opacity: ship.opacity,
+    rotate: mix(-25, UPRIGHT + ship.rotate, easeOut(span(t, 0.3, 0.85))),
+    scale: mix(1, INSIDE * ship.scale, k ** 1.6),
+    opacity: t < CATCH ? 1 : 0,
   }
 }
 
@@ -136,6 +136,7 @@ export default function SpaceRide({ onNavigate, onDone }) {
   const backRef = useRef(null)
   const boyRef = useRef(null)
   const frontRef = useRef(null)
+  const canopyRef = useRef(null)
   const flameRef = useRef(null)
   const skipRef = useRef(null)
 
@@ -164,8 +165,9 @@ export default function SpaceRide({ onNavigate, onDone }) {
       drawTrail(ctx, { w, h, t, dock })
       place(backRef.current, ship, size, (size * 260) / 480)
       place(frontRef.current, ship, size, (size * 260) / 480)
-      place(boyRef.current, boyAt(t, w, h, dock), size * 0.5 * BIG, size * 0.5 * BIG)
-      boyRef.current.style.setProperty('--seat', span(t, CATCH - 0.4, CATCH + 0.1))
+      place(boyRef.current, boyAt(t, w, h, dock), size * 0.75, size * 0.75)
+      boyRef.current.style.setProperty('--dive', easeOut(span(t, 0.3, 0.85)))
+      canopyRef.current.style.transform = `rotate(${-62 * (1 - easeAperture(span(t, CATCH - 0.05, CATCH + 0.3)))}deg)`
       const thrust = 0.45 + 0.75 * span(t, LAUNCH - 0.1, LAUNCH + 0.25) * (1 - span(t, DOCK - 0.5, DOCK)) + Math.sin(t * 70) * 0.06
       flameRef.current.style.transform = `scale(${thrust}, ${0.7 + thrust * 0.3})`
       canvas.style.opacity = 1 - span(t, FADE, END)
@@ -184,7 +186,7 @@ export default function SpaceRide({ onNavigate, onDone }) {
         ref.current.style.width = `${size}px`
         ref.current.style.height = `${(size * 260) / 480}px`
       }
-      boyRef.current.style.width = boyRef.current.style.height = `${size * 0.5 * BIG}px`
+      boyRef.current.style.width = boyRef.current.style.height = `${size * 0.75}px`
       draw()
     }
 
@@ -230,7 +232,7 @@ export default function SpaceRide({ onNavigate, onDone }) {
   return (
     <div className="intro">
       <canvas ref={canvasRef} aria-hidden="true" />
-      <div ref={backRef} className="boy-layer"><ShipBack flameRef={flameRef} /></div>
+      <div ref={backRef} className="boy-layer"><ShipBack flameRef={flameRef} canopyRef={canopyRef} /></div>
       <div ref={boyRef} className="boy-layer ride-boy"><FallingBoy /></div>
       <div ref={frontRef} className="boy-layer"><ShipFront /></div>
       <button ref={skipRef} type="button" className="intro-skip">Skip</button>
