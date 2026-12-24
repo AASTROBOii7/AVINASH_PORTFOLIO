@@ -8,6 +8,7 @@ import Hero from './components/Hero.jsx'
 import Intro from './components/intro/Intro.jsx'
 import Navbar from './components/Navbar.jsx'
 import Projects from './components/Projects.jsx'
+import Skills from './components/Skills.jsx'
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -33,6 +34,7 @@ export default function App() {
           <About />
           <Education />
           <Projects />
+          <Skills />
           <Experience />
         </main>
         <Contact />
