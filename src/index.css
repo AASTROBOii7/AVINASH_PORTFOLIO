@@ -224,17 +224,18 @@ main > .section::after {
 /* Formulas around the wing. FlowField draws it at 72% / 40% of the stage when wide and near the
    top when narrow, so these spots stay above it, or below it and right of the copy. */
 .formulas { position: absolute; inset: 0; pointer-events: none; user-select: none; -webkit-user-select: none; }
+.formulas-below { display: contents; }
 .formula { position: absolute; display: none; padding-left: 0.8rem; white-space: nowrap; }
 .formula::before {
   content: ''; position: absolute; left: 0; top: 0.35rem; bottom: 0; width: 1px;
-  background: linear-gradient(rgba(91, 224, 245, 0.6), transparent);
+  background: linear-gradient(rgba(91, 224, 245, 0.75), transparent);
 }
 .formula::after {
   content: ''; position: absolute; left: -2px; top: 0.25rem; width: 5px; height: 5px; border-radius: 50%;
-  background: var(--cyan); box-shadow: 0 0 8px rgba(91, 224, 245, 0.7); opacity: 0.75;
+  background: var(--cyan); box-shadow: 0 0 8px rgba(91, 224, 245, 0.7); opacity: 0.9;
 }
-.formula-label { display: block; font: 500 0.5625rem/1.5 var(--body); letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255, 255, 255, 0.42); }
-.formula-body { display: block; color: rgba(190, 240, 250, 0.66); font: 400 1rem/2 'STIX Two Text', Cambria, 'Times New Roman', serif; }
+.formula-label { display: block; font: 500 0.5625rem/1.5 var(--body); letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255, 255, 255, 0.58); }
+.formula-body { display: block; color: rgba(210, 245, 252, 0.84); font: 400 1rem/2 'STIX Two Text', Cambria, 'Times New Roman', serif; }
 .formula sub { font-size: 0.65em; line-height: 0; }
 .frac { display: inline-flex; vertical-align: middle; margin-inline: 0.1em; flex-direction: column; align-items: center; font-size: 0.8em; line-height: 1.2; }
 .frac > span:first-child { padding: 0 0.2em 0.1em; border-bottom: 1px solid currentColor; }
@@ -258,10 +259,13 @@ main > .section::after {
   .formula-lift { left: 41%; }
   .formula-bernoulli { left: 56%; }
   .formula-reynolds { left: 80%; }
-  .formula-aspect, .formula-mach, .formula-induced { display: block; left: 81%; }
-  .formula-aspect { top: 50.5%; }
-  .formula-mach { top: 61%; }
-  .formula-induced { top: 71.5%; }
+  /* Centred between the lowest the wing swings and the angle-of-attack note. */
+  .formulas-below {
+    position: absolute; top: 49%; bottom: calc(clamp(2rem, 7vh, 4.5rem) + 3.5rem); right: 4.5%;
+    display: grid; align-content: center; gap: clamp(1rem, 4vh, 2.75rem) clamp(1.75rem, 3vw, 4rem);
+  }
+  .formulas-below .formula { position: relative; }
+  .formula-drag, .formula-aspect, .formula-induced { display: block; }
 }
 @media (min-width: 920px) and (min-height: 720px) {
   .formula-lift, .formula-reynolds { top: calc(var(--nav) + 5.5%); }
@@ -270,19 +274,15 @@ main > .section::after {
 @media (min-width: 1100px) {
   .formula-label { font-size: 0.625rem; }
   .formula-body { font-size: 1.1875rem; }
-  .formula-drag, .formula-circulation, .formula-ratio { display: block; }
-  .formula-drag { left: 66%; top: 53%; }
-  .formula-circulation { left: 69%; top: 63.5%; }
-  .formula-ratio { left: 67%; top: 74%; }
-  .formula-aspect { left: 84%; }
-  .formula-mach { left: 86%; }
-  .formula-induced { left: 84%; }
+  .formulas-below { grid-template-columns: repeat(2, auto); }
+  .formula-ratio { display: block; }
 }
+@media (min-width: 1100px) and (min-height: 680px), (min-width: 1200px) { .formula-circulation, .formula-mach { display: block; } }
 @media (min-width: 1200px) {
+  .formulas-below { grid-template-columns: repeat(3, auto); }
   .formula-airfoil { display: block; left: 88%; }
   .formula-reynolds { left: 75%; }
 }
-@media (max-height: 639px) { .formula-circulation, .formula-mach { display: none; } }
 .hero-copy { position: relative; padding-bottom: clamp(2rem, 7vh, 4.5rem); pointer-events: none; }
 .hero-copy .button { pointer-events: auto; }
 .hero h1 {
