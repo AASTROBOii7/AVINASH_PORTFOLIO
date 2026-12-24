@@ -41,12 +41,12 @@ export default function About({ onKnowMore }) {
             </div>
           </Reveal>
         ))}
+        <Reveal className="about-cta" delay={highlights.length * 0.08}>
+          <a className="button" id="know-me-better" href="#/travel" onClick={onKnowMore}>
+            Know Me Better <ArrowRight size={18} aria-hidden="true" />
+          </a>
+        </Reveal>
       </div>
-      <Reveal className="about-cta">
-        <a className="button" id="know-me-better" href="#/travel" onClick={onKnowMore}>
-          Know Me Better <ArrowRight size={18} aria-hidden="true" />
-        </a>
-      </Reveal>
     </section>
   )
 }
