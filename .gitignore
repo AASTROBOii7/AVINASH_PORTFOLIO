@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Pictures of poems: source material, not for publishing
+poem-pictures/
