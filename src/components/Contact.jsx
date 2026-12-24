@@ -28,7 +28,7 @@ export default function Contact() {
   return (
     <footer className="section contact" id="contact">
       <div className="wrap">
-        <SectionHead label="Contact" title="Working on something that flies, connects or computes?">
+        <SectionHead index="05" label="Contact" title="Working on something that flies, connects or computes?" accent="flies, connects or computes">
           <p>I’d like to hear about it. Email is the quickest way to reach me.</p>
         </SectionHead>
         <Reveal delay={0.1}>

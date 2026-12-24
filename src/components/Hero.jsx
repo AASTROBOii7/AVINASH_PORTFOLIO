@@ -15,7 +15,7 @@ export default function Hero({ revealed }) {
         <FlowField active={revealed} />
         <div className="hero-copy wrap">
           <h1 aria-label={name.join(' ')}>
-            {name.map((word) => <span key={word} aria-hidden="true">{word}</span>)}
+            {name.map((word, i) => <span key={word} className={i === name.length - 1 ? 'accent' : undefined} aria-hidden="true">{word}</span>)}
           </h1>
           <p>
             I study Electronics and Communication Engineering with a touch of Data Science, driven by

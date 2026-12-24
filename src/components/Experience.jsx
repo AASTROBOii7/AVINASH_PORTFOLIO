@@ -1,16 +1,17 @@
 import { experience } from '../data/site.js'
+import { spotlight } from '../lib/spotlight.js'
 import Reveal from './Reveal.jsx'
 import SectionHead from './SectionHead.jsx'
 
 export default function Experience() {
   return (
     <section className="section wrap" id="experience">
-      <SectionHead label="Experience" title="Internships in space and defence technology" />
+      <SectionHead index="04" label="Internships & Jobs" title="Internships in space and defence technology" accent="space and defence" />
       <ol className="timeline">
-        {experience.map(({ title, org, role, dates, text, topics }) => (
-          <li key={org}>
+        {experience.map(({ title, org, role, dates, text, topics }, i) => (
+          <li key={org} data-present={/present/i.test(dates ?? '')}>
             {dates && <p className="timeline-date">{dates}</p>}
-            <Reveal className="card-slot">
+            <Reveal className="card-slot" onPointerMove={spotlight} delay={i * 0.12}>
               <article className="card job">
                 <header>
                   <div>
