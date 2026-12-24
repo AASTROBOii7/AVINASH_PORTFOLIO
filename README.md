@@ -64,47 +64,6 @@ Built at IIIT Kota under Dr. Vinita Tiwari.
 - **Dates that keep themselves current.** The length of each ongoing role is worked out when the page loads.
 - **Works for everyone.** It adapts from small phones to wide screens and respects reduced-motion settings.
 
-## Run it locally
-
-You need [Node.js](https://nodejs.org) 22.12 or newer.
-
-```bash
-git clone https://github.com/AASTROBOii7/AVINASH_PORTFOLIO.git
-cd AVINASH_PORTFOLIO
-npm install
-npm run dev
-```
-
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Starts the development server |
-| `npm run build` | Builds the site into `dist/` |
-| `npm run preview` | Serves the build locally |
-| `npm run lint` | Checks the code with Oxlint |
-| `npm run deploy` | Builds and publishes to GitHub Pages |
-
-<details>
-<summary><b>Where things live</b></summary>
-
-```text
-src/
-├── components/        One file per section
-│   ├── demos/         Interactive pieces inside the project cards
-│   └── intro/         The opening animation
-├── data/site.js       Contact links, education and experience
-├── lib/
-│   ├── airflow.js     The maths behind the wing
-│   ├── dates.js       Role lengths
-│   └── spotlight.js   The light that follows the pointer on cards
-└── index.css          All the styling
-```
-
-- **Education, experience and links:** `src/data/site.js`. Leave out a role's `end` while it is ongoing.
-- **Projects, skills and bio:** `Projects.jsx`, `Skills.jsx` and `About.jsx` in `src/components/`.
-- **Renaming the repository:** update `base` in `vite.config.js` to match, or the site won't load.
-
-</details>
-
 ## Say hello
 
 Working on something that flies, connects or computes? I'd like to hear about it: **officialavinashgalam@gmail.com**
