@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Check, Copy, Mail } from 'lucide-react'
+import { Check, Copy, Mail, MapPin } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import portrait from '../assets/avinash.webp'
 import { contact, name } from '../data/site.js'
@@ -38,13 +38,15 @@ export default function Contact() {
               <p>I’d like to hear about it. Email is the quickest way to reach me.</p>
             </SectionHead>
             <Reveal delay={0.1}>
-              <a className="mail-address" href={`mailto:${contact.email}`}>{contact.email}</a>
-              <div className="actions">
-                <button type="button" className="button button-primary" onClick={copy}>
+              <div className="mail-box">
+                <a className="mail-address" href={`mailto:${contact.email}`}>{contact.email}</a>
+                <button type="button" className="button" onClick={copy}>
                   <Copy size={16} aria-hidden="true" />
                   Copy email
                 </button>
-                <a className="button" href={gmailCompose} target="_blank" rel="noopener noreferrer">
+              </div>
+              <div className="actions">
+                <a className="button button-primary" href={gmailCompose} target="_blank" rel="noopener noreferrer">
                   <Mail size={18} aria-hidden="true" />
                   Send email
                 </a>
@@ -60,9 +62,13 @@ export default function Contact() {
             </Reveal>
           </div>
           <Reveal className="card-slot portrait" delay={0.15} onPointerMove={spotlight}>
-            <div className="card">
+            <figure className="card">
               <img src={portrait} width="800" height="1000" loading="lazy" alt="Avinash on a snowy mountainside, wearing a brown flight jacket, sunglasses and a black beanie" />
-            </div>
+              <figcaption>
+                <span>Avinash</span>
+                <span className="place"><MapPin size={14} aria-hidden="true" /> Bengaluru, India</span>
+              </figcaption>
+            </figure>
           </Reveal>
         </div>
         <div className="footer-row">
