@@ -1,7 +1,9 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { Check, Copy, Mail } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import portrait from '../assets/avinash.webp'
 import { contact, name } from '../data/site.js'
+import { spotlight } from '../lib/spotlight.js'
 import { GitHubIcon, LinkedInIcon } from './BrandIcons.jsx'
 import Reveal from './Reveal.jsx'
 import SectionHead from './SectionHead.jsx'
@@ -30,30 +32,39 @@ export default function Contact() {
   return (
     <footer className="section contact" id="contact">
       <div className="wrap">
-        <SectionHead index="06" label="Contact" title="Working on something that flies, connects or computes?" accent="flies, connects or computes">
-          <p>I’d like to hear about it. Email is the quickest way to reach me.</p>
-        </SectionHead>
-        <Reveal delay={0.1}>
-          <a className="mail-address" href={`mailto:${contact.email}`}>{contact.email}</a>
-          <div className="actions">
-            <button type="button" className="button button-primary" onClick={copy}>
-              <Copy size={16} aria-hidden="true" />
-              Copy email
-            </button>
-            <a className="button" href={gmailCompose} target="_blank" rel="noopener noreferrer">
-              <Mail size={18} aria-hidden="true" />
-              Send email
-            </a>
-            <a className="button" href={contact.linkedin} target="_blank" rel="noopener noreferrer">
-              <LinkedInIcon />
-              LinkedIn
-            </a>
-            <a className="button" href={contact.github} target="_blank" rel="noopener noreferrer">
-              <GitHubIcon />
-              GitHub
-            </a>
+        <div className="contact-grid">
+          <div>
+            <SectionHead index="06" label="Contact" title="Working on something that flies, connects or computes?" accent="flies, connects or computes">
+              <p>I’d like to hear about it. Email is the quickest way to reach me.</p>
+            </SectionHead>
+            <Reveal delay={0.1}>
+              <a className="mail-address" href={`mailto:${contact.email}`}>{contact.email}</a>
+              <div className="actions">
+                <button type="button" className="button button-primary" onClick={copy}>
+                  <Copy size={16} aria-hidden="true" />
+                  Copy email
+                </button>
+                <a className="button" href={gmailCompose} target="_blank" rel="noopener noreferrer">
+                  <Mail size={18} aria-hidden="true" />
+                  Send email
+                </a>
+                <a className="button" href={contact.linkedin} target="_blank" rel="noopener noreferrer">
+                  <LinkedInIcon />
+                  LinkedIn
+                </a>
+                <a className="button" href={contact.github} target="_blank" rel="noopener noreferrer">
+                  <GitHubIcon />
+                  GitHub
+                </a>
+              </div>
+            </Reveal>
           </div>
-        </Reveal>
+          <Reveal className="card-slot portrait" delay={0.15} onPointerMove={spotlight}>
+            <div className="card">
+              <img src={portrait} width="800" height="1000" loading="lazy" alt="Avinash on a snowy mountainside, wearing a brown flight jacket, sunglasses and a black beanie" />
+            </div>
+          </Reveal>
+        </div>
         <div className="footer-row">
           <p>{name.join(' ')}</p>
           <a href="#top">Back to top</a>
