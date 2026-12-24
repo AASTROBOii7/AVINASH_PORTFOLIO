@@ -1,15 +1,29 @@
+import picture1 from '../assets/poems/1.jpeg'
+import picture2 from '../assets/poems/2.jpeg'
+import picture3 from '../assets/poems/3.jpeg'
+import picture4 from '../assets/poems/4.jpeg'
+import picture5 from '../assets/poems/5.jpeg'
+import picture6 from '../assets/poems/6.jpeg'
+import picture7 from '../assets/poems/7.jpeg'
+import picture8 from '../assets/poems/8.jpeg'
+import picture9 from '../assets/poems/9.jpeg'
+import picture10 from '../assets/poems/10.jpeg'
+import picture11 from '../assets/poems/11.jpeg'
+import picture12 from '../assets/poems/12.jpeg'
+
 /** Why poetry matters, shown on the ground of Literature, below the globe. */
 export const WHY = [
   'Some feelings are too big to say out loud, so I write them down. Poetry gave me a quiet place to set a thought down, turn it over and finally understand it.',
-  'It taught me to slow down, to notice small things, and to be honest in a few words when many would only hide the truth.',
+  'It taught me to slow down, to notice small things and to be honest in a few words when many would only hide the truth.',
 ]
 
-// The poems, in the order the teleporter visits them. An empty line starts a new verse.
-//   scene: the moving background, from src/lib/scenes.js
-//   gold: a word to pick out in gold
+// The poems, in the order they are shown.
+//   picture, size: the poem's picture and its width and height
+//   text: the words in it, for screen readers. An empty line starts a new verse.
 export const POEMS = [
   {
-    scene: 'dusk',
+    picture: picture1,
+    size: [965, 1600],
     text: `It's you and me
 Over the horizon
 Staring into eachother 's eyes
@@ -27,7 +41,8 @@ An endless love
 As vast as the sea.`,
   },
   {
-    scene: 'sea',
+    picture: picture2,
+    size: [909, 1600],
     text: `In the vast Sea
 And the last of land
 There I am waiting for u.
@@ -45,7 +60,8 @@ In the vast Sea
 And the last of land.`,
   },
   {
-    scene: 'crescent',
+    picture: picture3,
+    size: [933, 1600],
     text: `The moon in the sky
 The smile on your face
 The sparkle in your eyes
@@ -63,7 +79,8 @@ You are my forever
 My hearts guiding light`,
   },
   {
-    scene: 'forest',
+    picture: picture4,
+    size: [953, 1600],
     text: `I am there
 At the start of a new life
 But not the end of one.
@@ -98,7 +115,8 @@ You ask
 I am hope....`,
   },
   {
-    scene: 'ember',
+    picture: picture5,
+    size: [964, 1600],
     text: `Stuck in the darkness
 There I was
 Once and for all
@@ -109,7 +127,8 @@ Then I saw the source Afterall
 It was me burning to the ground`,
   },
   {
-    scene: 'meadow',
+    picture: picture6,
+    size: [939, 1600],
     text: `Here ends the day
 Talking to the star
 That shined on me
@@ -120,7 +139,8 @@ To shine on me
 Where the new journey starts.`,
   },
   {
-    scene: 'garden',
+    picture: picture7,
+    size: [942, 1600],
     text: `Where are you my dear
 A long day with you not around
 The happiness fading
@@ -136,7 +156,8 @@ There beats my heart for U
 Turning me into me my love`,
   },
   {
-    scene: 'storm',
+    picture: picture8,
+    size: [1020, 1462],
     text: `Gray giants gather, dark and deep,
 Where heavy secrets sleep.
 Then with a sigh, a tear, a spray,
@@ -145,7 +166,8 @@ The land drinks deep, the air turns cool,
 The life renewing from this watery tool`,
   },
   {
-    scene: 'lake',
+    picture: picture9,
+    size: [998, 1600],
     text: `I don’t follow roads
 that promise much,
 I follow where
@@ -171,7 +193,8 @@ A promise at every
 step of life.`,
   },
   {
-    scene: 'pink',
+    picture: picture10,
+    size: [960, 1600],
     text: `The sky wore shades of pink tonight,
 as if the evening knew your name,
 and every drop upon the road
@@ -193,8 +216,8 @@ some sunsets are beautiful alone,
 but this one needed you to stay.`,
   },
   {
-    scene: 'fairy',
-    gold: 'fairy',
+    picture: picture11,
+    size: [1080, 1497],
     text: `Above the world, a shifting sphere,
 The moon turns blue, then bleeds to red,
 While glittering stars drift far and near
@@ -221,7 +244,8 @@ Through shifting seasons and a changing pace,
 A journey that is ours and ours alone in the phase.`,
   },
   {
-    scene: 'starfall',
+    picture: picture12,
+    size: [960, 1600],
     text: `An empty mind at the edge of a ledge,
 Gazing at skies with eyes open wide,
 A star breaks loose and begins its pledge,
@@ -244,6 +268,3 @@ No hand could paint what the heaven wove,
 A moving stillness, born out of love.`,
   },
 ]
-
-/** The poem a hash like #/literature/3 leads to, if there is one. */
-export const poemAt = (hash) => POEMS[Number(/^#\/literature\/([1-9]\d*)$/.exec(hash)?.[1]) - 1]

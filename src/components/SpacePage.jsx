@@ -17,7 +17,7 @@ export default function SpacePage({ title, back, className, children }) {
     <motion.div className="travel" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
       <header className="nav">
         <div className="nav-row wrap">
-          <a className="button travel-back" href={back.href} onClick={back.onClick}><ArrowLeft size={18} aria-hidden="true" /> {back.label}</a>
+          <a className="button travel-back" href={back.href}><ArrowLeft size={18} aria-hidden="true" /> {back.label}</a>
         </div>
       </header>
       <main className={className} ref={mainRef} tabIndex={-1}>{children}</main>
