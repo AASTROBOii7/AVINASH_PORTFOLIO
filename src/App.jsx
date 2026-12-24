@@ -41,7 +41,8 @@ export default function App() {
   const [riding, setRiding] = useState(false)
   const leftPortfolio = useRef(false)
 
-  // Open each page in space at its top (Literature is the foot of the travel page), and come back to the button that led there.
+  // Open each page in space at its top (Literature is the foot of the travel page), and come back to
+  // the section the link names: usually About, with the button that led there.
   useLayoutEffect(() => {
     if (route) {
       leftPortfolio.current = true
@@ -49,9 +50,10 @@ export default function App() {
       else window.scrollTo({ top: 0, behavior: 'instant' })
     } else if (leftPortfolio.current) {
       leftPortfolio.current = false
-      document.getElementById('about').scrollIntoView({ behavior: 'instant' })
+      const section = document.getElementById(window.location.hash.slice(1)) ?? document.getElementById('about')
+      section.scrollIntoView({ behavior: 'instant' })
       if (!prefersReducedMotion()) document.getElementById('main').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: 'ease-out' })
-      document.getElementById('know-me-better').focus({ preventScroll: true })
+      if (section.id === 'about') document.getElementById('know-me-better').focus({ preventScroll: true })
     }
   }, [route])
 
