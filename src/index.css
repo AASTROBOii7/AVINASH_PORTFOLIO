@@ -16,6 +16,7 @@
   --nav: 4.25rem;
   --section: clamp(4rem, 7.5vw, 6.25rem);
   --gap: 1.25rem;
+  --gutter: clamp(1.25rem, 5vw, 4rem);
   color-scheme: dark;
 }
 
@@ -69,7 +70,7 @@ main:focus { outline: none; }
 :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
 ::selection { background: rgba(124, 131, 255, 0.45); }
 
-.wrap { width: min(100% - 2.5rem, 72rem); margin-inline: auto; }
+.wrap { width: min(100% - 2 * var(--gutter), 72rem); margin-inline: auto; }
 .section { position: relative; padding-block: var(--section); }
 main > .section { isolation: isolate; }
 main > .section::before {
@@ -219,7 +220,7 @@ main > .section::after {
 }
 .flow-note {
   position: absolute; bottom: clamp(2rem, 7vh, 4.5rem);
-  right: max(1.25rem, calc((100% - 72rem) / 2));
+  right: max(var(--gutter), calc((100% - 72rem) / 2));
   color: var(--muted); font-size: 0.875rem; line-height: 1.5; text-align: right;
 }
 .flow-note .num { display: inline-block; min-width: 3.2em; color: var(--cyan); }
@@ -244,14 +245,14 @@ main > .section::after {
 /* Narrow: centred in the gap between the navbar and the wing. */
 @media (max-width: 699px) and (min-height: 800px) {
   .formula-lift, .formula-ratio { display: block; }
-  .formula-lift { left: 1.25rem; top: calc(14.5% - 22px); }
-  .formula-ratio { right: 1.25rem; top: calc(14.5% - 12px); }
+  .formula-lift { left: var(--gutter); top: calc(14.5% - 22px); }
+  .formula-ratio { right: var(--gutter); top: calc(14.5% - 12px); }
 }
 @media (min-width: 700px) and (max-width: 919px) and (min-height: 760px) {
   .formula-lift, .formula-bernoulli, .formula-reynolds { display: block; top: calc(14.5% - 27px); }
-  .formula-lift { left: 1.25rem; }
+  .formula-lift { left: var(--gutter); }
   .formula-bernoulli { left: 38%; }
-  .formula-reynolds { right: 1.25rem; }
+  .formula-reynolds { right: var(--gutter); }
 }
 /* Wide: scattered above and below the wing, clear of the copy and the angle-of-attack note. */
 @media (min-width: 920px) {
@@ -287,9 +288,10 @@ main > .section::after {
 .hero-copy { position: relative; padding-bottom: clamp(2rem, 7vh, 4.5rem); pointer-events: none; }
 .hero-copy .button { pointer-events: auto; }
 .hero h1 {
-  font-size: clamp(3.25rem, min(9vw, 16svh), 8.5rem);
+  /* Sized so the longest word stops short of the wing. */
+  font-size: clamp(3.25rem, min(7.5vw, 16svh), 6.5rem);
   line-height: 0.92; letter-spacing: -0.03em;
-  margin-left: -0.05em;
+  margin-left: -0.03em;
 }
 .hero h1 span { display: block; width: fit-content; }
 .scroll-cue { position: absolute; left: 50%; bottom: 0; width: 2.75rem; height: 5rem; margin-left: -1.375rem; overflow: hidden; }
@@ -622,7 +624,7 @@ main > .section::after {
 }
 
 @media (max-width: 699px) {
-  .hero h1 { font-size: min(15.5vw, 12svh); }
+  .hero h1 { font-size: min(15vw, 12svh); }
   .hero-copy p { margin-top: 1.25rem; font-size: 1.0625rem; }
   .hero .button { padding-inline: 1.25rem; }
   .contact .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -632,7 +634,7 @@ main > .section::after {
   .nav-toggle { display: grid; }
   .nav-links {
     position: absolute; inset: 100% 0 auto; flex-direction: column; align-items: stretch; gap: 0; margin: 0;
-    padding: 0.5rem 1.25rem 1.25rem; border-bottom: 1px solid var(--line); background: #0e0e12;
+    padding: 0.5rem var(--gutter) 1.25rem; border-bottom: 1px solid var(--line); background: #0e0e12;
     visibility: hidden; opacity: 0; transform: translateY(-0.5rem);
     transition: opacity 0.2s, transform 0.3s var(--ease), visibility 0.2s;
   }
