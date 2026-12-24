@@ -41,7 +41,7 @@ export default function Projects() {
           demo={<LoanDemo />}
         >
           <p>
-            A student manager for the web and Android. It tracks attendance, sets up daily tasks, and
+            A student manager for the web and Android. It tracks attendance, sets up daily tasks and
             nets out what you and your friends owe each other, along with reports of the data.
           </p>
         </ProjectCard>
@@ -59,9 +59,9 @@ export default function Projects() {
           demo={<WingDemo />}
         >
           <p>
-            My corner of the internet, and a picture of how I think. I never wanted to pick just one
+            My corner of the internet and a picture of how I think. I never wanted to pick just one
             thing, so space, flight, circuits and code all live here together. The fall through space
-            is my curiosity, the wing is my love of flight, and every project is something you can
+            is my curiosity, the wing is my love of flight and every project is something you can
             play with, because I learn best by making things.
           </p>
         </ProjectCard>

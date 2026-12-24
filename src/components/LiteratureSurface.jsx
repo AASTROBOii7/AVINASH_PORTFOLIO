@@ -1,7 +1,6 @@
 import { WHY } from '../data/poems.js'
-import { SURFACE } from '../lib/useTeleport.js'
 import Earth from './Earth.jsx'
-import Podium from './Podium.jsx'
+import PoemPictures from './PoemPictures.jsx'
 
 // The scene is drawn 1600 x 900 and cropped to the screen, keeping its middle and its ground.
 const noise = (n) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v) }
@@ -101,24 +100,19 @@ const Scene = () => (
   </div>
 )
 
-/** Where the travel page touches down: why poetry, and the teleporter into the poems. */
-export default function LiteratureSurface({ stage, teleport }) {
-  const first = `${SURFACE}/1`
-  const go = (e) => {
-    document.getElementById('literature').scrollIntoView({ block: 'end' }) // so the light rises from the podium
-    teleport(e, first)
-  }
+/** Where the travel page touches down: why poetry, and the poems. The ground stays put while they scroll past. */
+export default function LiteratureSurface() {
   return (
-    <section id="literature" className="lit lit-land">
-      <Scene />
+    <section id="literature" className="lit-land">
+      <div className="lit-ground"><Scene /></div>
       <div className="wrap">
         <div className="lit-why">
           <p className="label">Poems I’ve written</p>
           <h2>Why <span className="accent">poetry?</span></h2>
           {WHY.map((text) => <p key={text}>{text}</p>)}
         </div>
+        <PoemPictures />
       </div>
-      <Podium href={first} hint="Step into my poems" beaming={stage === 'out'} onClick={go} />
     </section>
   )
 }

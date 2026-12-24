@@ -16,14 +16,14 @@ const NOTE = (
       stranger’s kindness, the world gets bigger and your worries get smaller.
     </p>
     <p>
-      Every pin on this globe is a place I’ve stood in. What I carry home is a new way of looking at the next one, and
+      Every pin on this globe is a place I’ve stood in. What I carry home is a new way of looking at the next one and
       there is always a next one.
     </p>
   </>
 )
 
 /** The globe, and further down the ground of Literature. `arriving`: the ship is still landing its Earth on this page's globe. */
-export default function TravelBlog({ arriving, stage, teleport }) {
+export default function TravelBlog({ arriving }) {
   return (
     <SpacePage title="Places I’ve Been" back={PORTFOLIO} className="travel-down">
       <div className="wrap">
@@ -35,7 +35,7 @@ export default function TravelBlog({ arriving, stage, teleport }) {
           </p>
         </Globe>
       </div>
-      <LiteratureSurface stage={stage} teleport={teleport} />
+      <LiteratureSurface />
     </SpacePage>
   )
 }

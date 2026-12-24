@@ -23,5 +23,5 @@ dist-ssr
 *.sln
 *.sw?
 
-# Pictures of poems: source material, not for publishing
+# Originals of the poem pictures; the site uses the copies in src/assets/poems
 poem-pictures/

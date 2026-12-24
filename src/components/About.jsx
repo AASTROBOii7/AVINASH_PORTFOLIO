@@ -20,13 +20,13 @@ export default function About({ onKnowMore }) {
         </p>
         <p>
           At heart, I’m a builder who genuinely enjoys electronics and turning ideas into real, working things. Between
-          tinkering with circuits, coding, and exploring space and design, I thrive when I’m learning something new and
+          tinkering with circuits, coding and exploring space and design, I thrive when I’m learning something new and
           figuring out how it fits together.
         </p>
         <p>
-          Beyond the screen and workbench, I love meeting new people, swapping ideas, and bringing teams together.
-          Through campus clubs, councils, and collaborative projects, I’ve grown comfortable stepping into leadership
-          roles and keeping things organized, energized, and moving forward.
+          Beyond the screen and workbench, I love meeting new people, swapping ideas and bringing teams together.
+          Through campus clubs, councils and collaborative projects, I’ve grown comfortable stepping into leadership
+          roles and keeping things organized, energized and moving forward.
         </p>
       </SectionHead>
       <div className="highlights">

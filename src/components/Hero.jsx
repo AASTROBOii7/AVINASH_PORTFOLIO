@@ -21,7 +21,7 @@ export default function Hero({ revealed }) {
           </h1>
           <p>
             I study Electronics and Communication Engineering with a touch of Data Science, driven by
-            a curiosity for space, music, zoology, botany, and art. I'm a jack of all trades, because
+            a curiosity for space, music, zoology, botany and art. I'm a jack of all trades, because
             mastering just one isn't always better than knowing a little of everything.
           </p>
           <div className="actions">

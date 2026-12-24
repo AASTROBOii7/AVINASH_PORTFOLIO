@@ -6,7 +6,6 @@ import Education from './components/Education.jsx'
 import Experience from './components/Experience.jsx'
 import Hero from './components/Hero.jsx'
 import Intro from './components/intro/Intro.jsx'
-import LiteraturePage from './components/LiteraturePage.jsx'
 import Navbar from './components/Navbar.jsx'
 import ParticleField from './components/ParticleField.jsx'
 import Projects from './components/Projects.jsx'
@@ -14,9 +13,10 @@ import Skills from './components/Skills.jsx'
 import SpaceBackdrop from './components/SpaceBackdrop.jsx'
 import SpaceRide from './components/SpaceRide.jsx'
 import TravelBlog from './components/TravelBlog.jsx'
-import { poemAt } from './data/poems.js'
 import { prepareSky } from './lib/sky.js'
-import { SURFACE, TRAVEL, useTeleport } from './lib/useTeleport.js'
+
+const TRAVEL = '#/travel'
+const SURFACE = '#/literature' // the foot of the travel page
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -25,7 +25,8 @@ const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
 const spaceRoute = () => {
   const { hash } = window.location
   if (/^#\/(planets|music|sport|hobbies)$/.test(hash)) return TRAVEL // links from when there were more planets
-  return hash === TRAVEL || hash === SURFACE || poemAt(hash) ? hash : null
+  if (/^#\/literature\/\d+$/.test(hash)) return SURFACE // and from when each poem had a page
+  return hash === TRAVEL || hash === SURFACE ? hash : null
 }
 const onHashChange = (notify) => {
   window.addEventListener('hashchange', notify)
@@ -38,14 +39,13 @@ export default function App() {
   const [phase, setPhase] = useState(() => (prefersReducedMotion() || spaceRoute() ? 'done' : 'playing'))
   const route = useSyncExternalStore(onHashChange, spaceRoute)
   const [riding, setRiding] = useState(false)
-  const { stage, teleport } = useTeleport(route)
   const leftPortfolio = useRef(false)
 
   // Open each page in space at its top (Literature is the foot of the travel page), and come back to the button that led there.
   useLayoutEffect(() => {
     if (route) {
       leftPortfolio.current = true
-      if (route === SURFACE) document.getElementById('literature').scrollIntoView({ block: 'end', behavior: 'instant' })
+      if (route === SURFACE) document.getElementById('literature').scrollIntoView({ behavior: 'instant' })
       else window.scrollTo({ top: 0, behavior: 'instant' })
     } else if (leftPortfolio.current) {
       leftPortfolio.current = false
@@ -85,14 +85,10 @@ export default function App() {
   const ride = riding && <SpaceRide key="ride" onNavigate={goToTravel} onDone={endRide} />
 
   if (route) {
-    const poem = poemAt(route)
     return (
       <MotionConfig reducedMotion="user">
-        {!poem && <SpaceBackdrop key="sky" calm={riding || stage === 'out'} />}
-        {poem
-          ? <LiteraturePage key="literature" poem={poem} stage={stage} teleport={teleport} />
-          : <TravelBlog key="travel" arriving={riding} stage={stage} teleport={teleport} />}
-        {stage && <div key="beam" className="beam" data-stage={stage} aria-hidden="true"><span className="beam-light" /><span className="beam-ray" /></div>}
+        <SpaceBackdrop key="sky" calm={riding} />
+        <TravelBlog key="travel" arriving={riding} />
         {ride}
       </MotionConfig>
     )

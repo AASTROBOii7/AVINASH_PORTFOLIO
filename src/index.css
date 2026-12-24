@@ -781,9 +781,6 @@ html:has(.travel) body::before { content: none; }
 
 /* Literature ---------------------------------------------------------------- */
 
-.lit-scene { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.lit-scene { animation: lit-in 0.6s ease-out both; }
-@keyframes lit-in { from { opacity: 0; } }
 .lit-sheet { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform; }
 .lit-moon { position: absolute; top: 13%; right: 9%; width: clamp(4.5rem, 9vw, 8.5rem); }
 .lit-moon canvas { display: block; width: 100%; aspect-ratio: 1; }
@@ -793,80 +790,56 @@ html:has(.travel) body::before { content: none; }
 .lit-page svg { display: block; }
 @keyframes lit-drift { from { transform: translate(-1.5rem, 1rem) rotate(-22deg); } 50% { transform: translate(1rem, -1.5rem) rotate(14deg); } to { transform: translate(2.5rem, 1.25rem) rotate(34deg); } }
 
-.travel .lit { min-height: 100svh; padding-block: calc(var(--nav) + 1.25rem) 12.5rem; }
 .lit-why {
   max-width: 33rem; padding: clamp(1.4rem, 3vw, 2.25rem); border: 1px solid rgba(255, 220, 175, 0.22); border-radius: 1.5rem; background: rgba(24, 13, 32, 0.84); box-shadow: 0 30px 70px -30px #000;
 }
 .travel .lit-why .label { color: #ffd6a3; }
-.travel .lit h1, .lit-why h2 { font-size: clamp(2.25rem, 4.4vw, 3.5rem); }
+.lit-why h2 { font-size: clamp(2.25rem, 4.4vw, 3.5rem); }
 .lit-why > p:not(.label) { margin-top: 1.1rem; color: #efe6f0; font-size: 1.0625rem; line-height: 1.7; }
-.lit-scene > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* All the room there is above the podium, or on a wide screen beside it. The words are sized to fit (src/lib/fit.js). */
-.lit { --podium: min(8rem, 14svh); }
-.lit-poem {
-  position: fixed; inset: calc(var(--nav) + 0.7rem) var(--gutter) calc(var(--podium) * 1.21 + 3.4rem); display: flex; flex-direction: column; gap: 0.4rem;
-  animation: lit-rise 1s 0.25s ease-out both;
-}
-@keyframes lit-rise { from { opacity: 0; transform: translateY(1rem); } }
-.travel .lit-poem .label { flex: none; margin: 0; color: #fff; font-size: 0.8125rem; opacity: 0.8; text-shadow: 0 1px 8px #04040a; }
-.lit-text {
-  flex: 1; min-height: 0; display: flex; align-items: flex-start; font-family: 'STIX Two Text', Georgia, 'Times New Roman', serif;
-  text-shadow: 0 1px 3px rgba(4, 4, 10, 0.8), 0 0 18px rgba(4, 4, 10, 0.65);
-}
-.lit-columns { display: flex; gap: 2.4em; }
-.lit-text p + p { margin-top: 0.8lh; }
-.lit-line { display: block; white-space: nowrap; }
-.lit-gold { color: #ffc84a; }
-@media (min-width: 900px) {
-  .lit { --podium: clamp(11rem, min(17vw, 34svh), 16rem); }
-  .lit-poem { inset: calc(var(--nav) + 1.5rem) calc(26% + var(--podium) / 2 + 1.5rem) 1.5rem 4vw; gap: 1rem; }
-  .lit-text { align-items: center; }
-  .travel:has(.lit-poem) .nav-row { width: 92vw; }
-}
-
-.podium { position: fixed; z-index: 2; left: 50%; bottom: 0.75rem; width: var(--podium); margin-left: calc(var(--podium) / -2); display: flex; flex-direction: column; align-items: center; text-align: center; text-decoration: none; }
-.podium svg { display: block; width: 100%; overflow: visible; }
-.podium-hint {
-  display: inline-block; padding: 0.4rem 0.95rem; border: 1px solid rgba(91, 224, 245, 0.4); border-radius: 99px; background: rgba(6, 10, 26, 0.78);
-  color: #d5f8ff; font-size: 0.875rem; font-weight: 500; line-height: 1.4; white-space: nowrap;
-}
-.podium-button { transition: transform 0.35s var(--ease); }
-.podium-art { position: relative; display: block; width: 100%; }
-.podium-glow { position: absolute; top: 7%; left: 3%; width: 94%; height: 43%; background: radial-gradient(closest-side, rgba(91, 224, 245, 0.55), transparent); will-change: transform, opacity; animation: podium-pulse 2.6s ease-in-out infinite; }
-@keyframes podium-pulse { 0%, 100% { opacity: 0.45; transform: scale(0.92); } 50% { opacity: 1; transform: scale(1.08); } }
-.podium:hover .podium-button { transform: translateY(4px); }
-.podium:active .podium-button, .podium[data-beaming] .podium-button { transform: translateY(13px); }
-.podium:focus-visible { border-radius: 1rem; }
-@media (min-width: 900px) {
-  .travel .lit { display: flex; flex-direction: column; justify-content: center; padding-block: calc(var(--nav) + 2.5rem) 5rem; }
-  .podium { left: 74%; bottom: 5svh; margin-left: 0; translate: -50% 0; }
-}
 
 /* The ground at the foot of the travel page. Space deepens into its dusk, so scrolling down is the landing. */
 .travel .travel-down { padding-bottom: 0; }
-.lit-land { position: relative; isolation: isolate; margin-top: var(--section); }
-.lit-land .lit-scene {
-  position: absolute; animation: none; content-visibility: auto; /* off screen it costs nothing */
+.lit-land { position: relative; isolation: isolate; margin-top: var(--section); padding-block: 10rem var(--section); scroll-margin-top: -2rem; }
+.lit-ground { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.lit-scene {
+  position: sticky; top: 0; height: 100lvh; max-height: 100%; overflow: hidden; content-visibility: auto; /* off screen it costs nothing */
   background: linear-gradient(rgba(42, 23, 68, 0), rgba(91, 44, 85, 0.55) 39%, rgba(201, 105, 63, 0.75) 60%, #ffc27a 71%);
 }
-.lit-land .podium { position: absolute; }
-@media (max-width: 899px) {
-  .travel .lit-land { padding-top: 13rem; } /* open sky above the card, with Earth in it */
-  .lit-land .lit-moon { top: 5.5rem; }
+
+/* The poems, each row filled edge to edge with pictures of one height */
+.poem-wall { --gap: 0.75rem; display: flex; flex-wrap: wrap; gap: var(--gap); margin: clamp(2.5rem, 6vw, 4.5rem) 0 0; padding: 0; list-style: none; }
+.poem-wall li { width: calc((100% - var(--gap)) * var(--two) - 0.05px); }
+.poem-wall button { display: block; width: 100%; padding: 0; border: 0; border-radius: 0.875rem; overflow: hidden; background: #0a0b1c; cursor: zoom-in; box-shadow: 0 18px 40px -18px rgba(20, 6, 16, 0.85); transition: transform 0.35s var(--ease), box-shadow 0.35s; }
+.poem-wall img { display: block; width: 100%; height: auto; }
+.poem-wall button:hover { transform: translateY(-5px); box-shadow: 0 28px 50px -18px rgba(20, 6, 16, 0.95); }
+@media (min-width: 760px) {
+  .poem-wall { --gap: 1.125rem; }
+  .poem-wall li { width: calc((100% - 3 * var(--gap)) * var(--four) - 0.05px); }
 }
 
-/* Teleporting: a ray rises from the podium, its light fills the screen, and clears once the next place is there.
-   Only opacity and transform move, so it stays smooth even while that place is being drawn. */
-.beam { --x: 50%; position: fixed; inset: 0; z-index: 30; overflow: hidden; pointer-events: none; }
-.beam-light { position: absolute; inset: 0; background: radial-gradient(circle at var(--x) 75%, #f4feff, #a9e6f4 45%, #5fb4d6); will-change: opacity; animation: beam-fill 0.42s 0.2s ease-in both; }
-.beam-ray {
-  position: absolute; bottom: 7rem; left: var(--x); width: 9rem; height: 100%; margin-left: -4.5rem; transform-origin: 50% 100%; will-change: transform, opacity;
-  background: linear-gradient(90deg, transparent, rgba(120, 232, 250, 0.45) 30%, #f4feff 50%, rgba(120, 232, 250, 0.45) 70%, transparent); animation: beam-rise 0.62s cubic-bezier(0.3, 0, 0.2, 1) both;
+html.viewing { overflow: hidden; }
+.viewer { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(4, 4, 10, 0.95); }
+.viewer::backdrop { background: none; }
+.viewer[open] { animation: viewer-in 0.25s ease-out; }
+@keyframes viewer-in { from { opacity: 0; } }
+.viewer-track { display: flex; width: 100%; height: 100%; overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior: contain; }
+.viewer-track::-webkit-scrollbar { display: none; }
+.viewer-track > div { flex: none; display: grid; place-items: center; width: 100%; height: 100%; padding: 0.75rem 0.75rem 4.25rem; scroll-snap-align: start; scroll-snap-stop: always; }
+.viewer-track img { display: block; width: auto; height: auto; min-width: 0; max-width: 100%; max-height: calc(100dvh - 5rem); border-radius: 0.75rem; }
+.viewer-button { position: absolute; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 50%; background: rgba(8, 9, 22, 0.75); color: #fff; cursor: pointer; transition: opacity 0.2s, background-color 0.2s; }
+.viewer-button:hover { background: rgba(60, 66, 120, 0.85); }
+.viewer-button:disabled { opacity: 0; pointer-events: none; }
+.viewer-close, .viewer-prev, .viewer-next { bottom: 0.75rem; }
+.viewer-close { left: calc(50% - 1.375rem); }
+.viewer-prev { left: 1rem; }
+.viewer-next { right: 1rem; }
+@media (min-width: 760px) {
+  .viewer-track > div { padding: 0.75rem; }
+  .viewer-track img { max-height: calc(100dvh - 1.5rem); }
+  .viewer-close { inset: 1rem 1rem auto auto; }
+  .viewer-prev, .viewer-next { top: 50%; bottom: auto; width: 3.25rem; height: 3.25rem; margin-top: -1.625rem; }
+  .viewer-prev { left: 3vw; }
+  .viewer-next { right: 3vw; }
 }
-.beam[data-stage='in'] { animation: beam-clear 0.9s cubic-bezier(0.4, 0, 0.3, 1) both; }
-@keyframes beam-fill { from { opacity: 0; } }
-@keyframes beam-rise { from { opacity: 0; transform: scale(0.25, 0); } 45% { opacity: 1; transform: scale(0.6, 1); } to { opacity: 1; transform: scale(3, 1); } }
-@keyframes beam-clear { to { opacity: 0; } }
-@media (min-width: 900px) { .beam { --x: 74%; } .beam-ray { bottom: 28svh; } }
 
-@media (prefers-reduced-motion: reduce) { .lit-quill, .lit-page, .lit-scene, .lit-poem, .podium-glow { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .lit-quill, .lit-page, .viewer[open] { animation: none; } }
