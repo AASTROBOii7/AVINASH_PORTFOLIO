@@ -1,18 +1,16 @@
 import { useLayoutEffect, useRef } from 'react'
-import { HOME, REGIONS } from '../data/travel.js'
-import { drawGlobe, RADIUS } from '../lib/globe.js'
 import { clamp, easeAperture } from './intro/fall.js'
 import FallingBoy from './intro/FallingBoy.jsx'
+import { ShipBack, ShipFront } from './Ship.jsx'
 
-// The ride to the travel page, in seconds. Everything is a function of time,
-// so the boy, the ship, its trail and Earth always agree.
+// The ride out to the planets, in seconds. Everything is a function of time,
+// so the boy, the ship and its trail always agree.
 const CATCH = 1.2 // he drops into the cockpit
 const NAVIGATE = 1.55 // the page changes, still hidden behind the ride
 const LAUNCH = 1.85
-const EARTH = 1.4 // Earth comes into sight
-const ENTER = 2.8 // the ship reaches it, and we follow it in
-const FADE = 3.8 // Earth now covers the page's globe, so space can fade away
-const END = 4.2
+const DOCK = 3.3 // the ship is exactly where the planets page keeps its own
+const FADE = 3.0 // space gives way to that page
+const END = 3.7
 
 const BIG = 1.5 // he starts nearer the camera, then settles to cockpit size
 const SEATED = 70 // degrees that turn his falling pose into sitting upright
@@ -23,26 +21,29 @@ const span = (t, from, to) => clamp((t - from) / (to - from))
 const easeOut = (k) => 1 - (1 - k) ** 3
 
 const shipSize = (w, h) => Math.min(w * 0.78, h * 0.75, 620)
-const earthAt = (w, h) => ({ x: w * 0.76, y: h * (w < h ? 0.34 : 0.4) })
 
-function shipAt(t, w, h) {
+/** Where the planets page has its ship. A guess, until that page is there. */
+function findDock(w, h) {
+  const box = document.querySelector('.hub-ship')?.getBoundingClientRect()
+  if (!box) return { x: w * 0.5, y: h * 0.7, width: shipSize(w, h) * 0.45 }
+  return { x: box.left + box.width / 2, y: box.top + box.height / 2, width: box.width }
+}
+
+function shipAt(t, w, h, dock) {
   const arrive = easeOut(span(t, 0.3, CATCH))
   const hold = { x: w * 0.42, y: h * 0.58 }
   const since = Math.max(0, t - CATCH)
   const bob = Math.sin(since * 9) * Math.exp(-since * 4) // his weight landing
   const windUp = Math.sin(Math.PI * span(t, LAUNCH - 0.3, LAUNCH + 0.2))
-  const go = span(t, LAUNCH, ENTER) ** 2.2
-  const end = earthAt(w, h)
-  const bend = { x: w * 0.6, y: hold.y } // level at first, then a gentle climb
-  const curve = (k) => (1 - go) ** 2 * hold[k] + 2 * go * (1 - go) * bend[k] + go * go * end[k]
-  const slope = (k) => (1 - go) * (bend[k] - hold[k]) + go * (end[k] - bend[k])
-  const heading = (Math.atan2(slope('y'), slope('x')) * 180) / Math.PI
+  const go = easeAperture(span(t, LAUNCH, DOCK))
+  const bend = { x: w * 0.98, y: h * 0.2 } // a wide sweep through space
+  const curve = (k) => (1 - go) ** 2 * hold[k] + 2 * go * (1 - go) * bend[k] + go * go * dock[k]
   return {
     x: curve('x') - (1 - arrive) * (hold.x + shipSize(w, h) * 0.7) - windUp * w * 0.04,
     y: curve('y') + (1 - arrive) * h * 0.06 + bob * h * 0.05,
-    rotate: Math.max(-32, heading) - 4 * (1 - arrive),
-    scale: mix(1, 0.05, go),
-    opacity: 1 - span(t, ENTER - 0.06, ENTER),
+    rotate: -14 * Math.sin(Math.PI * go) - 4 * (1 - arrive),
+    scale: mix(1, dock.width / shipSize(w, h), go),
+    opacity: 1,
   }
 }
 
@@ -54,9 +55,9 @@ function onShip(ship, size, px, py) {
   return { x: ship.x + dx * Math.cos(a) - dy * Math.sin(a), y: ship.y + dx * Math.sin(a) + dy * Math.cos(a) }
 }
 
-function boyAt(t, w, h) {
+function boyAt(t, w, h, dock) {
   const size = shipSize(w, h)
-  const ship = shipAt(Math.max(t, CATCH), w, h)
+  const ship = shipAt(Math.max(t, CATCH), w, h, dock)
   const seat = onShip(ship, size, 225, 105)
   const k = span(t, 0, CATCH)
   return {
@@ -96,38 +97,15 @@ function drawSky(ctx, { w, h, t, stars, drift }) {
   }
 }
 
-/** Earth, far off at first. Once the ship is there it swells onto the page's own globe. */
-function drawEarth(ctx, { w, h, t }) {
-  const shown = span(t, EARTH, EARTH + 0.4)
-  if (!shown) return
-  const box = document.querySelector('.globe')?.getBoundingClientRect()
-  const start = earthAt(w, h)
-  const to = box ? { x: box.left + box.width / 2, y: box.top + box.height / 2, r: box.width * RADIUS, size: box.width } : { ...start, r: h * 0.3, size: h }
-  const k = easeAperture(span(t, ENTER - 0.1, FADE))
-  const far = Math.min(w, h) * mix(0.03, 0.11, easeOut(span(t, EARTH, ENTER)))
-  ctx.globalAlpha = shown
-  drawGlobe(ctx, {
-    x: mix(start.x, to.x, k),
-    y: mix(start.y, to.y, k),
-    r: far * (to.r / far) ** k,
-    lat: HOME.lat,
-    lon: HOME.lon - 90 * (1 - easeOut(span(t, EARTH, FADE))),
-    regions: REGIONS,
-    names: span(k, 0.9, 1),
-    size: to.size,
-  })
-  ctx.globalAlpha = 1
-}
-
-function drawTrail(ctx, { w, h, t }) {
+function drawTrail(ctx, { w, h, t, dock }) {
   const size = shipSize(w, h)
-  const fade = 1 - span(t, ENTER, ENTER + 0.25)
+  const fade = 1 - span(t, FADE, DOCK)
   if (fade <= 0) return
   const steps = 26
   let previous = null
   ctx.lineCap = 'butt'
   for (let i = 0; i <= steps; i++) {
-    const ship = shipAt(Math.min(t, ENTER) - i * 0.018, w, h)
+    const ship = shipAt(t - i * 0.018, w, h, dock)
     const at = onShip(ship, size, 34, 153)
     if (previous) {
       ctx.strokeStyle = `rgba(${mix(150, 124, i / steps)},${mix(236, 131, i / steps)},252,${fade * 0.55 * (1 - i / steps) ** 1.5})`
@@ -143,7 +121,7 @@ function drawTrail(ctx, { w, h, t }) {
   // A ring of light as he lands
   const ring = span(t, CATCH, CATCH + 0.55)
   if (ring > 0 && ring < 1) {
-    const seat = onShip(shipAt(t, w, h), size, 235, 118)
+    const seat = onShip(shipAt(t, w, h, dock), size, 235, 118)
     ctx.strokeStyle = `rgba(190,245,255,${(1 - ring) * 0.8})`
     ctx.lineWidth = 2.5 * (1 - ring) + 0.5
     ctx.beginPath()
@@ -152,52 +130,7 @@ function drawTrail(ctx, { w, h, t }) {
   }
 }
 
-function ShipBack({ flameRef }) {
-  return (
-    <svg viewBox="0 0 480 260" className="boy" aria-hidden="true">
-      <defs>
-        <linearGradient id="ship-flame" x1="1" x2="0">
-          <stop offset="0" stopColor="#f4fdff" />
-          <stop offset="0.35" stopColor="#5be0f5" />
-          <stop offset="1" stopColor="#7c83ff" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <path ref={flameRef} d="M44 134C10 138 -30 146 -70 153C-30 160 10 168 44 172Z" fill="url(#ship-flame)" style={{ transformOrigin: '44px 153px' }} />
-      <path d="M32 136L64 126V180L32 170Z" fill="#23253d" />
-      <path d="M74 132L34 66C44 62 56 62 64 66L142 124Z" fill="#4a4e78" />
-      {/* Seat back and the dark inside of the cockpit */}
-      <path d="M160 128C150 108 150 90 160 84C168 80 176 84 178 92L190 130Z" fill="#343862" />
-      <path d="M160 122C190 108 280 108 310 122V140H160Z" fill="#14151f" />
-      <path d="M304 126L287 78M278 80L296 75" fill="none" stroke="#5d638f" strokeWidth="6" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-function ShipFront() {
-  return (
-    <svg viewBox="0 0 480 260" className="boy" aria-hidden="true">
-      <defs>
-        <linearGradient id="ship-hull" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#5d638f" />
-          <stop offset="0.5" stopColor="#a9b0d6" />
-          <stop offset="1" stopColor="#f4f4f6" />
-        </linearGradient>
-        <linearGradient id="ship-glass" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#5be0f5" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#7c83ff" stopOpacity="0.15" />
-        </linearGradient>
-      </defs>
-      <path d="M306 122C314 104 312 86 304 70C336 78 358 98 368 126Z" fill="url(#ship-glass)" stroke="#bdf3fd" strokeOpacity="0.6" strokeWidth="1.5" />
-      <path d="M58 130C96 114 132 116 160 122C200 134 268 134 308 122C372 120 432 134 464 160C430 194 340 214 232 212C152 212 92 198 56 178C48 162 48 144 58 130Z" fill="url(#ship-hull)" />
-      <path d="M53 158C160 172 330 176 452 151C457 154 461 157 464 160C340 188 160 184 53 170Z" fill="#5be0f5" opacity="0.85" />
-      <path d="M160 122C200 134 268 134 308 122" fill="none" stroke="#f4f4f6" strokeWidth="4" strokeLinecap="round" />
-      <circle cx="376" cy="148" r="13" fill="#14151f" stroke="#f4f4f6" strokeWidth="4" />
-      <path d="M172 186L84 240C74 244 64 242 60 236L98 180Z" fill="#7c83c8" />
-    </svg>
-  )
-}
-
-/** `onNavigate` must show the travel page beneath; `onDone` unmounts the ride. */
+/** `onNavigate` must show the planets page beneath; `onDone` unmounts the ride. */
 export default function SpaceRide({ onNavigate, onDone }) {
   const canvasRef = useRef(null)
   const backRef = useRef(null)
@@ -225,18 +158,18 @@ export default function SpaceRide({ onNavigate, onDone }) {
 
     const draw = () => {
       const size = shipSize(w, h)
-      const ship = shipAt(t, w, h)
+      const dock = findDock(w, h)
+      const ship = shipAt(t, w, h, dock)
       drawSky(ctx, { w, h, t, stars, drift })
-      drawEarth(ctx, { w, h, t })
-      drawTrail(ctx, { w, h, t })
+      drawTrail(ctx, { w, h, t, dock })
       place(backRef.current, ship, size, (size * 260) / 480)
       place(frontRef.current, ship, size, (size * 260) / 480)
-      place(boyRef.current, boyAt(t, w, h), size * 0.5 * BIG, size * 0.5 * BIG)
+      place(boyRef.current, boyAt(t, w, h, dock), size * 0.5 * BIG, size * 0.5 * BIG)
       boyRef.current.style.setProperty('--seat', span(t, CATCH - 0.4, CATCH + 0.1))
-      const thrust = 0.45 + 0.75 * span(t, LAUNCH - 0.1, LAUNCH + 0.25) + Math.sin(t * 70) * 0.06
+      const thrust = 0.45 + 0.75 * span(t, LAUNCH - 0.1, LAUNCH + 0.25) * (1 - span(t, DOCK - 0.5, DOCK)) + Math.sin(t * 70) * 0.06
       flameRef.current.style.transform = `scale(${thrust}, ${0.7 + thrust * 0.3})`
       canvas.style.opacity = 1 - span(t, FADE, END)
-      skipButton.style.opacity = span(t, 0.3, 0.6) * (1 - span(t, ENTER, ENTER + 0.2))
+      skipButton.style.opacity = span(t, 0.3, 0.6) * (1 - span(t, FADE, FADE + 0.2))
     }
 
     const resize = () => {
@@ -260,7 +193,7 @@ export default function SpaceRide({ onNavigate, onDone }) {
       const dt = last === null ? 0 : Math.min(now - last, 50) / 1000
       last = now
       t += dt
-      const launch = span(t, LAUNCH, LAUNCH + 0.4)
+      const launch = span(t, LAUNCH, LAUNCH + 0.4) * (1 - span(t, DOCK - 0.5, DOCK))
       drift.vy = -1.5 * (1 - span(t, CATCH - 0.2, CATCH + 0.3))
       drift.vx = -2 * launch
       drift.x += drift.vx * dt
@@ -275,7 +208,7 @@ export default function SpaceRide({ onNavigate, onDone }) {
     }
 
     // Skipping goes straight to the approach.
-    const skip = () => { t = Math.max(t, ENTER - 0.05) }
+    const skip = () => { t = Math.max(t, FADE - 0.05) }
     const onKey = (e) => e.key === 'Escape' && skip()
 
     resize()
