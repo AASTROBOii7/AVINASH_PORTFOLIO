@@ -62,13 +62,3 @@ export function ShipFront() {
     </svg>
   )
 }
-
-/** The ship, shut and ready to fly, as wide as its container. */
-export default function Ship({ flameRef }) {
-  return (
-    <span className="ship">
-      <ShipBack flameRef={flameRef} />
-      <ShipFront />
-    </span>
-  )
-}

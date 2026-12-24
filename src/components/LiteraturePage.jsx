@@ -1,19 +1,35 @@
-import { useReducedMotion } from 'framer-motion'
-import { useEffect, useState } from 'react'
-import { POEMS, WHY, poemAt } from '../data/poems.js'
-import LiteratureSurface from './LiteratureSurface.jsx'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { POEMS } from '../data/poems.js'
+import { fitPoem } from '../lib/fit.js'
+import { SURFACE } from '../lib/useTeleport.js'
 import PoemScene from './PoemScene.jsx'
 import Podium from './Podium.jsx'
 import SpacePage from './SpacePage.jsx'
 
-const SURFACE = '#/literature'
-const COVER = 640 // ms until the light covers everything, and the place changes
-const SETTLE = 120 // ms for the new place to be painted behind it
-const CLEAR = 900 // ms for the light to fade
-
-/** The words, large, running down the page for as long as they need. */
+/** The words, all of them on screen at once, as large as the space beside (or above) the podium allows. */
 function Poem({ poem, stop }) {
-  const verses = poem.text.split('\n\n').map((verse) => verse.split('\n'))
+  const spaceRef = useRef(null)
+  const [fit, setFit] = useState(null)
+
+  useLayoutEffect(() => {
+    const space = spaceRef.current
+    const verses = poem.text.split('\n\n').map((verse) => verse.split('\n'))
+    const ctx = document.createElement('canvas').getContext('2d')
+    const lay = () => {
+      const [width, height] = [space.clientWidth, space.clientHeight]
+      if (!width || !height) return
+      ctx.font = `100px ${getComputedStyle(space).fontFamily}`
+      const beside = window.innerWidth >= 900
+      setFit(fitPoem(verses, (line) => ctx.measureText(line).width / 100 + 0.02, {
+        width, height, most: beside ? Math.min(34, window.innerWidth * 0.022) : 22, tightest: beside ? 1.5 : 1.35, columns: beside ? 3 : 2,
+      }))
+    }
+    const sizes = new ResizeObserver(lay)
+    sizes.observe(space)
+    document.fonts.ready.then(lay) // the letters may only now have their real widths
+    return () => sizes.disconnect()
+  }, [poem])
+
   const paint = (line) => {
     const [before, after] = poem.gold ? line.split(poem.gold) : [line]
     return after === undefined ? line : <>{before}<span className="lit-gold">{poem.gold}</span>{after}</>
@@ -21,76 +37,33 @@ function Poem({ poem, stop }) {
   return (
     <article className="lit-poem">
       <h1 className="label">Poem {stop} of {POEMS.length}</h1>
-      {/* Focusable, because on a phone the words scroll by themselves above the podium */}
-      <div className="lit-text" tabIndex={0} role="group" aria-label={`Poem ${stop}`}>
-        {verses.map((verse, i) => (
-          <p key={i}>{verse.map((line, j) => <span key={j} className="lit-line">{paint(line)}</span>)}</p>
-        ))}
+      <div className="lit-text" ref={spaceRef} style={fit && { fontSize: `${fit.size}px`, lineHeight: fit.leading }}>
+        <div className="lit-columns">
+          {fit?.columns.map((column, c) => (
+            <div key={c}>
+              {column.map((verse, i) => <p key={i}>{verse.map((line, j) => <span key={j} className="lit-line">{paint(line)}</span>)}</p>)}
+            </div>
+          ))}
+        </div>
       </div>
     </article>
   )
 }
 
-/**
- * Planet Literature: its surface, and the poems its teleporter leads to (#/literature/1, /2, ...).
- * One component for all of them, so the podium never moves while the place around it changes.
- */
-export default function LiteraturePage({ route, arriving }) {
-  const [beam, setBeam] = useState(null) // { to, stage }: 'out' while light covers this place, 'in' while it clears from the next
-  const reduced = useReducedMotion()
-  const target = beam?.to
-  const stage = beam?.stage
-  const there = target === route
-
-  // The light only clears once the next place is really on screen, however long that takes
-  useEffect(() => {
-    if (!target) return
-    if (stage === 'in') {
-      const timer = setTimeout(() => setBeam(null), CLEAR)
-      return () => clearTimeout(timer)
-    }
-    if (!there) {
-      const timer = setTimeout(() => { window.location.hash = target }, COVER)
-      return () => clearTimeout(timer)
-    }
-    let timer
-    const frame = requestAnimationFrame(() => { timer = setTimeout(() => setBeam({ to: target, stage: 'in' }), SETTLE) })
-    return () => {
-      cancelAnimationFrame(frame)
-      clearTimeout(timer)
-    }
-  }, [target, stage, there])
-
-  const poem = poemAt(route)
-  const stop = POEMS.indexOf(poem) + 1 // 0 is the surface
-  const next = stop < POEMS.length ? `${SURFACE}/${stop + 1}` : SURFACE
-  const hint = next === SURFACE ? 'Back to the surface' : stop ? 'Next poem' : 'Step into my poems'
-
-  const teleport = (e, to) => {
-    if (reduced || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
-    e.preventDefault()
-    if (!beam) setBeam({ to, stage: 'out' })
-  }
-
+/** A poem and its place (#/literature/1, /2, ...). One component for all of them, so the podium never moves while the place around it changes. */
+export default function LiteraturePage({ poem, stage, teleport }) {
+  const stop = POEMS.indexOf(poem) + 1
+  const last = stop === POEMS.length
+  const next = last ? SURFACE : `${SURFACE}/${stop + 1}`
   return (
     <SpacePage
-      title={poem ? poem.text.split('\n')[0].replace(/[,.]$/, '') : 'Literature'}
-      back={stop ? { href: SURFACE, label: 'Back to the Surface', onClick: (e) => teleport(e, SURFACE) } : undefined}
-      arriving={arriving}
+      title={poem.text.split('\n')[0].replace(/[,.]$/, '')}
+      back={{ href: SURFACE, label: 'Back to the Surface', onClick: (e) => teleport(e, SURFACE) }}
       className="lit wrap"
     >
-      {poem ? <PoemScene key={poem.scene} name={poem.scene} calm={stage === 'out'} /> : <LiteratureSurface />}
-      {poem ? (
-        <Poem key={`poem-${stop}`} poem={poem} stop={stop} />
-      ) : (
-        <section className="lit-why">
-          <p className="label">Welcome to planet Literature</p>
-          <h1>Why <span className="accent">poetry?</span></h1>
-          {WHY.map((text) => <p key={text}>{text}</p>)}
-        </section>
-      )}
-      <Podium href={next} hint={hint} beaming={stage === 'out'} onClick={(e) => teleport(e, next)} />
-      {beam && <div className="beam" data-stage={stage} aria-hidden="true"><span className="beam-light" /><span className="beam-ray" /></div>}
+      <PoemScene key={poem.scene} name={poem.scene} calm={stage === 'out'} />
+      <Poem key={`poem-${stop}`} poem={poem} stop={stop} />
+      <Podium href={next} hint={last ? 'Back to the surface' : 'Next poem'} beaming={stage === 'out'} onClick={(e) => teleport(e, next)} />
     </SpacePage>
   )
 }
