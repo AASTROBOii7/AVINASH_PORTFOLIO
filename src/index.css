@@ -774,11 +774,6 @@ html:has(.travel) body::before { content: none; }
   .place-lists section:first-child ul { --cols: 6; }
 }
 
-/* As he dives (--dive goes 0 to 1) his arms go up, his legs come down and his hair streams behind */
-.ride-boy .sway-hair { transform-origin: 98px 194px !important; --from: calc(var(--dive, 0) * -55deg - 4deg); --to: calc(var(--dive, 0) * -55deg + 5deg); }
-.ride-boy .sway-a { --from: calc(var(--dive, 0) * -62deg - 5deg); --to: calc(var(--dive, 0) * -62deg + 6deg); }
-.ride-boy .sway-b { --from: calc(var(--dive, 0) * 46deg + 3deg); --to: calc(var(--dive, 0) * 46deg - 4deg); }
-
 /* Literature ---------------------------------------------------------------- */
 
 .lit-sheet { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform; }
