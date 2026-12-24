@@ -675,13 +675,17 @@ main > .section::after {
 .travel-back:hover svg { transform: translateX(-4px); }
 .travel-back { min-height: 2.75rem; padding-inline: 1.15rem; font-size: 0.9375rem; }
 
-.travel::before {
-  /* Ambient light; the dot grid comes from body::before */
-  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(46rem 32rem at 12% 12%, rgba(91, 224, 245, 0.08), transparent 72%),
-    radial-gradient(48rem 36rem at 90% 70%, rgba(104, 112, 255, 0.13), transparent 72%);
-}
+/* Deep space takes the place of the dot grid. Sized to the largest viewport, so a phone's
+   sliding address bar never repaints it. */
+html:has(.travel) body::before { content: none; }
+.space { position: fixed; inset: 0 0 auto; z-index: -1; height: 100lvh; pointer-events: none; }
+.space canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.travel .nav { background: rgba(5, 5, 12, 0.45); }
+.travel .label { color: #b9c6f2; }
+.travel h1 { text-shadow: 0 0 60px rgba(124, 131, 255, 0.35); }
+.travel h1 .accent { text-shadow: none; }
+.travel-intro, .globe-hint { text-shadow: 0 1px 12px #04040a; }
+.travel .demo-button:not([aria-pressed='true']) { background: rgba(10, 11, 26, 0.5); }
 .travel main { overflow-x: visible; padding-block: calc(var(--nav) + clamp(3rem, 7vw, 5.5rem)) var(--section); }
 .travel h1 { font-size: clamp(2.75rem, 7vw, 5rem); line-height: 1; letter-spacing: -0.03em; }
 .travel-intro { max-width: 36rem; margin-top: 1.25rem; color: var(--muted); font-size: 1.125rem; }
@@ -702,8 +706,13 @@ main > .section::after {
   .globe { width: min(52vw, 100svh - var(--nav) - 3rem, 42rem); min-width: 26rem; }
   .travel h1 { font-size: clamp(2.75rem, 5.2vw, 4.25rem); }
 }
-.place-lists { display: grid; gap: 2rem; margin-top: 2.5rem; }
-@media (min-width: 900px) { .place-lists { grid-template-columns: 1.6fr 1fr 1fr; gap: 2.5rem; } }
+.place-lists { display: grid; gap: 1.25rem; margin-top: 2.5rem; }
+@media (min-width: 900px) { .place-lists { grid-template-columns: 1.6fr 1fr 1fr; } }
+.place-lists section {
+  padding: 1.5rem; border: 1px solid rgba(160, 175, 255, 0.16); border-radius: 1.25rem; background: rgba(10, 11, 28, 0.5);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 rgba(200, 215, 255, 0.1), 0 24px 60px -32px #000;
+}
 .place-lists h2 { font-size: 1.25rem; line-height: 1.3; letter-spacing: -0.02em; }
 .place-lists h2 .num { margin-left: 0.35rem; color: var(--cyan); font-size: 1rem; }
 .place-lists ul { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
