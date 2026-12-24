@@ -386,10 +386,10 @@ main > .section::after {
     radial-gradient(closest-side, rgba(124, 131, 255, 0.2), transparent),
     radial-gradient(30% 50% at 34% 50%, rgba(91, 224, 245, 0.08), transparent);
 }
-.bubble-row { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 1.5rem 0.5rem; width: min(100%, var(--n) * 25%); margin-inline: auto; }
-/* On phones the middle row becomes two pairs with the large bubble between them. */
-.bubble-row-mid { grid-template: repeat(2, auto) / 1fr 1.3fr 1fr; grid-auto-flow: column; align-items: center; }
-.bubble-large { grid-row: span 2; }
+.bubble-row { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem 0.5rem; }
+/* On phones each row folds in half, and the large bubble sits between the halves of the middle one. */
+.bubble-row-mid { grid-template: repeat(3, auto) / 1fr 1fr 1fr; grid-auto-flow: column; align-items: center; }
+.bubble-large { grid-row: span 3; }
 .bubble { --size: 4rem; display: flex; flex-direction: column; align-items: center; gap: 0.6rem; text-align: center; animation: drift 7s ease-in-out var(--drift) infinite alternate; }
 .bubble-large { --size: 7rem; }
 .bubble-disc {
@@ -479,13 +479,13 @@ main > .section::after {
 }
 
 @media (min-width: 700px) {
-  .bubble-row { width: auto; display: flex; justify-content: center; align-items: center; gap: min(1.75rem, 5.5vw - 1.9rem); }
-  .bubble { --size: 6rem; width: 7rem; }
-  .bubble-large { --size: 9rem; width: 9.5rem; }
-  .bubble-name { font-size: 0.875rem; }
+  .bubble-row { display: flex; justify-content: center; align-items: center; gap: min(1.75rem, 5.5vw - 1.9rem); }
+  .bubble { --size: clamp(3.75rem, 7.5vw, 6rem); width: calc(var(--size) + 1rem); }
+  .bubble-large { --size: clamp(5.75rem, 11.25vw, 9rem); }
 }
 
 @media (min-width: 900px) {
+  .bubble-name { font-size: 0.875rem; }
   .about { grid-template-columns: 1.1fr 1fr; gap: 5rem; }
   .projects-grid { grid-template-columns: 1fr 1fr; }
   .card-slot-wide { grid-column: 1 / -1; }
