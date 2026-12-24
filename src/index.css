@@ -511,11 +511,31 @@ main > .section::after {
 }
 .contact-grid { display: grid; gap: 3rem; align-items: center; }
 .portrait { width: min(100%, 21rem); margin-inline: auto; }
-.portrait .card { padding: 0.5rem; }
-.portrait img { display: block; width: 100%; height: auto; border-radius: 0.85rem; }
+.portrait .card { margin: 0; padding: 0.6rem; }
+.portrait .card::before {
+  /* Gradient border around a dark mat */
+  border: 2px solid transparent;
+  background: linear-gradient(#0c0c12, #0c0c12) padding-box, linear-gradient(145deg, var(--cyan), var(--indigo) 50%, var(--violet)) border-box;
+}
+.portrait.card-slot:hover .card::before { border-color: transparent; }
+.portrait img { display: block; width: 100%; height: auto; border-radius: 0.8rem; }
+.portrait figcaption {
+  position: absolute; inset: auto 0.6rem 0.6rem; display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem;
+  padding: 3.5rem 1.1rem 0.9rem; border-radius: 0 0 0.8rem 0.8rem; background: linear-gradient(transparent, rgba(7, 7, 10, 0.88));
+  font: 500 1.25rem/1.3 var(--display); letter-spacing: -0.02em;
+}
+.portrait .place { display: flex; align-items: center; gap: 0.35rem; color: #d3d4de; font: 400 0.8125rem/1.4 var(--body); letter-spacing: 0; }
+.portrait .place svg { color: var(--cyan); }
+.mail-box {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-width: 40rem; margin-top: 2.25rem; padding: 0.6rem 0.6rem 0.6rem 1.4rem;
+  border: 1px solid var(--line); border-radius: 1.25rem; background: rgba(255, 255, 255, 0.03);
+  transition: border-color 0.3s;
+}
+.mail-box:hover { border-color: rgba(91, 224, 245, 0.4); }
+.mail-box .button { flex: none; border-radius: 0.8rem; }
+.contact .actions { margin-top: 1rem; }
 .mail-address {
-  display: inline-block; margin-top: 2.5rem;
-  font: 500 clamp(1rem, 4.5vw, 2.5rem)/1.3 var(--display); letter-spacing: -0.03em;
+  font: 500 clamp(1rem, 2.1vw, 1.5rem)/1.3 var(--display); letter-spacing: -0.02em;
   text-decoration: underline; text-decoration-color: var(--line-strong); text-decoration-thickness: 1px; text-underline-offset: 0.2em;
   transition: text-decoration-color 0.2s;
 }
@@ -591,6 +611,8 @@ main > .section::after {
   .hero-copy p { margin-top: 1.25rem; font-size: 1.0625rem; }
   .hero .button { padding-inline: 1.25rem; }
   .contact .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .contact .actions .button-primary { grid-column: 1 / -1; }
+  .mail-box { flex-direction: column; align-items: stretch; padding: 1rem 0.6rem 0.6rem; text-align: center; }
   .contact .button { justify-content: center; padding-inline: 0.5rem; font-size: 0.9375rem; }
   .nav-toggle { display: grid; }
   .nav-links {
