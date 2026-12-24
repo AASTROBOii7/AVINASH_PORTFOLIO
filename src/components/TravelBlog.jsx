@@ -10,10 +10,11 @@ import Reveal from './Reveal.jsx'
 //    File names are case-sensitive once deployed (Beach.JPG is not beach.jpg).
 // Until its image exists, an entry shows a dark placeholder card.
 const TRAVEL_POSTS = [
-  { title: 'Your first place', location: 'City, State', date: 'Month Year', note: 'A short note about this trip goes here.', image: 'travel/place-1.jpg' },
-  { title: 'Your second place', location: 'City, State', date: 'Month Year', note: 'A short note about this trip goes here.', image: 'travel/place-2.jpg' },
-  { title: 'Your third place', location: 'City, State', date: 'Month Year', note: 'A short note about this trip goes here.', image: 'travel/place-3.jpg' },
-  { title: 'Your fourth place', location: 'City, State', date: 'Month Year', note: 'A short note about this trip goes here.', image: 'travel/place-4.jpg' },
+  // Sample details: replace these with your own trips.
+  { title: 'Ruins at golden hour', location: 'Hampi, Karnataka', date: 'December 2025', note: 'Boulder hills, temple ruins and a slow sunset over the Tungabhadra.', image: 'travel/hampi.jpg' },
+  { title: 'Coffee country', location: 'Coorg, Karnataka', date: 'October 2025', note: 'Misty mornings, winding roads and coffee estates in every direction.', image: 'travel/coorg.jpg' },
+  { title: 'City of lakes', location: 'Udaipur, Rajasthan', date: 'February 2025', note: 'Palaces on the water, narrow lanes and rooftop views after dark.', image: 'travel/udaipur.jpg' },
+  { title: 'By the sea', location: 'Gokarna, Karnataka', date: 'January 2025', note: 'Cliff trails from beach to beach, with the sea in sight the whole way.', image: 'travel/gokarna.jpg' },
 ]
 
 const EASE = [0.16, 1, 0.3, 1]
