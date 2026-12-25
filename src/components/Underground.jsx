@@ -141,55 +141,91 @@ const Glint = ({ x, y, size, delay }) => (
   <path className="under-glint" style={{ animationDelay: `${-delay}s` }} d={`M${x} ${y - size}Q${x} ${y} ${x + size} ${y}Q${x} ${y} ${x} ${y + size}Q${x} ${y} ${x - size} ${y}Q${x} ${y} ${x} ${y - size}Z`} fill="#fff" />
 )
 
-// Veins of gold, each a cracked line with branches
-const vein = (x, y, steps, dx, dy, seed) => `M${x} ${y}${range(steps, (i) => `L${(x + (i + 1) * dx + (noise(seed + i) - 0.5) * 46).toFixed(0)} ${(y + (i + 1) * dy + (noise(seed + i + 40) - 0.5) * 60).toFixed(0)}`).join('')}`
-const VEINS = [[vein(-20, 130, 12, 46, 62, 3), 13], [vein(150, 400, 5, 40, -8, 9), 6], [vein(1620, 60, 13, -44, 64, 21), 14], [vein(1440, 400, 5, -40, -8, 33), 6], [vein(1330, 480, 4, 60, 34, 47), 7], [vein(260, 500, 4, -60, 40, 58), 7]]
-// The heap at the bottom, back to front
-const NUGGETS = range(150, (i) => {
-  const x = noise(i + 300) * 1660 - 30
-  const row = i / 150
-  return { x, y: 800 + row * 100 - 46 * Math.abs(x / 800 - 1) ** 2 * (1 - row * 0.6), r: 20 + noise(i + 500) * 22, seed: i * 11 + 5, color: ['#f6c945', '#e0a42a', '#ffdf7e', '#c98a1e'][Math.floor(noise(i + 700) * 4)] }
+const STONES = [['pebble', '#2fb9b3'], ['crystal', '#9a63ee'], ['brilliant', '#e5304f'], ['cabochon', '#2fa866'], ['opal', '#e6e4f2'], ['emerald', '#58c4ee'], ['rough', '#bfd0da'], ['emerald', '#19b98a'], ['brilliant', '#4a7df0']]
+
+/* The mine: looking down the tunnel, drawn 1600 x 900. Phones see the middle half. */
+const ROCKS = range(273, (i) => {
+  const [col, row] = [i % 21, Math.floor(i / 21)]
+  const [x, y] = [col * 82 - 20 + noise(i + 60) * 50, 110 + row * 52 + noise(i + 90) * 40]
+  const rich = noise(i + 7)
+  return { d: lump(x, y, 40 + noise(i + 30) * 26, i * 3 + 2), shine: lump(x - 12, y - 12, 17, i * 3 + 5), rich: rich > 0.62, color: rich > 0.84 ? '#ffdf7e' : rich > 0.62 ? '#f0bb3c' : rich > 0.3 ? '#b47a22' : '#8a5a1c' }
 })
-
-// The same gems again, half buried in the heap: x, y, size, turn, and which one
-const BURIED = [[90, 722, 84, -18, 1], [330, 765, 74, 14, 5], [560, 785, 80, -10, 2], [765, 795, 70, 16, 0], [980, 785, 78, -14, 4], [1200, 765, 74, 12, 3], [1430, 722, 84, 20, 6]]
-// The nuggets that bury them, two at the foot of each
-const COVER = BURIED.flatMap(([x, y, size], i) => [0.15, 0.85].map((side, j) => ({ x: x + size * side, y: y + size * 1.02, r: 27 + noise(i + j * 9) * 8, seed: 900 + i * 13 + j * 5, color: ['#f6c945', '#e0a42a', '#ffdf7e'][(i + j) % 3] })))
-const Nuggets = ({ of }) => of.map(({ x, y, r, seed, color }) => (
-  <g key={seed}>
-    <path d={lump(x, y, r, seed)} fill={color} stroke="#7d4e0d" strokeOpacity="0.55" strokeWidth="2" />
-    <path d={lump(x - r * 0.25, y - r * 0.25, r * 0.45, seed + 3)} fill="#fff" fillOpacity="0.3" />
-  </g>
-))
-
-/** A gem still held in the gold it was found in. */
-const SetGem = ({ cut, color, seed }) => (
-  <svg viewBox="0 0 200 160" aria-hidden="true" style={{ '--gem': color }}>
-    {/* The vein it sits in, running out into the rock */}
-    <path d="M-40 92L-12 78L16 84L40 56H160L186 72L212 64L240 74L210 74L188 86L160 108H40L14 98L-10 88Z M150 100L190 104L214 126L186 116L150 116Z M50 62L18 58L-6 36L22 46L54 44Z" fill="url(#und-gold)" />
-    <path d={lump(100, 82, 78, seed)} fill="#a86c14" />
-    <path d={lump(98, 77, 72, seed)} fill="url(#und-gold)" />
-    {range(5, (i) => {
-      const a = (i / 5) * Math.PI * 2 + seed
-      return <path key={i} d={lump(100 + Math.cos(a) * 62, 80 + Math.sin(a) * 45, 9 + noise(seed + i) * 7, seed + i * 5)} fill={i % 2 ? '#ffdf7e' : '#c98a1e'} />
-    })}
-    <g className="under-gem" transform="translate(59 38) scale(0.84)">
-      <path d={CUTS[cut][0]} fill="#5f3a08" stroke="#5f3a08" strokeWidth="12" strokeLinejoin="round" />
+// Gems in the walls: middle x and y, size, turn, and which stone
+const IN_WALL = [
+  [70, 230, 96, -14, 2], [215, 360, 84, 18, 5], [85, 480, 104, 10, 1], [250, 585, 80, -20, 3], [80, 690, 92, 16, 4], [330, 200, 78, 12, 0], [365, 455, 70, -8, 8], [215, 745, 70, 24, 6],
+  [505, 215, 66, -16, 1], [525, 375, 62, 14, 2], [500, 520, 66, 8, 7], [555, 625, 50, -12, 4], [650, 165, 58, 20, 3], [800, 145, 70, -6, 4], [950, 170, 60, -18, 5],
+  [1080, 235, 68, 14, 2], [1075, 395, 62, -10, 0], [1110, 530, 66, 16, 1], [1260, 205, 80, -12, 7], [1240, 440, 74, 10, 4], [1370, 330, 88, 20, 8], [1520, 220, 94, -16, 3], [1500, 460, 104, 8, 2], [1350, 590, 82, -14, 5], [1530, 670, 92, 12, 0], [1380, 750, 68, -24, 1],
+]
+const IN_CART = [[728, 640, 60, -16, 5], [872, 640, 60, 18, 1], [770, 612, 62, 10, 4], [832, 610, 64, -12, 3], [800, 634, 72, 4, 2], [745, 664, 48, 20, 7], [856, 664, 48, -14, 8]]
+const Gems = ({ at, socket }) => at.map(([x, y, size, turn, i]) => {
+  const [cut, color] = STONES[i]
+  return (
+    <g key={`${x} ${y}`} transform={`translate(${x} ${y}) rotate(${turn}) scale(${size / 100}) translate(-50 -50)`}>
+      {socket && <path d={CUTS[cut][0]} fill="#3d2308" stroke="#3d2308" strokeWidth="16" strokeLinejoin="round" />}
       <Facets cut={cut} color={color} />
     </g>
-    <Glint x={86} y={56} size={13} delay={seed * 1.3} />
+  )
+})
+
+const Lantern = ({ x, y }) => (
+  <g transform={`translate(${x} ${y})`}>
+    <circle cy="46" r="150" fill="url(#mine-glow)" />
+    <path d="M0 0V22M-13 34Q0 8 13 34" fill="none" stroke="#2a1a10" strokeWidth="4" />
+    <path d="M-13 34H13L17 66H-17Z" fill="#ffe9a3" /><path d="M0 40Q9 52 0 62Q-9 52 0 40Z" fill="#ff9d3c" />
+    <path d="M-17 30H17V37H-17ZM-20 64H20V73H-20Z" fill="#2a1a10" />
+  </g>
+)
+
+const Mine = () => (
+  <svg className="under-mine" viewBox="0 0 1600 900" role="img" aria-label="A gold mine with gems of every colour in its walls, and a cart full of the ones already collected">
+    <defs>
+      <radialGradient id="mine-glow"><stop stopColor="#ffd98a" stopOpacity="0.6" /><stop offset="1" stopColor="#ffb648" stopOpacity="0" /></radialGradient>
+      <radialGradient id="mine-shade" gradientUnits="userSpaceOnUse" cx="800" cy="480" r="900" gradientTransform="translate(0 144) scale(1 0.7)"><stop offset="0.35" stopColor="#0f0c16" stopOpacity="0" /><stop offset="1" stopColor="#0f0c16" stopOpacity="0.72" /></radialGradient>
+      <linearGradient id="mine-floor" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#3a2112" /><stop offset="1" stopColor="#6b431c" /></linearGradient>
+    </defs>
+    <path d="M0 110H1600V900H0Z" fill="#5a3712" />
+    {ROCKS.map(({ d, shine, rich, color }) => <g key={d}><path d={d} fill={color} stroke="#4a2b0c" strokeWidth="3" />{rich && <path d={shine} fill="#fff" fillOpacity="0.28" />}</g>)}
+    <path d="M0 60H1600V900H0Z" fill="url(#mine-shade)" style={{ mixBlendMode: 'multiply' }} />
+    <Gems at={IN_WALL} socket />
+    {/* The tunnel, going on into the dark, and the floor */}
+    <path d="M622 712L630 420L668 330L745 292H855L932 330L970 420L978 712Z" fill="#2b170d" />
+    <path d="M690 690L696 470L728 408L800 388L872 408L904 470L910 690Z" fill="#0d0708" />
+    <path d="M690 690H910L978 712L1190 760L1600 830V900H0V830L410 760L622 712Z" fill="url(#mine-floor)" />
+    {range(7, (i) => { const k = (i / 6) ** 1.6; const y = 700 + k * 185; const w = 62 + k * 190; return <path key={i} d={`M${800 - w} ${y}H${800 + w}L${800 + w * 1.04} ${y + 6 + k * 15}H${800 - w * 1.04}Z`} fill="#2f1a0e" /> })}
+    <path d="M764 690H770L668 900H646ZM830 690H836L954 900H932Z" fill="#a9a3a8" />
+    {/* Timber */}
+    <g fill="#7a4a24" stroke="#2f1a0e" strokeWidth="5" strokeLinejoin="round">
+      <path d="M606 728L614 330H654L650 728ZM950 728L946 330H986L994 728Z" />
+      <path d="M572 290L1028 284L1032 336L570 342Z" />
+      <path d="M652 420L720 340H752L652 460ZM948 420L880 340H848L948 460Z" />
+    </g>
+    <path d="M590 308L1010 302M600 326L880 321M628 360L624 700M966 360L974 700" fill="none" stroke="#a87443" strokeOpacity="0.6" strokeWidth="4" strokeLinecap="round" />
+    <Lantern x={690} y={340} /><Lantern x={910} y={340} />
+    {/* The cart, with what has been collected so far */}
+    <Gems at={IN_CART} />
+    <path d="M686 662H914L888 790H712Z" fill="#5c6270" stroke="#23252e" strokeWidth="6" strokeLinejoin="round" />
+    <path d="M676 652H924V676H676Z" fill="#838a99" stroke="#23252e" strokeWidth="5" strokeLinejoin="round" />
+    <path d="M756 680L764 786M844 680L836 786" stroke="#3c404c" strokeWidth="9" />
+    {[704, 730, 800, 870, 896].map((x) => <circle key={x} cx={x} cy="664" r="4" fill="#23252e" />)}
+    {[734, 866].map((x) => <g key={x}><circle cx={x} cy="800" r="27" fill="#3c404c" stroke="#23252e" strokeWidth="6" /><circle cx={x} cy="800" r="9" fill="#a9a3a8" /></g>)}
+    {/* The pickaxe, left ready against the timber */}
+    <g transform="translate(1062 800) rotate(-14)">
+      <path d="M-7 0L-5 -205H7L9 0Z" fill="#a87443" stroke="#2f1a0e" strokeWidth="4" />
+      <path d="M-88 -158Q-50 -212 0 -214Q50 -212 88 -158Q46 -184 0 -184Q-46 -184 -88 -158Z" fill="#b9bfcb" stroke="#23252e" strokeWidth="5" strokeLinejoin="round" />
+    </g>
+    {[[62, 212, 20], [502, 200, 15], [1500, 440, 20], [1085, 222, 15], [808, 130, 15], [352, 445, 14], [806, 622, 15], [1262, 190, 16]].map(([x, y, size], i) => <Glint key={x} x={x} y={y} size={size} delay={i * 0.9} />)}
   </svg>
 )
 
 const Words = ({ title, accent, text, as: Title = 'h3', children }) => (
   <Reveal className="under-words">
-    {title && <Title>{title}{accent && <> <span className="accent">{accent}</span></>}</Title>}
+    <Title>{title}{accent && <> <span className="accent">{accent}</span></>}</Title>
     {[text].flat().map((line) => <p key={line}>{line}</p>)}
     {children}
   </Reveal>
 )
 
-/** Beneath the ground of Literature: bones, then gold with gems set in it. */
+/** Beneath the ground of Literature: bones, then a gold mine with gems in its walls. */
 export default function Underground() {
   return (
     <section id="underground" className="under" aria-label="Underground">
@@ -214,34 +250,11 @@ export default function Underground() {
       </div>
       <div className="under-layer under-gold">
         <Seam seed={2.4} />
-        <Scene>
-          <defs><linearGradient id="und-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffe9a3" /><stop offset="0.5" stopColor="#e2a72e" /><stop offset="1" stopColor="#a86c14" /></linearGradient></defs>
-          <Pebbles seed={1240} count={60} color="#6a5a72" />
-          <g fill="none" stroke="url(#und-gold)" strokeLinejoin="bevel">{VEINS.map(([d, w]) => <path key={d} d={d} strokeWidth={w} />)}</g>
-          <path d="M0 775Q800 868 1600 775V900H0Z" fill="#8a5a14" />
-          <Nuggets of={NUGGETS} />
-          {BURIED.map(([x, y, size, turn, i]) => (
-            <g key={x} transform={`translate(${x} ${y}) rotate(${turn} ${size / 2} ${size / 2}) scale(${size / 100})`}><Facets {...GOLD.gems[i]} /></g>
-          ))}
-          <Nuggets of={COVER} />
-          {[[210, 800, 20], [470, 836, 16], [700, 822, 24], [905, 850, 16], [1130, 822, 20], [1400, 796, 22], [120, 380, 14], [1480, 330, 16]].map(([x, y, size], i) => <Glint key={x} x={x} y={y} size={size} delay={i * 0.9} />)}
-        </Scene>
+        <Scene><Pebbles seed={1240} count={60} color="#6a5a72" /></Scene>
         <div className="wrap">
-          <Words title={GOLD.title} accent={GOLD.accent} text={GOLD.text} />
-          <ul className="under-stones">
-            {GOLD.gems.map(({ name, stone, text, cut, color }, i) => (
-              <li key={name}>
-                <Reveal delay={(i % 4) * 0.08}>
-                  <SetGem cut={cut} color={color} seed={i + 1} />
-                  <h4>{name}</h4>
-                  <p className="under-stone" style={{ color: `color-mix(in srgb, ${color} 60%, #fff)` }}>{stone}</p>
-                  <p>{text}</p>
-                </Reveal>
-              </li>
-            ))}
-          </ul>
-          <Words text={GOLD.close}><a className="button button-primary" href="#contact">Say hello</a></Words>
+          <Words {...GOLD}><a className="button button-primary" href="#contact">Say hello</a></Words>
         </div>
+        <Mine />
       </div>
     </section>
   )

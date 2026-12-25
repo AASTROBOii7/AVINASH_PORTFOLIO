@@ -854,9 +854,9 @@ html:has(.travel) body::before { content: none; }
 /* The roots and stones come out of the sand gradually */
 .under-soil .under-scene { -webkit-mask-image: linear-gradient(transparent, #000 11rem); mask-image: linear-gradient(transparent, #000 11rem); }
 .under-bones { color: #472a20; background: linear-gradient(#472a20, #33201f); }
-.under-gold { color: #14101c; background: linear-gradient(#14101c, #0b0810); padding-bottom: clamp(11rem, 24vw, 24rem); }
-/* Sized by its width, so the heap stays a heap however tall the layer is */
-.under-gold .under-scene { inset: auto auto 0 50%; width: max(100%, 50rem); height: auto; translate: -50%; }
+.under-gold { color: #14101c; background: linear-gradient(#14101c, #0b0810); padding-bottom: 0; }
+/* Never so small that the gems are lost: a phone sees the middle of the mine */
+.under-mine { display: block; position: relative; left: 50%; width: max(100%, 50rem); max-width: none; margin-top: clamp(1rem, 3vw, 2.5rem); translate: -50%; }
 .under-seam { position: absolute; inset: auto 0 calc(100% - 1px); width: 100%; height: clamp(2rem, 5vw, 5rem); }
 .under-scene { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
 .under-words { max-width: 44rem; margin-inline: auto; color: #f7ecdf; text-align: center; }
@@ -866,16 +866,8 @@ html:has(.travel) body::before { content: none; }
 .under-words p { max-width: 38rem; margin: 1.25rem auto 0; font-size: 1.0625rem; line-height: 1.7; text-wrap: pretty; }
 .under-words .button { margin-top: 2rem; }
 .under-dino { display: block; width: max(100%, 31rem); margin-top: clamp(2.5rem, 5vw, 4rem); filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.35)); }
-.under-stones { display: flex; flex-wrap: wrap; justify-content: center; gap: 2.75rem 1.25rem; margin: clamp(2.5rem, 5vw, 4rem) 0 clamp(3rem, 6vw, 4.5rem); padding: 0; list-style: none; text-align: center; }
-.under-stones li { width: calc(50% - 0.625rem); }
-.under-stones svg { width: min(100%, 11.5rem); overflow: visible; }
-.under-gem { filter: drop-shadow(0 0 9px color-mix(in srgb, var(--gem) 70%, transparent)); }
-.under-stones h4 { margin: 1rem 0 0; color: #fff; font-family: var(--display); font-weight: 500; font-size: 1.1875rem; line-height: 1.25; }
-.under-stones p { max-width: 15rem; margin: 0.4rem auto 0; color: #d9cfe8; font-size: 0.9375rem; line-height: 1.55; }
-.under-stones .under-stone { margin-top: 0.15rem; font-weight: 500; }
 .under-glint { transform-box: fill-box; transform-origin: center; animation: glint 4.5s ease-in-out infinite; }
 @keyframes glint { 0%, 60%, 100% { opacity: 0; transform: scale(0.3); } 75% { opacity: 0.95; transform: none; } }
-@media (min-width: 900px) { .under-stones { gap: 3.5rem 2rem; } .under-stones li { width: calc(25% - 1.5rem); } }
 
 html.viewing { overflow: hidden; }
 .viewer { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(4, 4, 10, 0.95); }
