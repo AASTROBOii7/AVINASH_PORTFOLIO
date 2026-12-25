@@ -107,7 +107,7 @@ export default function LiteratureSurface() {
       <div className="lit-ground"><Scene /></div>
       <div className="wrap lit-open">
         <div className="lit-why">
-          <p className="label">Poems I’ve written</p>
+          <p className="label">I write poems as well</p>
           <h2>Why <span className="accent">poetry?</span></h2>
           {WHY.map((text) => <p key={text}>{text}</p>)}
         </div>
