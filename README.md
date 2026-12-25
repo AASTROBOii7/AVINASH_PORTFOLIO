@@ -66,4 +66,4 @@ Built at IIIT Kota under Dr. Vinita Tiwari.
 
 ## Say hello
 
-Working on something that flies, connects or computes? I'd like to hear about it: **officialavinashgalam@gmail.com**
+Working on something, hardware or software, that connects, computes or flies? I'd like to hear about it. You can also reach out just to get to know me or have a chat: **officialavinashgalam@gmail.com**

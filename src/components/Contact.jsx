@@ -35,8 +35,8 @@ export default function Contact() {
       <div className="wrap">
         <div className="contact-grid">
           <div>
-            <SectionHead index="06" label="Contact" title="Working on something that flies, connects or computes?" accent="flies, connects or computes">
-              <p>I’d like to hear about it. Email is the quickest way to reach me.</p>
+            <SectionHead index="06" label="Contact" title="Working on something, hardware or software, that connects, computes or flies?" accent="connects, computes or flies">
+              <p>I’d like to hear about it. You can also reach out just to get to know me, ask a question or have a chat. Email is the quickest way to reach me.</p>
             </SectionHead>
             <Reveal delay={0.1}>
               <div className="mail-box">
