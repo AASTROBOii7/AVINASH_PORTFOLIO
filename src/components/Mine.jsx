@@ -1,0 +1,267 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lump, noise, range } from '../lib/rock.js'
+
+// The foot of the travel page: a gold mine to play in. Swing the pickaxe at a gem until it comes loose, and it lands in the cart.
+
+// Each cut is its outline, then its facets: white where the light falls, black where it does not, or a colour of their own.
+const CUTS = {
+  brilliant: ['M28 20H72L94 42L50 92L6 42Z', [['M28 20L38 42H6Z', 0.35], ['M28 20H72L62 42H38Z', 0.6], ['M72 20L94 42H62Z', 0.2], ['M6 42H38L50 92Z', 0.12], ['M62 42H94L50 92Z', -0.32]]],
+  emerald: ['M28 8H72L88 24V76L72 92H28L12 76V24Z', [['M28 8H72L64 24H36Z', 0.55], ['M12 24L28 8L36 24L26 34Z', 0.38], ['M12 24L26 34V66L12 76Z', 0.2], ['M36 24H64L74 34V66L64 76H36L26 66V34Z', 0.12], ['M36 24H56L26 58V34Z', 0.3], ['M88 24L74 34V66L88 76Z', -0.25], ['M28 92H72L64 76H36Z', -0.35], ['M88 76L72 92L64 76L74 66Z', -0.42]]],
+  crystal: ['M50 4L70 26V80L54 94L34 86V26Z M74 48L86 36L94 50V84L78 92L70 84Z M30 56L18 44L8 58V84L22 92L34 86Z', [['M50 4L52 30L34 26Z', 0.6], ['M50 4L70 26L52 30Z', 0.25], ['M34 26L52 30L54 94L34 86Z', 0.3], ['M52 30L70 26V80L54 94Z', -0.22], ['M74 48L86 36L82 54L78 92L70 84Z', 0.32], ['M86 36L94 50V84L78 92L82 54Z', -0.25], ['M18 44L8 58V84L22 92L20 60Z', 0.35], ['M18 44L30 56L34 86L22 92L20 60Z', -0.15]]],
+  cabochon: ['M50 12C76 12 92 30 92 52C92 76 74 90 50 90C26 90 8 76 8 52C8 30 24 12 50 12Z', [['M92 52C92 76 74 90 50 90C26 90 8 76 8 52C16 70 32 78 52 78C72 78 86 68 92 52Z', -0.28], ['M24 40C28 26 42 20 56 21C44 26 34 33 30 45C28 50 22 47 24 40Z', 0.6]]],
+  pebble: ['M36 14C58 6 86 18 92 42C98 66 78 90 50 90C24 92 6 72 10 48C12 32 20 20 36 14Z', [['M92 42C98 66 78 90 50 90C24 92 6 72 10 48C18 70 34 78 54 77C74 76 88 64 92 42Z', -0.26], ['M30 15L37 32L31 48L44 62L41 90L46 90L48 61L36 47L41 32L34 14Z', 0.6, '#5b3a22'], ['M46 61L64 54L76 62L95 56L95 59L76 66L64 58L47 65Z', 0.6, '#5b3a22'], ['M39 32L56 28L66 12L69 13L58 31L40 35Z', 0.45, '#5b3a22'], ['M18 42C20 32 25 26 30 25C29 32 25 40 21 46Z', 0.5]]],
+  opal: ['M50 12C76 12 92 30 92 52C92 76 74 90 50 90C26 90 8 76 8 52C8 30 24 12 50 12Z', [['M12 50C16 34 30 34 36 44C40 54 26 62 18 62Z', 0.7, '#3fc8d8'], ['M36 40C40 24 58 20 62 32C60 44 46 50 36 40Z', 0.65, '#ff8a5c'], ['M64 26C78 26 88 38 86 50C74 52 62 42 64 26Z', 0.65, '#6fd67c'], ['M40 54C48 44 62 46 64 58C60 70 44 68 40 54Z', 0.65, '#a85cf0'], ['M68 56C78 52 88 56 86 64C80 76 68 72 68 56Z', 0.65, '#ff5fa0'], ['M22 68C32 62 42 68 46 78C40 86 26 82 22 68Z', 0.7, '#f7cf4a'], ['M52 74C60 70 68 74 70 80C62 88 52 86 52 74Z', 0.6, '#4a9cf5'], ['M92 52C92 76 74 90 50 90C26 90 8 76 8 52C16 70 32 80 52 80C72 80 86 68 92 52Z', -0.18], ['M24 38C28 25 42 19 56 20C44 25 34 30 29 41C27 45 22 43 24 38Z', 0.85]]],
+  rough: ['M46 8L74 16L92 44L82 76L54 92L22 82L8 50L20 22Z', [['M46 8L42 38L20 22Z', 0.6], ['M46 8L74 16L64 40L42 38Z', 0.35], ['M74 16L92 44L64 40Z', 0.1], ['M20 22L42 38L30 60L8 50Z', 0.22], ['M42 38L64 40L58 66L30 60Z', 0.5], ['M64 40L92 44L82 76L58 66Z', -0.2], ['M8 50L30 60L22 82Z', -0.12], ['M30 60L58 66L54 92L22 82Z', -0.26], ['M58 66L82 76L54 92Z', -0.42]]],
+}
+const Facets = ({ cut, color }) => (
+  <>
+    <path d={CUTS[cut][0]} fill={color} />
+    {CUTS[cut][1].map(([d, light, fill = light > 0 ? '#fff' : '#000']) => <path key={d} d={d} fill={fill} fillOpacity={Math.abs(light)} />)}
+  </>
+)
+
+const Glint = ({ x, y, size, delay }) => (
+  <path className="under-glint" style={{ animationDelay: `${-delay}s` }} d={`M${x} ${y - size}Q${x} ${y} ${x + size} ${y}Q${x} ${y} ${x} ${y + size}Q${x} ${y} ${x - size} ${y}Q${x} ${y} ${x} ${y - size}Z`} fill="#fff" />
+)
+
+const STONES = [['pebble', '#2fb9b3'], ['crystal', '#9a63ee'], ['brilliant', '#e5304f'], ['cabochon', '#2fa866'], ['opal', '#e6e4f2'], ['emerald', '#58c4ee'], ['rough', '#bfd0da'], ['emerald', '#19b98a'], ['brilliant', '#4a7df0']]
+
+/* The mine: looking down the tunnel, drawn 1600 x 980. Phones see the middle half. */
+const ROCKS = range(273, (i) => {
+  const [col, row] = [i % 21, Math.floor(i / 21)]
+  const [x, y] = [col * 82 - 20 + noise(i + 60) * 50, 110 + row * 52 + noise(i + 90) * 40]
+  const rich = noise(i + 7)
+  return { d: lump(x, y, 40 + noise(i + 30) * 26, i * 3 + 2), shine: lump(x - 12, y - 12, 17, i * 3 + 5), rich: rich > 0.62, color: rich > 0.84 ? '#ffdf7e' : rich > 0.62 ? '#f0bb3c' : rich > 0.3 ? '#b47a22' : '#8a5a1c' }
+})
+// Gems in the walls: middle x and y, size, turn, and which stone
+const IN_WALL = [
+  [70, 230, 96, -14, 2], [215, 360, 84, 18, 5], [85, 480, 104, 10, 1], [250, 585, 80, -20, 3], [80, 690, 92, 16, 4], [330, 200, 78, 12, 0], [365, 455, 70, -8, 8], [215, 745, 70, 24, 6],
+  [505, 215, 66, -16, 1], [525, 375, 62, 14, 2], [500, 520, 66, 8, 7], [555, 625, 50, -12, 4], [650, 165, 58, 20, 3], [800, 145, 70, -6, 4], [950, 170, 60, -18, 5],
+  [1080, 235, 68, 14, 2], [1075, 395, 62, -10, 0], [1110, 530, 66, 16, 1], [1260, 205, 80, -12, 7], [1240, 440, 74, 10, 4], [1370, 330, 88, 20, 8], [1520, 220, 94, -16, 3], [1500, 460, 104, 8, 2], [1350, 590, 82, -14, 5], [1530, 670, 92, 12, 0], [1380, 750, 68, -24, 1],
+]
+const Lantern = ({ x, y }) => (
+  <g transform={`translate(${x} ${y})`}>
+    <circle cy="46" r="150" fill="url(#mine-glow)" />
+    <path d="M0 0V22M-13 34Q0 8 13 34" fill="none" stroke="#2a1a10" strokeWidth="4" />
+    <path d="M-13 34H13L17 66H-17Z" fill="#ffe9a3" /><path d="M0 40Q9 52 0 62Q-9 52 0 40Z" fill="#ff9d3c" />
+    <path d="M-17 30H17V37H-17ZM-20 64H20V73H-20Z" fill="#2a1a10" />
+  </g>
+)
+
+const hitsNeeded = (size) => (size >= 90 ? 3 : size >= 64 ? 2 : 1)
+
+// Where each gem comes to rest in the cart: rows that narrow into a heap
+const SLOTS = [6, 5, 5, 4, 3, 2, 1].flatMap((count, row) => range(count, (i) => ({ x: 800 + (i - (count - 1) / 2) * 35 + (noise(row * 9 + i) - 0.5) * 8, y: 642 - row * 25, turn: (noise(row * 5 + i + 3) - 0.5) * 70 })))
+
+const place = (x, y, turn, size) => `translate(${x}px, ${y}px) rotate(${turn}deg) scale(${size / 100}) translate(-50px, -50px)`
+const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+const hollow = (n, r) => lump(50, 50, r, n * 7 + 4)
+
+/** A gem in the rock, the cracks around it, and the hole it leaves. */
+const Buried = ({ gem: [x, y, size, turn, stone], n, hits, gone, onKey }) => {
+  const [cut, color] = STONES[stone]
+  return (
+    <g
+      transform={`translate(${x} ${y}) rotate(${turn}) scale(${size / 100}) translate(-50 -50)`}
+      {...(!gone && { 'data-gem': n, className: 'mine-gem', role: 'button', tabIndex: 0, 'aria-label': `Gem ${n + 1}`, onKeyDown: onKey })}
+    >
+      {/* Never a smaller target than a fingertip, even on a phone */}
+      {!gone && <circle className="mine-target" cx="50" cy="50" r={Math.max(54, 4600 / size)} />}
+      {hits > 0 && !gone && (
+        <path
+          d={`M50 50L4 -4L-22 -8M50 50L104 14L116 -10${hits > 1 ? 'M50 50L98 98L126 104M50 50L10 100L6 124' : ''}`}
+          fill="none" stroke="#2a1606" strokeWidth="4.5" strokeLinejoin="round" strokeLinecap="round"
+        />
+      )}
+      {gone ? (
+        <>
+          <path d={hollow(n, 58)} fill="#7d5019" stroke="#4a2b0c" strokeWidth="4" strokeLinejoin="round" />
+          <path d={hollow(n, 46)} transform="translate(-3 -4)" fill="#4a2b10" />
+          <path d={hollow(n, 32)} transform="translate(-5 -7)" fill="#33190a" />
+        </>
+      ) : <path d={CUTS[cut][0]} fill="#3d2308" stroke="#3d2308" strokeWidth="16" strokeLinejoin="round" />}
+      {!gone && <g data-shake><Facets cut={cut} color={color} /></g>}
+    </g>
+  )
+}
+
+/** A gem that has come loose: it arcs over from the wall and drops into the cart. */
+const Collected = ({ gem: [x, y, size, turn, stone], slot }) => {
+  const ref = useRef(null)
+  useLayoutEffect(() => {
+    if (calm()) return
+    const top = Math.min(y, slot.y) - 130
+    const lift = (y + slot.y) / 2 - top
+    const flight = ref.current.animate(range(17, (i) => {
+      const k = i / 16
+      return { transform: place(x + (slot.x - x) * k, y + (slot.y - y) * k - lift * 4 * k * (1 - k), turn + (slot.turn + 360 - turn) * k, size + (50 - size) * k) }
+    }), { duration: 750 })
+    return () => flight.cancel()
+  }, [x, y, size, turn, slot])
+  const [cut, color] = STONES[stone]
+  return <g ref={ref} style={{ transform: place(slot.x, slot.y, slot.turn, 50) }}><Facets cut={cut} color={color} /></g>
+}
+
+/** Splinters of gold, thrown out by a blow. */
+const Chips = ({ x, y, seed }) => {
+  const ref = useRef(null)
+  useLayoutEffect(() => {
+    if (calm()) return
+    const flights = [...ref.current.children].map((chip, i) => {
+      const [dx, up] = [(noise(seed + i) - 0.5) * 190, 30 + noise(seed + i + 20) * 80]
+      return chip.animate(range(9, (j) => {
+        const k = j / 8
+        return { transform: `translate(${x + dx * k}px, ${y - up * 4 * k * (1 - k) + 130 * k * k}px) rotate(${dx * 4 * k}deg)`, opacity: 1 - k ** 3 }
+      }), { duration: 520, delay: 70 })
+    })
+    return () => flights.forEach((flight) => flight.cancel())
+  }, [x, y, seed])
+  return <g ref={ref} pointerEvents="none">{range(9, (i) => <path key={i} d={lump(0, 0, 5 + noise(seed + i + 40) * 8, i + 1)} fill={['#ffdf7e', '#f0bb3c', '#b47a22'][i % 3]} stroke="#4a2b0c" strokeWidth="1.5" opacity="0" />)}</g>
+}
+
+// Drawn from the foot of its handle
+const Pickaxe = () => (
+  <>
+    <path d="M-7 0L-5 -205H7L9 0Z" fill="#a87443" stroke="#2f1a0e" strokeWidth="4" />
+    <path d="M-88 -158Q-50 -212 0 -214Q50 -212 88 -158Q46 -184 0 -184Q-46 -184 -88 -158Z" fill="#b9bfcb" stroke="#23252e" strokeWidth="5" strokeLinejoin="round" />
+  </>
+)
+
+// Nothing here changes while the game is played
+const ROCK = (
+  <>
+    <defs>
+      <radialGradient id="mine-glow"><stop stopColor="#ffd98a" stopOpacity="0.6" /><stop offset="1" stopColor="#ffb648" stopOpacity="0" /></radialGradient>
+      <radialGradient id="mine-shade" gradientUnits="userSpaceOnUse" cx="800" cy="480" r="900" gradientTransform="translate(0 144) scale(1 0.7)"><stop offset="0.35" stopColor="#0f0c16" stopOpacity="0" /><stop offset="1" stopColor="#0f0c16" stopOpacity="0.72" /></radialGradient>
+      <linearGradient id="mine-floor" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#3a2112" /><stop offset="1" stopColor="#6b431c" /></linearGradient>
+    </defs>
+    <path d="M0 110H1600V980H0Z" fill="#5a3712" />
+    {ROCKS.map(({ d, shine, rich, color }) => <g key={d}><path d={d} fill={color} stroke="#4a2b0c" strokeWidth="3" />{rich && <path d={shine} fill="#fff" fillOpacity="0.28" />}</g>)}
+    <path d="M0 60H1600V980H0Z" fill="url(#mine-shade)" style={{ mixBlendMode: 'multiply' }} />
+  </>
+)
+const TUNNEL = (
+  <>
+    {/* The tunnel, going on into the dark, and the floor */}
+    <path d="M622 712L630 420L668 330L745 292H855L932 330L970 420L978 712Z" fill="#2b170d" />
+    <path d="M690 690L696 470L728 408L800 388L872 408L904 470L910 690Z" fill="#0d0708" />
+    <path d="M690 690H910L978 712L1190 760L1600 830V980H0V830L410 760L622 712Z" fill="url(#mine-floor)" />
+    {range(9, (i) => { const k = (i / 6) ** 1.6; const y = 700 + k * 185; const w = 62 + k * 190; return <path key={i} d={`M${800 - w} ${y}H${800 + w}L${800 + w * 1.04} ${y + 6 + k * 15}H${800 - w * 1.04}Z`} fill="#2f1a0e" /> })}
+    <path d="M764 690H770L629 980H601ZM830 690H836L999 980H971Z" fill="#a9a3a8" />
+    {/* Timber */}
+    <g fill="#7a4a24" stroke="#2f1a0e" strokeWidth="5" strokeLinejoin="round">
+      <path d="M606 728L614 330H654L650 728ZM950 728L946 330H986L994 728Z" />
+      <path d="M572 290L1028 284L1032 336L570 342Z" />
+      <path d="M652 420L720 340H752L652 460ZM948 420L880 340H848L948 460Z" />
+    </g>
+    <path d="M590 308L1010 302M600 326L880 321M628 360L624 700M966 360L974 700" fill="none" stroke="#a87443" strokeOpacity="0.6" strokeWidth="4" strokeLinecap="round" />
+    <Lantern x={690} y={340} /><Lantern x={910} y={340} />
+  </>
+)
+const CART = (
+  <>
+    <path d="M686 662H914L888 790H712Z" fill="#5c6270" stroke="#23252e" strokeWidth="6" strokeLinejoin="round" />
+    <path d="M676 652H924V676H676Z" fill="#838a99" stroke="#23252e" strokeWidth="5" strokeLinejoin="round" />
+    <path d="M756 680L764 786M844 680L836 786" stroke="#3c404c" strokeWidth="9" />
+    {[704, 730, 800, 870, 896].map((x) => <circle key={x} cx={x} cy="664" r="4" fill="#23252e" />)}
+    {[734, 866].map((x) => <g key={x}><circle cx={x} cy="800" r="27" fill="#3c404c" stroke="#23252e" strokeWidth="6" /><circle cx={x} cy="800" r="9" fill="#a9a3a8" /></g>)}
+  </>
+)
+
+export default function Mine() {
+  const [hits, setHits] = useState({}) // blows each gem has taken
+  const [cart, setCart] = useState([]) // gems, in the order they were mined
+  const [blow, setBlow] = useState(null) // the last one: where, and which
+  const [held, setHeld] = useState(false)
+  const [reach, setReach] = useState(800) // how far from the middle is on screen
+  const frame = useRef(null)
+  const svg = useRef(null)
+  const pick = useRef(null)
+  const swing = useRef(null)
+  const cartRef = useRef(null)
+  const rest = useRef(0)
+
+  useEffect(() => {
+    const layer = frame.current.parentElement
+    const watch = new ResizeObserver(() => setReach((800 * layer.clientWidth) / frame.current.offsetWidth))
+    watch.observe(layer)
+    return () => { watch.disconnect(); clearTimeout(rest.current) }
+  }, [])
+
+  const total = IN_WALL.filter(([x], n) => Math.abs(x - 800) + 10 <= reach || cart.includes(n)).length
+  const finished = cart.length === total
+
+  const pointOf = (e) => {
+    const { x, y } = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.current.getScreenCTM().inverse())
+    return [x, y]
+  }
+  /** Takes up the pickaxe, with its point at x, y. */
+  const hold = (x, y) => {
+    clearTimeout(rest.current)
+    pick.current.setAttribute('transform', `translate(${x + 88} ${y + 158})`)
+    setHeld(true)
+  }
+
+  const strike = (x, y, target) => {
+    hold(x, y)
+    if (!calm()) swing.current.animate([{ transform: 'rotate(38deg)' }, { transform: 'rotate(-4deg)', offset: 0.35 }, { transform: 'rotate(38deg)' }], { duration: 260, easing: 'ease-in' })
+    setBlow((last) => ({ x, y, seed: (last?.seed ?? 0) + 13 }))
+    if (!target) return
+    const n = Number(target.dataset.gem)
+    const taken = (hits[n] ?? 0) + 1
+    setHits({ ...hits, [n]: taken })
+    if (taken < hitsNeeded(IN_WALL[n][2])) {
+      if (!calm()) target.querySelector('[data-shake]').animate([0, -6, 5, -3, 0].map((dx) => ({ transform: `translate(${dx}px, ${-dx / 2}px)` })), { duration: 200, delay: 80 })
+      return
+    }
+    setCart([...cart, n])
+    if (!calm()) cartRef.current.animate([0, 7, -3, 0].map((dy) => ({ transform: `translateY(${dy}px)` })), { duration: 260, delay: 720 })
+  }
+  // A finger or a key lets go of the pickaxe after each blow; a mouse carries it until it leaves
+  const letGo = () => { rest.current = setTimeout(() => setHeld(false), 900) }
+
+  const onClick = (e) => {
+    strike(...pointOf(e), e.target.closest('[data-gem]'))
+    if (e.nativeEvent.pointerType !== 'mouse') letGo()
+  }
+  const onKey = (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return
+    e.preventDefault()
+    const target = e.currentTarget
+    const n = Number(target.dataset.gem)
+    const last = (hits[n] ?? 0) + 1 >= hitsNeeded(IN_WALL[n][2])
+    // The gem is about to leave the wall, so move on to the next one
+    if (last) (target.parentElement.querySelector(`[data-gem="${n}"] ~ [data-gem]`) ?? target.parentElement.querySelector(`[data-gem]:not([data-gem="${n}"])`))?.focus({ preventScroll: true })
+    strike(IN_WALL[n][0], IN_WALL[n][1], target)
+    letGo()
+  }
+  const again = () => { setHits({}); setCart([]); setBlow(null) }
+
+  return (
+    <div ref={frame} className="under-mine">
+      <svg
+        ref={svg} viewBox="0 0 1600 980" role="group" aria-label="A gold mine. Mine the gems out of its walls and into the cart."
+        onClick={onClick}
+        onPointerMove={(e) => e.pointerType === 'mouse' && hold(...pointOf(e))}
+        onPointerLeave={(e) => e.pointerType === 'mouse' && setHeld(false)}
+      >
+        {ROCK}
+        <g>{IN_WALL.map((gem, n) => <Buried key={n} gem={gem} n={n} hits={hits[n] ?? 0} gone={cart.includes(n)} onKey={onKey} />)}</g>
+        {TUNNEL}
+        <g pointerEvents="none">{cart.map((n, i) => <Collected key={n} gem={IN_WALL[n]} slot={SLOTS[i]} />)}</g>
+        <g ref={cartRef}>{CART}</g>
+        <g pointerEvents="none">
+          {IN_WALL.map(([x, y], n) => n % 3 === 0 && !cart.includes(n) && <Glint key={n} x={x - 8} y={y - 16} size={17} delay={n * 0.5} />)}
+        </g>
+        {blow && <Chips key={blow.seed} {...blow} />}
+        {!held && <g transform="translate(1062 800) rotate(-14)" pointerEvents="none"><Pickaxe /></g>}
+        <g ref={pick} visibility={held ? 'visible' : 'hidden'} pointerEvents="none"><g ref={swing} style={{ transform: 'rotate(38deg)' }}><Pickaxe /></g></g>
+      </svg>
+      <div className="mine-score">
+        <p role="status">{finished ? 'Every gem is in the cart!' : cart.length ? `${cart.length} of ${total} gems in the cart` : 'Grab the pickaxe and mine a gem'}</p>
+        {finished && <button type="button" onClick={again}>Mine again</button>}
+      </div>
+    </div>
+  )
+}
