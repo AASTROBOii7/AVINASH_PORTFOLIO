@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { lump, noise, range } from '../lib/rock.js'
 
 // The foot of the travel page: a gold mine to play in. Swing the pickaxe at a gem until it comes loose, and it lands in the cart.
+// A full cart rolls away down the tunnel, and an empty one comes back to a wall full of new gems.
 
 // Each cut is its outline, then its facets: white where the light falls, black where it does not, or a colour of their own.
 const CUTS = {
@@ -48,6 +49,11 @@ const Lantern = ({ x, y }) => (
   </g>
 )
 
+// The gem that a first visitor is pointed to: beside the cart, and on screen on every phone
+const FIRST = IN_WALL.findIndex(([x, y]) => x === 500 && y === 520)
+/** The gems of the nth cartload: the same places in the wall, other stones. */
+const gemAt = (n, load) => { const [x, y, size, turn, stone] = IN_WALL[n]; return [x, y, size, turn, (stone + load * 2) % STONES.length] }
+
 const hitsNeeded = (size) => (size >= 90 ? 3 : size >= 64 ? 2 : 1)
 
 // Where each gem comes to rest in the cart: rows that narrow into a heap
@@ -59,7 +65,7 @@ const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const hollow = (n, r) => lump(50, 50, r, n * 7 + 4)
 
 /** A gem in the rock, the cracks around it, and the hole it leaves. */
-const Buried = ({ gem: [x, y, size, turn, stone], n, hits, gone, onKey }) => {
+const Buried = ({ gem: [x, y, size, turn, stone], n, hits, gone, fresh, onKey }) => {
   const [cut, color] = STONES[stone]
   return (
     <g
@@ -81,7 +87,7 @@ const Buried = ({ gem: [x, y, size, turn, stone], n, hits, gone, onKey }) => {
           <path d={hollow(n, 32)} transform="translate(-5 -7)" fill="#33190a" />
         </>
       ) : <path d={CUTS[cut][0]} fill="#3d2308" stroke="#3d2308" strokeWidth="16" strokeLinejoin="round" />}
-      {!gone && <g data-shake><Facets cut={cut} color={color} /></g>}
+      {!gone && <g className={fresh ? 'mine-fresh' : undefined} style={{ animationDelay: `${n * 45}ms` }}><g data-shake><Facets cut={cut} color={color} /></g></g>}
     </g>
   )
 }
@@ -128,6 +134,33 @@ const Pickaxe = () => (
   </>
 )
 
+/** Marks the exact spot the pickaxe will hit. */
+const Aim = () => (
+  <g fill="none" strokeLinecap="round">
+    {[['#1a0c06', 11], ['#fff', 5]].map(([color, w]) => <path key={color} d="M-24 0A24 24 0 1 1 24 0A24 24 0 1 1 -24 0M0 -36V-16M0 36V16M-36 0H-16M36 0H16" stroke={color} strokeWidth={w} />)}
+    <circle r="5" fill="#ff4d3d" stroke="#fff" strokeWidth="2" />
+  </g>
+)
+
+/** An arrow at the first gem, until one has been mined. */
+const HitHere = () => {
+  const [x, y, size] = IN_WALL[FIRST]
+  return (
+    <g transform={`translate(${x} ${y})`} pointerEvents="none">
+      <circle className="mine-pulse" r={size * 0.72} fill="none" stroke="#fff" strokeWidth="6" />
+      <g className="mine-hint">
+        <path d="M-78 -146H78Q88 -146 88 -136V-100Q88 -90 78 -90H20L0 -54L-20 -90H-78Q-88 -90 -88 -100V-136Q-88 -146 -78 -146Z" fill="#fff" stroke="#1a0c06" strokeWidth="5" strokeLinejoin="round" />
+        <text y="-107" textAnchor="middle" fontSize="31" fontWeight="700" fill="#2b1a08">Hit here!</text>
+      </g>
+    </g>
+  )
+}
+
+// The rails meet at 800, 627, so a cart that shrinks towards that point runs along them into the dark
+const along = (k, opacity) => ({ transform: `translate(${800 * (1 - k)}px, ${627 * (1 - k)}px) scale(${k})`, opacity })
+const ROLL_OUT = [along(1, 1), along(0.36, 1), along(0.24, 0)]
+const ROLL_IN = [along(0.24, 0), along(0.36, 1), along(1, 1)]
+
 // Nothing here changes while the game is played
 const ROCK = (
   <>
@@ -173,6 +206,7 @@ export default function Mine() {
   const [hits, setHits] = useState({}) // blows each gem has taken
   const [cart, setCart] = useState([]) // gems, in the order they were mined
   const [blow, setBlow] = useState(null) // the last one: where, and which
+  const [load, setLoad] = useState(0) // how many carts have gone
   const [held, setHeld] = useState(false)
   const [reach, setReach] = useState(800) // how far from the middle is on screen
   const frame = useRef(null)
@@ -180,6 +214,8 @@ export default function Mine() {
   const pick = useRef(null)
   const swing = useRef(null)
   const cartRef = useRef(null)
+  const train = useRef(null)
+  const rolling = useRef(false) // between a full cart and the next one
   const rest = useRef(0)
 
   useEffect(() => {
@@ -190,7 +226,29 @@ export default function Mine() {
   }, [])
 
   const total = IN_WALL.filter(([x], n) => Math.abs(x - 800) + 10 <= reach || cart.includes(n)).length
-  const finished = cart.length === total
+  const full = cart.length > 0 && cart.length === total
+
+  // Once the last gem has landed, the cart rolls away, and then the wall is filled again
+  useEffect(() => {
+    if (!full) return
+    rolling.current = true
+    let timer = setTimeout(() => {
+      if (!calm()) train.current.animate(ROLL_OUT, { duration: 1500, easing: 'ease-in', fill: 'forwards' })
+      timer = setTimeout(() => { setHits({}); setCart([]); setBlow(null); setLoad((n) => n + 1) }, 1700)
+    }, 1000)
+    return () => { clearTimeout(timer); rolling.current = false }
+  }, [full])
+
+  useLayoutEffect(() => {
+    if (!load) return
+    const cartload = train.current
+    cartload.getAnimations().forEach((animation) => animation.cancel())
+    if (calm()) return
+    rolling.current = true
+    const arrival = cartload.animate(ROLL_IN, { duration: 1300, easing: 'ease-out' })
+    arrival.onfinish = () => { rolling.current = false }
+    return () => arrival.cancel()
+  }, [load])
 
   const pointOf = (e) => {
     const { x, y } = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.current.getScreenCTM().inverse())
@@ -207,7 +265,7 @@ export default function Mine() {
     hold(x, y)
     if (!calm()) swing.current.animate([{ transform: 'rotate(38deg)' }, { transform: 'rotate(-4deg)', offset: 0.35 }, { transform: 'rotate(38deg)' }], { duration: 260, easing: 'ease-in' })
     setBlow((last) => ({ x, y, seed: (last?.seed ?? 0) + 13 }))
-    if (!target) return
+    if (!target || rolling.current) return
     const n = Number(target.dataset.gem)
     const taken = (hits[n] ?? 0) + 1
     setHits({ ...hits, [n]: taken })
@@ -232,35 +290,36 @@ export default function Mine() {
     const n = Number(target.dataset.gem)
     const last = (hits[n] ?? 0) + 1 >= hitsNeeded(IN_WALL[n][2])
     // The gem is about to leave the wall, so move on to the next one
-    if (last) (target.parentElement.querySelector(`[data-gem="${n}"] ~ [data-gem]`) ?? target.parentElement.querySelector(`[data-gem]:not([data-gem="${n}"])`))?.focus({ preventScroll: true })
+    if (last) ((target.parentElement.querySelector(`[data-gem="${n}"] ~ [data-gem]`) ?? target.parentElement.querySelector(`[data-gem]:not([data-gem="${n}"])`))?? svg.current).focus({ preventScroll: true })
     strike(IN_WALL[n][0], IN_WALL[n][1], target)
     letGo()
   }
-  const again = () => { setHits({}); setCart([]); setBlow(null) }
 
   return (
     <div ref={frame} className="under-mine">
       <svg
-        ref={svg} viewBox="0 0 1600 980" role="group" aria-label="A gold mine. Mine the gems out of its walls and into the cart."
+        ref={svg} viewBox="0 0 1600 980" role="group" tabIndex={-1} aria-label="A gold mine. Mine the gems out of its walls and into the cart."
         onClick={onClick}
         onPointerMove={(e) => e.pointerType === 'mouse' && hold(...pointOf(e))}
         onPointerLeave={(e) => e.pointerType === 'mouse' && setHeld(false)}
       >
         {ROCK}
-        <g>{IN_WALL.map((gem, n) => <Buried key={n} gem={gem} n={n} hits={hits[n] ?? 0} gone={cart.includes(n)} onKey={onKey} />)}</g>
+        <g>{IN_WALL.map((_, n) => <Buried key={`${load} ${n}`} gem={gemAt(n, load)} n={n} fresh={load > 0} hits={hits[n] ?? 0} gone={cart.includes(n)} onKey={onKey} />)}</g>
         {TUNNEL}
-        <g pointerEvents="none">{cart.map((n, i) => <Collected key={n} gem={IN_WALL[n]} slot={SLOTS[i]} />)}</g>
-        <g ref={cartRef}>{CART}</g>
+        <g ref={train}>
+          <g pointerEvents="none">{cart.map((n, i) => <Collected key={n} gem={gemAt(n, load)} slot={SLOTS[i]} />)}</g>
+          <g ref={cartRef}>{CART}</g>
+        </g>
         <g pointerEvents="none">
           {IN_WALL.map(([x, y], n) => n % 3 === 0 && !cart.includes(n) && <Glint key={n} x={x - 8} y={y - 16} size={17} delay={n * 0.5} />)}
         </g>
+        {!load && !cart.length && <HitHere />}
         {blow && <Chips key={blow.seed} {...blow} />}
         {!held && <g transform="translate(1062 800) rotate(-14)" pointerEvents="none"><Pickaxe /></g>}
-        <g ref={pick} visibility={held ? 'visible' : 'hidden'} pointerEvents="none"><g ref={swing} style={{ transform: 'rotate(38deg)' }}><Pickaxe /></g></g>
+        <g ref={pick} visibility={held ? 'visible' : 'hidden'} pointerEvents="none"><g ref={swing} style={{ transform: 'rotate(38deg)' }}><Pickaxe /></g><g transform="translate(-88 -158)"><Aim /></g></g>
       </svg>
       <div className="mine-score">
-        <p role="status">{finished ? 'Every gem is in the cart!' : cart.length ? `${cart.length} of ${total} gems in the cart` : 'Grab the pickaxe and mine a gem'}</p>
-        {finished && <button type="button" onClick={again}>Mine again</button>}
+        <p role="status">{full ? 'Cart full! Off it goes' : cart.length ? `${cart.length} of ${total} gems in the cart` : load ? `Cart ${load + 1} is ready. Keep mining!` : 'Aim at a gem and hit it with the pickaxe'}</p>
       </div>
     </div>
   )

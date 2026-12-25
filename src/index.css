@@ -859,13 +859,18 @@ html:has(.travel) body::before { content: none; }
 .under-mine { display: block; position: relative; left: 50%; width: max(100%, 50rem); max-width: none; margin-top: clamp(1rem, 3vw, 2.5rem); translate: -50%; }
 .under-mine svg { display: block; width: 100%; user-select: none; -webkit-user-select: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 @media (hover: hover) and (pointer: fine) { .under-mine svg { cursor: none; } }
-.mine-gem { outline: none; }
+.mine-gem, .under-mine svg { outline: none; }
 .mine-target { fill: transparent; }
 .mine-gem:focus-visible .mine-target { stroke: #fff; stroke-width: 7; }
-.mine-score { position: absolute; bottom: 0.75rem; left: 50%; display: flex; align-items: center; gap: 0.75rem; width: max-content; padding: 0.4rem 1.1rem; border-radius: 99px; background: rgba(20, 10, 8, 0.86); color: #ffe9bd; font-size: 0.9375rem; font-variant-numeric: tabular-nums; translate: -50%; }
+@media (hover: hover) { .mine-gem:hover .mine-target { fill: rgba(255, 244, 200, 0.35); stroke: #fff3c4; stroke-width: 6; } }
+.mine-hint { animation: mine-hint 1s ease-in-out infinite alternate; }
+@keyframes mine-hint { to { transform: translateY(-16px); } }
+.mine-pulse { animation: mine-pulse 1.4s ease-out infinite; }
+@keyframes mine-pulse { from { transform: scale(0.85); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
+.mine-fresh { transform-origin: 50px 50px; animation: mine-fresh 0.45s cubic-bezier(0.3, 1.5, 0.6, 1) backwards; }
+@keyframes mine-fresh { from { transform: scale(0); } }
+.mine-score { position: absolute; bottom: 0.75rem; left: 50%; width: max-content; padding: 0.4rem 1.1rem; border-radius: 99px; background: rgba(20, 10, 8, 0.86); color: #ffe9bd; font-size: 0.9375rem; font-variant-numeric: tabular-nums; translate: -50%; }
 .mine-score p { margin: 0; }
-.mine-score button { min-height: 2.25rem; margin-right: -0.7rem; padding: 0 1rem; border: 0; border-radius: 99px; background: #f6c945; color: #2b1a08; font: inherit; font-weight: 600; cursor: pointer; }
-.mine-score button:hover { background: #ffdf7e; }
 .under-seam { position: absolute; inset: auto 0 calc(100% - 1px); width: 100%; height: clamp(2rem, 5vw, 5rem); }
 .under-scene { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
 .under-words { max-width: 44rem; margin-inline: auto; color: #f7ecdf; text-align: center; }
@@ -903,4 +908,4 @@ html.viewing { overflow: hidden; }
   .viewer-next { right: 3vw; }
 }
 
-@media (prefers-reduced-motion: reduce) { .lit-quill, .lit-page, .under-glint, .viewer[open] { animation: none; } .sheet { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .lit-quill, .lit-page, .under-glint, .mine-hint, .mine-pulse, .mine-fresh, .viewer[open] { animation: none; } .sheet { transition: none !important; } }
