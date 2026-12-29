@@ -25,7 +25,7 @@ export default function Hero({ revealed }) {
         <FlowField active={revealed} />
         <WingFormulas />
         <div className="hero-copy wrap">
-          <motion.p className="eyebrow" {...ink(revealed, 0)}>B.Tech ECE · Data Science · IIIT Kota</motion.p>
+          <motion.p className="eyebrow" {...ink(revealed, 0)}>Certified rabbit-hole diver</motion.p>
           <h1 aria-label={name.join(' ')}>
             {name.map((word, i) => <motion.span key={word} className={i === name.length - 1 ? 'accent' : undefined} aria-hidden="true" {...ink(revealed, i + 1)}>{word}</motion.span>)}
           </h1>
