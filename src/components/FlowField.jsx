@@ -4,6 +4,7 @@ import { streamline, wingOutline } from '../lib/airflow.js'
 
 const REST = 6 // degrees
 const LIMIT = 13
+const STIFFNESS = 36 // of the spring that turns the wing; it is critically damped, so it never overshoots
 const rad = (deg) => (deg * Math.PI) / 180
 
 /** Air moving over a wing. The pointer's height sets the angle of attack. */
@@ -18,9 +19,12 @@ export default function FlowField({ active }) {
     let w, h, unit, ox, oy
     let angle = REST
     let target = REST
+    let turning = 0 // degrees a second
+    let shown = null
     let lines = []
     let wing = []
-    let clock = 0
+    let chord = []
+    const phases = [] // how far along its line each set of pulses is, 0 to 1
     let last = null
     let frame = 0
     let visible = true
@@ -34,7 +38,16 @@ export default function FlowField({ active }) {
       lines = []
       for (let i = -bottom; i <= top; i++) lines.push(streamline(x0, (i + 0.37) * gap, x1, rad(angle)))
       wing = wingOutline(rad(angle))
-      readoutRef.current.textContent = `${angle.toFixed(1)}°`
+      // The chord, trailing edge to leading edge, drawn a little past both
+      const tail = wing[0]
+      const nose = wing.reduce((a, b) => (Math.hypot(b[0] - tail[0], b[1] - tail[1]) > Math.hypot(a[0] - tail[0], a[1] - tail[1]) ? b : a))
+      const past = (from, to, k) => [from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k]
+      chord = [past(nose, tail, -0.07), past(nose, tail, 1.07)]
+      // Holds its figure until the angle is clearly past the next one, so it never flickers between two
+      if (shown === null || Math.abs(angle - shown) > 0.07) {
+        shown = Math.round(angle * 10) / 10 || 0
+        readoutRef.current.textContent = `${shown.toFixed(1)}°`
+      }
     }
 
     const px = ([x, y]) => [ox + x * unit, oy - y * unit]
@@ -59,7 +72,7 @@ export default function FlowField({ active }) {
       lines.forEach(({ points, times, speeds }, n) => {
         const total = times[times.length - 1]
         for (let k = 0; k < 3; k++) {
-          const at = (clock + total * ((k + ((n * 0.618) % 1)) / 3)) % total
+          const at = total * (((phases[n] ?? 0) + (k + ((n * 0.618) % 1)) / 3) % 1)
           let i = 1
           while (times[i] < at) i++
           const from = Math.max(0, i - 7)
@@ -76,6 +89,12 @@ export default function FlowField({ active }) {
       ctx.lineWidth = 1.5
       ctx.strokeStyle = '#1c1b19'
       ctx.stroke()
+      ctx.lineWidth = 1
+      ctx.strokeStyle = 'rgba(30,58,95,0.45)'
+      ctx.setLineDash([10, 4, 2, 4])
+      trace(chord)
+      ctx.stroke()
+      ctx.setLineDash([])
     }
 
     const resize = () => {
@@ -96,12 +115,13 @@ export default function FlowField({ active }) {
     const tick = (now) => {
       const dt = last === null ? 0 : Math.min(now - last, 50) / 1000
       last = now
-      clock += dt * 0.9
-      const next = angle + (target - angle) * (1 - Math.exp(-dt * 5))
-      if (Math.abs(next - angle) > 0.002) {
-        angle = next
+      turning += ((target - angle) * STIFFNESS - turning * 2 * Math.sqrt(STIFFNESS)) * dt
+      if (Math.abs(turning) > 0.02 || Math.abs(target - angle) > 0.02) {
+        angle += turning * dt
         solve()
       }
+      // Kept as a share of each line: tilting the wing changes how long a line takes, and must not make its pulses jump
+      lines.forEach(({ times }, n) => { phases[n] = ((phases[n] ?? 0) + (dt * 0.9) / times[times.length - 1]) % 1 })
       draw()
       frame = requestAnimationFrame(tick)
     }

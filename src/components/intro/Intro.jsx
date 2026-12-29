@@ -54,6 +54,7 @@ export default function Intro({ onOpen, onDone }) {
       last = now
       if (!opening && t >= openAt) {
         opening = true
+        document.documentElement.classList.remove('intro-covering')
         onOpen()
       }
       draw()
@@ -71,13 +72,13 @@ export default function Intro({ onOpen, onDone }) {
 
     resize()
     frame = requestAnimationFrame(tick)
-    document.documentElement.classList.add('intro-playing')
+    document.documentElement.classList.add('intro-playing', 'intro-covering')
     window.addEventListener('resize', resize)
     window.addEventListener('keydown', onKey)
     skipButton.addEventListener('click', skip)
     return () => {
       cancelAnimationFrame(frame)
-      document.documentElement.classList.remove('intro-playing')
+      document.documentElement.classList.remove('intro-playing', 'intro-covering')
       window.removeEventListener('resize', resize)
       window.removeEventListener('keydown', onKey)
       skipButton.removeEventListener('click', skip)
