@@ -17,10 +17,18 @@ export default function ProjectCard({ title, children, stack, demo, badge, metri
     if (reduced || e.pointerType !== 'mouse') return
     const box = e.currentTarget.getBoundingClientRect()
     const strength = wide ? 2.5 : 4.5
-    rotateY.set(((e.clientX - box.left) / box.width - 0.5) * 2 * strength)
-    rotateX.set((0.5 - (e.clientY - box.top) / box.height) * 2 * strength)
+    // Where the pointer is from the middle, -1 to 1 each way
+    const across = ((e.clientX - box.left) / box.width - 0.5) * 2
+    const down = ((e.clientY - box.top) / box.height - 0.5) * 2
+    rotateY.set(across * strength)
+    rotateX.set(-down * strength)
+    // The shadow falls away from the pointer
+    e.currentTarget.style.setProperty('--sx', `${(-across * 10).toFixed(1)}px`)
+    e.currentTarget.style.setProperty('--sy', `${(-down * 12).toFixed(1)}px`)
   }
-  const rest = () => {
+  const rest = (e) => {
+    e.currentTarget.style.removeProperty('--sx')
+    e.currentTarget.style.removeProperty('--sy')
     rotateX.set(0)
     rotateY.set(0)
   }

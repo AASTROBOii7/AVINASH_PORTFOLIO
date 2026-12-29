@@ -58,7 +58,7 @@ export default function Projects() {
           stack={['React', 'Vite', 'Framer Motion', 'CSS', 'GitHub Pages']}
           demo={<ScrollDemo />}
         >
-          <p>
+          <p className="below-desktop">
             My corner of the internet and a picture of how I think. I never wanted to pick just one
             thing, so space, flight, circuits and code all live here together, laid out like a
             drafting sheet on warm aged parchment. Turn a 3D Gulfstream G700 by hand and watch the
@@ -66,6 +66,10 @@ export default function Projects() {
             bento grid, or dig to the bottom of the travel page for a gem-mining mini-game. The fall
             through space is my curiosity, the jet is my love of flight and every project is
             something you can play with, because I learn best by making things.
+          </p>
+          <p className="desktop-only">
+            My corner of the internet: a 3D Gulfstream G700 in live airflow, projects you can play
+            with and a hidden gem-mining game, all on warm drafting paper.
           </p>
         </ProjectCard>
       </div>

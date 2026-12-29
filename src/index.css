@@ -531,6 +531,8 @@ main > .section::after {
 @media (hover: hover) {
   .projects-grid .card-slot:hover .card { translate: -2px -6px; }
   .projects-grid .card-slot:hover .card::before { border-color: var(--terracotta); box-shadow: 8px 10px 0 rgba(25, 24, 21, 0.22); }
+}
+@media (hover: hover) and (max-width: 1023px) {
   .projects-grid .card-slot:hover .stack li { border-color: rgba(25, 24, 21, 0.3); background: rgba(232, 226, 213, 0.6); }
   .projects-grid .card-slot:hover .project-link .lucide { translate: 4px -2px; color: var(--terracotta); }
   .projects-grid .card-slot:hover :is(.demo > svg, .loan-rows, .clip-view img) { scale: 1.03; }
@@ -597,6 +599,27 @@ main > .section::after {
 }
 @media (min-width: 1024px) and (max-width: 1199px) { .projects-grid .card-slot:not(.card-slot-wide) .demo { height: 11.25rem; } }
 @media (min-width: 1200px) { .projects-grid .metrics { grid-template-columns: repeat(4, auto); } }
+
+/* On a desktop the projects run wider than the other sections, and plainer: no boxes round the tags, no stirring parts */
+.desktop-only { display: none; }
+@media (min-width: 1024px) {
+  .desktop-only { display: block; }
+  .below-desktop { display: none; }
+  #projects { width: min(100% - 5rem, 84rem); }
+  .projects-grid .card::before, .projects-grid .card::after { border-radius: 8px; }
+  .projects-grid .demo { border-radius: 5px; }
+  .projects-grid .stack { gap: 0.15rem 0.8rem; font-size: 0.8125rem; }
+  .projects-grid .stack li { padding: 0; border: 0; }
+  .projects-grid .project-link svg:not(.lucide) ~ .lucide { display: none; }
+}
+@media (min-width: 1280px) { #projects { width: min(100% - 6rem, 84rem); } }
+@media (min-width: 1024px) and (hover: hover) {
+  /* The shadow falls away from the pointer: ProjectCard sets --sx and --sy. It stays put for anyone who prefers less motion. */
+  .projects-grid .card-slot:hover .card { translate: 0 -3px; }
+  .projects-grid .card-slot:hover .card::before { box-shadow: var(--sx, 6px) var(--sy, 8px) 0 rgba(25, 24, 21, 0.22); }
+  .projects-grid .card-slot:active .card { translate: 0 0; }
+  .projects-grid .card-slot:active .card::before { box-shadow: calc(var(--sx, 6px) * 0.4) calc(var(--sy, 8px) * 0.4) 0 rgba(25, 24, 21, 0.22); }
+}
 
 /* Skills ----------------------------------------------------------------- */
 
