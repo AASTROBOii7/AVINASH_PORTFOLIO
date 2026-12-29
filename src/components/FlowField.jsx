@@ -192,7 +192,6 @@ export default function FlowField({ active }) {
   return (
     <>
       <canvas ref={canvasRef} className="flow" aria-hidden="true" />
-      <p className="plate" aria-hidden="true">Fig. 01 — Joukowski airfoil</p>
       <p className="flow-note" aria-hidden="true">
         Angle of attack <span ref={readoutRef} className="num" />
         <br />
