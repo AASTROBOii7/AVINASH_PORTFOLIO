@@ -1,9 +1,13 @@
 import { useReducedMotion } from 'framer-motion'
-import { useEffect, useRef } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { streamline, wingOutline } from '../lib/airflow.js'
+import Guard from './Guard.jsx'
+
+const Gulfstream3D = lazy(() => import('./Gulfstream3D.jsx'))
 
 const REST = 6 // degrees
 const LIMIT = 13
+const STALL = 14 // past this the air would break away, so the lines bend no further
 const STIFFNESS = 36 // of the spring that turns the wing; it is critically damped, so it never overshoots
 const INK = [25, 24, 21]
 const OVER = [26, 51, 82] // the fast, low-pressure side
@@ -11,19 +15,28 @@ const UNDER = [174, 67, 32] // the slow, high-pressure side
 const HATCH = 7 // px between the lines that shade the wing
 const rad = (deg) => (deg * Math.PI) / 180
 
-/** Air moving over a wing. The pointer's height sets the angle of attack. */
+/** Air moving over a jet, which sets the angle of attack. Where there is no 3D, over a wing that follows the pointer's height. */
 export default function FlowField({ active }) {
   const canvasRef = useRef(null)
   const readoutRef = useRef(null)
+  const jetRef = useRef(null)
+  const turnRef = useRef(null) // takes each new angle from the jet
+  const [flat, setFlat] = useState(false) // no 3D here: draw the wing in its place
+  const [onScreen, setOnScreen] = useState(true)
   const reduced = useReducedMotion()
+
+  const onTurn = useCallback((degrees, across) => turnRef.current?.(degrees, across), [])
+  const onFail = useCallback(() => setFlat(true), [])
 
   useEffect(() => {
     const canvas = canvasRef.current
     const ctx = canvas.getContext('2d')
     let w, h, unit, ox, oy
     let angle = REST
+    let slope = REST // of what the air passes, as it shows on the screen
     let target = REST
     let turning = 0 // degrees a second
+    let flown = false // by the jet, not by the spring here
     let shown = null
     let lines = []
     let wing = []
@@ -33,14 +46,15 @@ export default function FlowField({ active }) {
     let visible = true
 
     const solve = () => {
+      const bend = rad(Math.max(-STALL, Math.min(STALL, flown ? slope : angle)))
       const gap = 0.36
       const x0 = -ox / unit - 1.5
       const x1 = (w - ox) / unit + 0.6
       const top = Math.ceil(oy / unit / gap)
       const bottom = Math.ceil((h - oy) / unit / gap)
       lines = []
-      for (let i = -bottom; i <= top; i++) lines.push(streamline(x0, (i + 0.37) * gap, x1, rad(angle)))
-      wing = wingOutline(rad(angle))
+      for (let i = -bottom; i <= top; i++) lines.push(streamline(x0, (i + 0.37) * gap, x1, bend))
+      wing = wingOutline(bend)
       // The closer a line passes over or under the middle of the wing, the more colour and weight it takes
       const middle = wing.filter(([x]) => Math.abs(x) < 0.12).map(([, y]) => y)
       const [upper, lower] = [Math.max(...middle), Math.min(...middle)]
@@ -92,6 +106,7 @@ export default function FlowField({ active }) {
         }
       })
 
+      if (!flat) return
       // The wing, printed like a poster: a second colour out of register, then solid ink
       ctx.save()
       ctx.translate(6, 8)
@@ -138,15 +153,27 @@ export default function FlowField({ active }) {
       unit = wide ? Math.min(w * 0.098, h * 0.2) : Math.min(w * 0.19, 120)
       ox = w * (wide ? 0.72 : 0.52)
       oy = h * (wide ? 0.4 : h < 720 ? 0.18 : 0.29)
+      // The jet turns about the point where the flow was solved, and is as long as the chord
+      const half = Math.round(unit * (wide || h >= 720 ? 2.5 : 1.9)) // whole pixels, or it would blur; smaller where a short phone has little room
+      Object.assign(jetRef.current.style, { left: `${Math.round(ox) - half}px`, top: `${Math.round(oy - unit * 0.1) - half}px`, width: `${half * 2}px` })
       solve()
       draw()
+    }
+
+    turnRef.current = (degrees, across) => {
+      if (flown && Math.abs(degrees - angle) + Math.abs(across - slope) < 0.02) return
+      flown = true
+      angle = degrees
+      slope = across
+      solve()
+      if (reduced) draw()
     }
 
     const tick = (now) => {
       const dt = last === null ? 0 : Math.min(now - last, 50) / 1000
       last = now
-      turning += ((target - angle) * STIFFNESS - turning * 2 * Math.sqrt(STIFFNESS)) * dt
-      if (Math.abs(turning) > 0.02 || Math.abs(target - angle) > 0.02) {
+      if (!flown) turning += ((target - angle) * STIFFNESS - turning * 2 * Math.sqrt(STIFFNESS)) * dt
+      if (!flown && (Math.abs(turning) > 0.02 || Math.abs(target - angle) > 0.02)) {
         angle += turning * dt
         solve()
       }
@@ -163,7 +190,7 @@ export default function FlowField({ active }) {
     }
 
     const onPointer = (e) => {
-      if (e.pointerType !== 'mouse') return
+      if (e.pointerType !== 'mouse' || flown) return
       target = LIMIT - (e.clientY / window.innerHeight) * (LIMIT + 5)
       if (reduced && active && visible) {
         angle = target
@@ -175,6 +202,7 @@ export default function FlowField({ active }) {
     const sizes = new ResizeObserver(resize)
     const views = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting
+      setOnScreen(visible)
       run()
     })
     resize()
@@ -183,19 +211,25 @@ export default function FlowField({ active }) {
     window.addEventListener('pointermove', onPointer, { passive: true })
     return () => {
       cancelAnimationFrame(frame)
+      turnRef.current = null
       sizes.disconnect()
       views.disconnect()
       window.removeEventListener('pointermove', onPointer)
     }
-  }, [active, reduced])
+  }, [active, reduced, flat])
 
   return (
     <>
       <canvas ref={canvasRef} className="flow" aria-hidden="true" />
+      <div ref={jetRef} className="jet" aria-hidden="true" hidden={flat}>
+        <Guard onFail={onFail}>
+          <Suspense fallback={null}><Gulfstream3D running={active && onScreen} still={Boolean(reduced)} onTurn={onTurn} /></Suspense>
+        </Guard>
+      </div>
       <p className="flow-note" aria-hidden="true">
         Angle of attack <span ref={readoutRef} className="num" />
         <br />
-        Move your pointer up or down to tilt the wing
+        {flat ? 'Move your pointer up or down to tilt the wing' : 'Drag to rotate the G700 · Move pointer to tilt'}
       </p>
     </>
   )
