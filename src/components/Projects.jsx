@@ -68,8 +68,12 @@ export default function Projects() {
             something you can play with, because I learn best by making things.
           </p>
           <p className="desktop-only">
-            My corner of the internet: a 3D Gulfstream G700 in live airflow, projects you can play
-            with and a hidden gem-mining game, all on warm drafting paper.
+            My corner of the internet and a picture of how I think. I never wanted to pick just one
+            thing, so space, flight, circuits and poetry all live here together. Turn the jet by hand
+            and watch the air bend around it, play with every project, then dig to the bottom of the
+            travel page to mine for gems. Along the way there is a globe of every place I have stood
+            in and a book of my own poems. It is all drawn like a drafting sheet on warm aged paper,
+            because I learn best by making things.
           </p>
         </ProjectCard>
       </div>
