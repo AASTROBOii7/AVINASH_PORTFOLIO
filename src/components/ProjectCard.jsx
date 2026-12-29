@@ -46,6 +46,7 @@ export default function ProjectCard({ title, children, stack, demo, badge, metri
                   <a className="button project-link" href={repo} target="_blank" rel="noopener noreferrer" aria-label={`GitHub: ${title} code (opens in a new tab)`}>
                     <GitHubIcon />
                     GitHub
+                    <ArrowUpRight size={16} aria-hidden="true" />
                   </a>
                 )}
               </div>

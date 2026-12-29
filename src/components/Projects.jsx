@@ -1,7 +1,7 @@
 import AirframeDemo from './demos/AirframeDemo.jsx'
 import LoanDemo from './demos/LoanDemo.jsx'
+import ScrollDemo from './demos/ScrollDemo.jsx'
 import SignDemo from './demos/SignDemo.jsx'
-import WingDemo from './demos/WingDemo.jsx'
 import ProjectCard from './ProjectCard.jsx'
 import SectionHead from './SectionHead.jsx'
 
@@ -56,13 +56,16 @@ export default function Projects() {
           title="Portfolio Website"
           repo="https://github.com/AASTROBOii7/AVINASH_PORTFOLIO"
           stack={['React', 'Vite', 'Framer Motion', 'CSS', 'GitHub Pages']}
-          demo={<WingDemo />}
+          demo={<ScrollDemo />}
         >
           <p>
             My corner of the internet and a picture of how I think. I never wanted to pick just one
-            thing, so space, flight, circuits and code all live here together. The fall through space
-            is my curiosity, the wing is my love of flight and every project is something you can
-            play with, because I learn best by making things.
+            thing, so space, flight, circuits and code all live here together, laid out like a
+            drafting sheet on warm aged parchment. Turn a 3D Gulfstream G700 by hand and watch the
+            airflow bend around it among the physics formulas, browse the projects in an alternating
+            bento grid, or dig to the bottom of the travel page for a gem-mining mini-game. The fall
+            through space is my curiosity, the jet is my love of flight and every project is
+            something you can play with, because I learn best by making things.
           </p>
         </ProjectCard>
       </div>

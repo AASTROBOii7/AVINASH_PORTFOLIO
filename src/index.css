@@ -507,19 +507,47 @@ main > .section::after {
 .projects-grid .card-demo, .projects-grid .card-copy { z-index: 1; padding: 1.25rem; } /* above the light, which would wash the words out */
 .projects-grid .card-demo { padding-bottom: 0; }
 .projects-grid .demo { --pad: 1rem; height: 15rem; padding: var(--pad); }
-.projects-grid .wing-demo svg { clip-path: inset(calc(1px - var(--pad)) calc(1px - var(--pad)) 0); }
 .projects-grid h3 { font-size: 1.375rem; line-height: 1.2; overflow-wrap: break-word; }
 .projects-grid .card-copy > p:not(.badge) { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.5; }
 .projects-grid .card-copy > .badge { margin-bottom: 0.6rem; padding: 0.15rem 0.6rem; font-size: 0.75rem; }
 .projects-grid .metrics { gap: 0.5rem; margin-top: 0.9rem; }
 .projects-grid .metrics .pill { padding: 0.4rem 0.6rem; font-size: 0.75rem; }
 .projects-grid .metrics strong { font-size: 1.0625rem; white-space: nowrap; }
-.projects-grid .stack { gap: 0.15rem 0.8rem; padding-top: 0.9rem; font-size: 0.8125rem; }
-@media (hover: hover) { .projects-grid .card-slot:hover .card::before { border-color: var(--terracotta); } }
-@media (min-width: 768px) {
-  .projects-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 2rem; }
-  .projects-grid .card-slot { min-height: 13.125rem; }
-  .card-slot-wide { grid-column: span 2; }
+.projects-grid .stack { gap: 0.35rem; padding-top: 0.9rem; font-size: 0.75rem; line-height: 1.4; }
+.projects-grid .stack li { padding: 0.1rem 0.45rem; border: 1px solid var(--line); border-radius: 3px; }
+
+/* Each card lifts off the sheet like a print, over a hard shadow, and its parts stir with it */
+.projects-grid .card { transition: translate 0.2s ease-out; }
+.projects-grid .card::before { transition: border-color 0.2s ease-out, box-shadow 0.2s ease-out; }
+.projects-grid .stack li { transition: border-color 0.2s ease-out, background-color 0.2s ease-out; }
+.projects-grid .project-link .lucide { transition: translate 0.2s ease-out, color 0.2s ease-out, transform 0.35s var(--ease); }
+.projects-grid :is(.demo > svg, .loan-rows, .clip-view img) { transition: scale 0.3s ease-out; }
+@media (hover: hover) {
+  .projects-grid .card-slot:hover .card { translate: -2px -6px; }
+  .projects-grid .card-slot:hover .card::before { border-color: var(--terracotta); box-shadow: 8px 10px 0 rgba(25, 24, 21, 0.22); }
+  .projects-grid .card-slot:hover .stack li { border-color: rgba(25, 24, 21, 0.3); background: rgba(232, 226, 213, 0.6); }
+  .projects-grid .card-slot:hover .project-link .lucide { translate: 4px -2px; color: var(--terracotta); }
+  .projects-grid .card-slot:hover :is(.demo > svg, .loan-rows, .clip-view img) { scale: 1.03; }
+}
+.projects-grid .card-slot:active .card { translate: 0 0; }
+.projects-grid .card-slot:active .card::before { border-color: var(--terracotta); box-shadow: 3px 4px 0 rgba(25, 24, 21, 0.22); }
+
+/* The portfolio in a small browser window */
+.projects-grid .clip { position: relative; display: flex; flex-direction: column; padding: 1px; overflow: hidden; }
+.clip-bar { display: flex; align-items: center; gap: 0.3rem; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--line); color: var(--faint); font: 400 0.625rem/1.2 ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace; }
+.clip-bar i { width: 6px; height: 6px; border: 1px solid var(--line-strong); border-radius: 50%; }
+.clip-bar i:first-child { border-color: var(--terracotta); background: var(--terracotta); }
+.clip-bar span { margin-left: 0.4rem; }
+.clip-view { flex: 1; min-height: 0; overflow: hidden; container-type: size; }
+.clip-view img { display: block; width: 100%; height: auto; animation: clip-scroll 32s ease-in-out infinite paused; }
+.clip[data-playing='true'] img { animation-play-state: running; }
+.clip-toggle { position: absolute; right: 0.4rem; bottom: 0.4rem; width: 2rem; height: 2rem; background: var(--bg); }
+@keyframes clip-scroll { 0%, 5% { translate: 0 0; } 82%, 88% { translate: 0 calc(100cqh - 100%); } 100% { translate: 0 0; } }
+@media (min-width: 640px) {
+  /* Three parts to two on a tablet, so the narrow cards keep a fair width */
+  .projects-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; margin-top: 2rem; }
+  .projects-grid .card-slot { grid-column: span 2; min-height: 13.125rem; }
+  .projects-grid .card-slot-wide { grid-column: span 3; }
   .projects-grid .card-copy > p:not(.badge) { font-size: 0.875rem; line-height: 1.45; }
   .projects-grid .demo { --pad: 0.75rem; height: 9.5rem; }
   .projects-grid :is(.demo-button, .project-link) { min-height: 2rem; padding: 0 0.7rem; font-size: 0.8125rem; }
@@ -536,12 +564,11 @@ main > .section::after {
   .projects-grid .sign-out p { font-size: 1.25rem; }
   .projects-grid .sign-out ul { gap: 0 0.7rem; font-size: 0.75rem; }
   .projects-grid .sign-toggle { top: 0.4rem; right: 0.4rem; width: 2.25rem; height: 2.25rem; }
-  .projects-grid .wing-demo { gap: 0.25rem; }
-  .projects-grid .wing-control { gap: 0.6rem; font-size: 0.8125rem; }
-  .projects-grid .wing-control .num { min-width: 2.4rem; }
 }
+@media (max-width: 639px) { .projects-grid .card-demo, .projects-grid .card-copy { padding: 1rem; } .projects-grid .card-demo { padding-bottom: 0; } }
 /* On a tablet a narrow card has little width, so its demo stacks */
-@media (min-width: 768px) and (max-width: 999px) {
+@media (min-width: 640px) and (max-width: 1023px) {
+  .projects-grid .card-slot-wide .demo { height: 13rem; }
   .projects-grid .card-slot:not(.card-slot-wide) .demo { height: 16rem; }
   .projects-grid .loan-head { flex-direction: column; align-items: flex-start; }
   .projects-grid .loan-rows li { grid-template-columns: minmax(0, 1fr) 2.2rem; gap: 0.1rem 0.5rem; }
@@ -549,20 +576,20 @@ main > .section::after {
   .projects-grid .loan-track { height: 0.6rem; }
   .projects-grid .loan-track::before { top: -0.1rem; bottom: -0.1rem; }
 }
-@media (min-width: 1000px) {
+@media (min-width: 1024px) {
+  .projects-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+  .projects-grid .card-slot { grid-column: span 1; }
+  .projects-grid .card-slot-wide { grid-column: span 2; }
   .projects-grid .card-demo, .projects-grid .card-copy { padding: 1.5rem; }
   .projects-grid .card-demo { padding-bottom: 0; }
   .projects-grid .card-slot:not(.card-slot-wide) .card-copy { padding-top: 1rem; }
   .projects-grid .card-slot:not(.card-slot-wide) h3 { font-size: 1.1875rem; }
-  .projects-grid .stack { column-gap: 0.65rem; font-size: 0.75rem; }
-  .projects-grid .wing-control { flex-wrap: wrap; justify-content: space-between; gap: 0; }
-  .projects-grid .wing-control input { order: 1; flex: 1 0 100%; height: 1.5rem; }
   .card-slot-wide .project { flex-direction: row-reverse; }
   .card-slot-wide .card-copy { flex: 1.7; min-width: 0; }
   .projects-grid .card-slot-wide .card-demo { flex: 1; min-width: 0; padding-bottom: 1.5rem; padding-left: 0; }
   .projects-grid .card-slot-wide .demo { height: 100%; }
 }
-@media (min-width: 1000px) and (max-width: 1199px) { .projects-grid .card-slot:not(.card-slot-wide) .demo { height: 11.25rem; } }
+@media (min-width: 1024px) and (max-width: 1199px) { .projects-grid .card-slot:not(.card-slot-wide) .demo { height: 11.25rem; } }
 @media (min-width: 1200px) { .projects-grid .metrics { grid-template-columns: repeat(4, auto); } }
 
 /* Skills ----------------------------------------------------------------- */
