@@ -149,7 +149,7 @@ function Flight({ running, still, onTurn }) {
         {MODEL ? <Guard fallback={<DrawnJet />}><Suspense fallback={<DrawnJet />}><ModelJet /></Suspense></Guard> : <DrawnJet />}
       </group>
       <OrbitControls
-        makeDefault enableZoom={false} enablePan={false} enableDamping={!still} dampingFactor={0.07} rotateSpeed={1.7}
+        makeDefault enableZoom={false} enablePan={false} enableDamping={!still} dampingFactor={0.05} rotateSpeed={0.4}
         onStart={() => { flight.current.held = flight.current.touched = true }} onEnd={() => { flight.current.held = false }}
       />
     </>
