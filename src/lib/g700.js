@@ -81,7 +81,7 @@ const windows = bothSides((side) => mergeGeometries(range(10, (i) => {
   const x0 = 7.9 + i * 1.32
   const oval = new CircleGeometry(1, 28)
   const p = oval.attributes.position
-  for (let k = 0; k < p.count; k++) p.setXYZ(k, ...skin(x0 + p.getX(k) * 0.36, side * (1.27 - p.getY(k) * 0.19), 0.02))
+  for (let k = 0; k < p.count; k++) p.setXYZ(k, ...skin(x0 + side * p.getX(k) * 0.36, side * (1.27 - p.getY(k) * 0.19), 0.02))
   return oval
 })))
 
