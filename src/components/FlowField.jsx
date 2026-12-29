@@ -7,7 +7,7 @@ const Gulfstream3D = lazy(() => import('./Gulfstream3D.jsx'))
 
 const REST = 14.3 // degrees, as in Gulfstream3D
 const LIMIT = 13
-const STALL = 14 // past this the air would break away, so the lines bend no further
+const STALL = 18 // past this the air would break away, so the lines bend no further
 const STIFFNESS = 36 // of the spring that turns the wing; it is critically damped, so it never overshoots
 const INK = [25, 24, 21]
 const OVER = [26, 51, 82] // the fast, low-pressure side
@@ -48,8 +48,8 @@ export default function FlowField({ active }) {
     const solve = () => {
       const bend = rad(Math.max(-STALL, Math.min(STALL, flown ? slope : angle)))
       const gap = 0.36
-      const x0 = -ox / unit - 1.5
-      const x1 = (w - ox) / unit + 0.6
+      const x0 = (ox - w) / unit - 1.5
+      const x1 = ox / unit + 0.6
       const top = Math.ceil(oy / unit / gap)
       const bottom = Math.ceil((h - oy) / unit / gap)
       lines = []
@@ -73,7 +73,8 @@ export default function FlowField({ active }) {
       }
     }
 
-    const px = ([x, y]) => [ox + x * unit, oy - y * unit]
+    // The flow is solved from left to right, and drawn from right to left, to meet the nose
+    const px = ([x, y]) => [ox - x * unit, oy - y * unit]
     const trace = (points) => {
       ctx.beginPath()
       points.forEach((p, i) => (i ? ctx.lineTo(...px(p)) : ctx.moveTo(...px(p))))
@@ -122,7 +123,7 @@ export default function FlowField({ active }) {
       ctx.save()
       ctx.clip()
       ctx.translate(ox, oy)
-      ctx.rotate(rad(angle))
+      ctx.rotate(-rad(angle))
       ctx.lineWidth = 1
       const [long, tall] = [unit * 2.2, unit * 0.6]
       for (const [lean, alpha] of [[1, 0.2], [-1, 0.09]]) {
@@ -150,11 +151,12 @@ export default function FlowField({ active }) {
       canvas.height = Math.round(h * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       const wide = w >= 900
+      const short = !wide && h < 720 // a small phone, with room only beside the first name
       unit = wide ? Math.min(w * 0.098, h * 0.2) : Math.min(w * 0.19, 120)
-      ox = w * (wide ? 0.72 : 0.52)
-      oy = h * (wide ? 0.4 : h < 720 ? 0.18 : 0.29)
+      ox = w * (wide ? 0.72 : short ? 0.68 : 0.52)
+      oy = h * (wide ? 0.4 : short ? 0.17 : 0.29)
       // The jet turns about the point where the flow was solved, and is as long as the chord
-      const half = Math.round(unit * (wide || h >= 720 ? 2.5 : 1.9)) // whole pixels, or it would blur; smaller where a short phone has little room
+      const half = Math.round(unit * (short ? 1.8 : 2.5)) // whole pixels, or it would blur
       Object.assign(jetRef.current.style, { left: `${Math.round(ox) - half}px`, top: `${Math.round(oy - unit * 0.1) - half}px`, width: `${half * 2}px` })
       solve()
       draw()

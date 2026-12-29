@@ -11,16 +11,16 @@ const BLUEPRINT = '#1a3352'
 const TERRACOTTA = '#ae4320'
 
 const REST = 14.3 // degrees, nose up
-const LIMIT = 13
-const STIFFNESS = 36 // of the spring that turns the jet; it is critically damped, so it never overshoots
+const [HIGH, LOW] = [24, -12] // with the pointer at the top of the screen, and at the bottom
+const STIFFNESS = 90 // of the spring that turns the jet; it is critically damped, so it never overshoots
 const SPAN = 39.5 // metres across the canvas: room for the jet whichever way it is turned
 const FOV = 18
 const { degToRad, radToDeg } = MathUtils
 
-// Seen from ahead of the port wing and a little above
+// Seen from ahead of the starboard wing and a little above, so the nose points right
 const [YAW, HEIGHT] = [degToRad(33), degToRad(16)]
 const DISTANCE = SPAN / 2 / Math.tan(degToRad(FOV / 2))
-const CAMERA = [-Math.sin(YAW) * Math.cos(HEIGHT), Math.sin(HEIGHT), Math.cos(YAW) * Math.cos(HEIGHT)].map((n) => n * DISTANCE)
+const CAMERA = [-Math.sin(YAW) * Math.cos(HEIGHT), Math.sin(HEIGHT), -Math.cos(YAW) * Math.cos(HEIGHT)].map((n) => n * DISTANCE)
 // From up there a level nose looks as if it points down. This is the pitch, in radians, that shows as the given angle
 const [LEAN, SHOWN] = [Math.atan(Math.sin(YAW) * Math.tan(HEIGHT)), Math.hypot(Math.cos(HEIGHT), Math.sin(HEIGHT) * Math.sin(YAW))]
 const pitchFor = (degrees) => LEAN + Math.asin(Math.sin(degToRad(degrees)) / SHOWN)
@@ -112,7 +112,7 @@ function Flight({ running, still, onTurn }) {
     const onPointer = (e) => {
       if (!running || e.pointerType !== 'mouse' || flight.current.held) return
       flight.current.touched = true
-      flight.current.target = LIMIT - (e.clientY / window.innerHeight) * (LIMIT + 5)
+      flight.current.target = MathUtils.lerp(HIGH, LOW, e.clientY / window.innerHeight)
       if (still) invalidate()
     }
     window.addEventListener('pointermove', onPointer, { passive: true })
@@ -139,8 +139,8 @@ function Flight({ running, still, onTurn }) {
     // The wind blows level across the screen, so the angle that meets it is the one seen from here
     nose.set(-1, 0, 0).applyEuler(jet.current.rotation)
     const angle = radToDeg(Math.asin(MathUtils.clamp(nose.dot(screen.setFromMatrixColumn(camera.matrixWorld, 1)), -1, 1)))
-    // The air bends with the slope that shows: all of it side on, none with the nose toward you, the other way when it flies right
-    onTurn(angle, -angle * nose.dot(screen.setFromMatrixColumn(camera.matrixWorld, 0)))
+    // The air bends with the slope that shows: all of it side on, none with the nose toward you, the other way when it flies left
+    onTurn(angle, angle * nose.dot(screen.setFromMatrixColumn(camera.matrixWorld, 0)))
   })
 
   return (
@@ -149,7 +149,7 @@ function Flight({ running, still, onTurn }) {
         {MODEL ? <Guard fallback={<DrawnJet />}><Suspense fallback={<DrawnJet />}><ModelJet /></Suspense></Guard> : <DrawnJet />}
       </group>
       <OrbitControls
-        makeDefault enableZoom={false} enablePan={false} enableDamping={!still} dampingFactor={0.07} rotateSpeed={0.9}
+        makeDefault enableZoom={false} enablePan={false} enableDamping={!still} dampingFactor={0.07} rotateSpeed={1.7}
         onStart={() => { flight.current.held = flight.current.touched = true }} onEnd={() => { flight.current.held = false }}
       />
     </>
@@ -165,7 +165,7 @@ export default function Gulfstream3D({ running, still, onTurn }) {
       camera={{ fov: FOV, near: DISTANCE - 30, far: DISTANCE + 30, position: CAMERA }} resize={{ offsetSize: true, scroll: false }}
     >
       <ambientLight intensity={0.95} />
-      <directionalLight position={[-30, 60, 45]} intensity={2.05} />
+      <directionalLight position={[-30, 60, -45]} intensity={2.05} />
       <Flight running={running} still={still} onTurn={onTurn} />
     </Canvas>
   )
