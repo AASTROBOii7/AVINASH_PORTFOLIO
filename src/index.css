@@ -613,12 +613,14 @@ main > .section::after {
   .projects-grid .project-link svg:not(.lucide) ~ .lucide { display: none; }
 }
 @media (min-width: 1280px) { #projects { width: min(100% - 6rem, 84rem); } }
+@property --shade { syntax: '<number>'; inherits: false; initial-value: 0; }
 @media (min-width: 1024px) and (hover: hover) {
   /* The shadow falls away from the pointer: ProjectCard sets --sx and --sy. It stays put for anyone who prefers less motion. */
   .projects-grid .card-slot:hover .card { translate: 0 -3px; }
-  .projects-grid .card-slot:hover .card::before { box-shadow: var(--sx, 6px) var(--sy, 8px) 0 rgba(25, 24, 21, 0.22); }
+  .projects-grid .card::before { box-shadow: var(--sx, 6px) var(--sy, 8px) 5px rgba(25, 24, 21, var(--shade)); transition: border-color 0.2s ease-out, --shade 0.25s ease-out; } /* only its strength fades here: springs move it */
+  .projects-grid .card-slot:hover .card::before { --shade: 0.22; box-shadow: var(--sx, 6px) var(--sy, 8px) 5px rgba(25, 24, 21, var(--shade)); }
   .projects-grid .card-slot:active .card { translate: 0 0; }
-  .projects-grid .card-slot:active .card::before { box-shadow: calc(var(--sx, 6px) * 0.4) calc(var(--sy, 8px) * 0.4) 0 rgba(25, 24, 21, 0.22); }
+  .projects-grid .card-slot:active .card::before { box-shadow: calc(var(--sx, 6px) * 0.4) calc(var(--sy, 8px) * 0.4) 3px rgba(25, 24, 21, var(--shade)); }
 }
 
 /* Skills ----------------------------------------------------------------- */
@@ -1009,12 +1011,12 @@ html:has(.travel) body::before { content: none; }
 
 /* Underground. It starts in the exact colour the dunes end in, then darkens layer by layer. */
 .under { position: relative; overflow-x: clip; }
-.under-layer { position: relative; isolation: isolate; padding-block: clamp(6rem, 12vw, 10rem); }
+.under-layer { position: relative; isolation: isolate; padding-block: clamp(3.5rem, 6vw, 5.5rem) clamp(5rem, 9vw, 8rem); } /* more below, where the next seam rises into it */
 .under-soil { background: linear-gradient(#a87248, #74462c 9rem, #5d3724); }
 /* The roots and stones come out of the sand gradually */
 .under-soil .under-scene { -webkit-mask-image: linear-gradient(transparent, #000 11rem); mask-image: linear-gradient(transparent, #000 11rem); }
 .under-bones { color: #472a20; background: linear-gradient(#472a20, #33201f); }
-.under-gold { color: var(--bg); background: var(--bg); } /* the colour is the seam's */
+.under-gold { padding-bottom: clamp(1.5rem, 3vw, 2.5rem); color: var(--bg); background: var(--bg); } /* the colour is the seam's */
 .under-gold::before { z-index: -1; }
 .mine-head { display: grid; gap: 1.25rem; color: var(--text); }
 .mine-head h3 { font-size: clamp(1.9rem, 4vw, 3rem); line-height: 1.1; }
