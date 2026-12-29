@@ -1,4 +1,4 @@
-:root {
+:root, .under-gold {
   /* Warm Aged Parchment */
   --void: #121820; /* the dark the intro falls through */
   --bg: #e8e2d5;
@@ -215,7 +215,7 @@ main > .section::after {
 /* Hero ------------------------------------------------------------------- */
 
 .hero { position: relative; overflow: hidden; background: var(--bg); } /* its own grid, in place of the page's dots */
-.hero::before {
+.hero::before, .under-gold::before {
   /* Drafting grid, with a small cross at every fourth line */
   content: ''; position: absolute; inset: 0; pointer-events: none;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='112' fill='none' stroke='%23191815'%3E%3Cpath stroke-opacity='.065' d='M.5 0V112M28.5 0V112M56.5 0V112M84.5 0V112M0 .5H112M0 28.5H112M0 56.5H112M0 84.5H112'/%3E%3Cpath stroke-opacity='.3' d='M56.5 53V60M53 56.5H60'/%3E%3C/svg%3E") 50% 0;
@@ -342,7 +342,7 @@ main > .section::after {
 .scroll-cue span { position: absolute; right: calc(50% + 0.8rem); bottom: 1.25rem; color: var(--faint); font-size: 0.8125rem; line-height: 1.4; white-space: nowrap; transition: color 0.2s; }
 .scroll-cue:hover span { color: var(--terracotta); }
 @keyframes cue { from { transform: translateY(-100%); } to { transform: translateY(250%); } }
-.hero-copy .eyebrow { width: fit-content; margin: 0 0 1.1rem; padding: 0.15rem 0.5rem 0.15rem 0.7rem; border-left: 2px solid var(--terracotta); background: rgba(232, 226, 213, 0.92); color: var(--faint); font: 500 0.75rem/1.4 var(--body); letter-spacing: 0.16em; text-transform: uppercase; }
+.hero-copy .eyebrow, .mine-head .eyebrow { width: fit-content; margin: 0 0 1.1rem; padding: 0.15rem 0.5rem 0.15rem 0.7rem; border-left: 2px solid var(--terracotta); background: rgba(232, 226, 213, 0.92); color: var(--faint); font: 500 0.75rem/1.4 var(--body); letter-spacing: 0.16em; text-transform: uppercase; }
 .hero-copy p:not(.eyebrow) { max-width: 38rem; margin-top: 1.75rem; color: var(--muted); font-size: 1.125rem; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
 
@@ -362,10 +362,10 @@ main > .section::after {
 .button-primary:hover { background: var(--terracotta); border-color: var(--terracotta); }
 
 /* Printed, not moulded: square corners, and a second colour the ink is pressed onto */
-.hero .button, .nav-links .nav-cta { border-radius: 3px; }
-.hero .button-primary { position: relative; box-shadow: 3px 3px 0 var(--terracotta); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out, border-color 0.2s, background-color 0.2s; }
-.hero .button-primary:hover, .hero .button-primary:active { box-shadow: 0 0 0 var(--terracotta); transform: translate(3px, 3px); }
-.hero .button-primary::after { content: ''; position: absolute; inset: -5px; } /* keeps hold of a pointer at the edge it moves away from */
+.hero .button, .under-gold .button, .nav-links .nav-cta { border-radius: 3px; }
+:is(.hero, .under-gold) .button-primary { position: relative; box-shadow: 3px 3px 0 var(--terracotta); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out, border-color 0.2s, background-color 0.2s; }
+:is(.hero, .under-gold) .button-primary:is(:hover, :active) { box-shadow: 0 0 0 var(--terracotta); transform: translate(3px, 3px); }
+:is(.hero, .under-gold) .button-primary::after { content: ''; position: absolute; inset: -5px; } /* keeps hold of a pointer at the edge it moves away from */
 
 /* Short screens: the eyebrow takes its room from the gaps around it, not from the wing or the fold. */
 @media (max-height: 700px) {
@@ -890,23 +890,53 @@ html:has(.travel) body::before { content: none; }
 /* The roots and stones come out of the sand gradually */
 .under-soil .under-scene { -webkit-mask-image: linear-gradient(transparent, #000 11rem); mask-image: linear-gradient(transparent, #000 11rem); }
 .under-bones { color: #472a20; background: linear-gradient(#472a20, #33201f); }
-.under-gold { color: #14101c; background: linear-gradient(#14101c, #0b0810); padding-bottom: 0; }
-/* Never so small that the gems are lost: a phone sees the middle of the mine */
-.under-mine { display: block; position: relative; left: 50%; width: max(100%, 50rem); max-width: none; margin-top: clamp(1rem, 3vw, 2.5rem); translate: -50%; }
-.under-mine svg { display: block; width: 100%; user-select: none; -webkit-user-select: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-@media (hover: hover) and (pointer: fine) { .under-mine svg { cursor: none; } }
-.mine-gem, .under-mine svg { outline: none; }
+.under-gold { color: var(--bg); background: var(--bg); } /* the colour is the seam's */
+.under-gold::before { z-index: -1; }
+.mine-head { display: grid; gap: 1.25rem; color: var(--text); }
+.mine-head .eyebrow { margin: 0; }
+.mine-head h3 { font-size: clamp(1.9rem, 4vw, 3rem); line-height: 1.1; }
+.under .under-gold .accent { color: var(--terracotta); }
+.mine-head div p { max-width: 34rem; color: var(--muted); font-size: 1.0625rem; }
+.mine-head .button { margin-top: 1.25rem; }
+@media (min-width: 900px) { .mine-head { grid-template-columns: 1.25fr 1fr; column-gap: 3rem; align-items: end; } .mine-head .eyebrow { grid-column: 1 / -1; } }
+.mine { max-width: 62rem; margin: clamp(2.5rem, 5vw, 4rem) auto 0; color: var(--text); }
+.mine-bar, .mine-foot { display: flex; align-items: center; gap: 1rem; }
+.mine-bar { margin-bottom: 0.9rem; }
+.mine-count, .mine-reset, .field-log header p, .log-no, .log-stone { font: 400 0.8125rem/1.4 ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace; }
+.mine-count { white-space: nowrap; }
+.mine-count strong { color: var(--terracotta); font-weight: 700; }
+.mine-meter { flex: 1; height: 3px; background: var(--line); }
+.mine-meter span { display: block; height: 100%; background: var(--terracotta); transform-origin: 0 50%; transition: transform 0.5s var(--ease); }
+.mine-reset { min-height: 2.75rem; margin-block: -0.75rem; padding: 0; border: 0; background: none; color: var(--faint); text-decoration: underline; text-underline-offset: 0.25em; }
+.mine-reset:hover { color: var(--terracotta); }
+.mine-frame { overflow: hidden; border: 2px solid var(--text); border-radius: 3px; background: #2b2826; box-shadow: 6px 8px 0 rgba(174, 67, 32, 0.24); }
+.mine-foot { flex-wrap: wrap; justify-content: space-between; min-height: 3rem; margin-top: 1.25rem; color: var(--muted); font-size: 0.9375rem; }
+.mine-tag { fill: #191815; font: 600 25px ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace; letter-spacing: -0.02em; }
+.field-log { margin-top: 2rem; }
+.field-log header { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-bottom: 0.75rem; border-bottom: 2px solid var(--text); }
+.field-log h4 { margin: 0; font: 500 1.5rem/1.2 var(--display); letter-spacing: -0.03em; }
+.field-log header p { color: var(--faint); }
+.field-log ol { display: grid; column-gap: 2rem; }
+.field-log li { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); align-content: start; padding-block: 1rem; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 0.9375rem; line-height: 1.55; }
+.field-log h5 { margin: 0; color: var(--text); font: 500 1.125rem/1.3 var(--display); letter-spacing: -0.02em; }
+.log-no { padding-top: 0.2rem; color: var(--faint); }
+.field-log .log-stone { margin: 0.15rem 0 0.35rem; color: var(--terracotta); }
+.field-log li[data-found='false'] { color: var(--faint); }
+@media (min-width: 640px) { .field-log ol { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 900px) { .field-log ol { grid-template-columns: repeat(3, 1fr); } }
+.mine-frame svg { display: block; width: 100%; user-select: none; -webkit-user-select: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+@media (hover: hover) and (pointer: fine) { .mine-frame svg { cursor: none; } }
+.mine-gem, .mine-frame svg { outline: none; }
+.mine-frame:has(svg:focus-visible) { outline: 2px solid var(--terracotta); outline-offset: 4px; }
 .mine-target { fill: transparent; }
 .mine-gem:focus-visible .mine-target { stroke: #fff; stroke-width: 7; }
-@media (hover: hover) { .mine-gem:hover .mine-target { fill: rgba(255, 244, 200, 0.35); stroke: #fff3c4; stroke-width: 6; } }
-.mine-hint { animation: mine-hint 1s ease-in-out infinite alternate; }
-@keyframes mine-hint { to { transform: translateY(-16px); } }
+@media (hover: hover) { .mine-gem:hover .mine-target { fill: rgba(232, 226, 213, 0.22); stroke: #e8e2d5; stroke-width: 5; } }
+.mine-hint { animation: mine-hint 1.1s ease-in-out infinite alternate; }
+@keyframes mine-hint { to { translate: 8px 0; } }
 .mine-pulse { animation: mine-pulse 1.4s ease-out infinite; }
-@keyframes mine-pulse { from { transform: scale(0.85); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
+@keyframes mine-pulse { from { transform: scale(0.85); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
 .mine-fresh { transform-origin: 50px 50px; animation: mine-fresh 0.45s cubic-bezier(0.3, 1.5, 0.6, 1) backwards; }
 @keyframes mine-fresh { from { transform: scale(0); } }
-.mine-score { position: absolute; bottom: 0.75rem; left: 50%; width: max-content; padding: 0.4rem 1.1rem; border-radius: 99px; background: rgba(20, 10, 8, 0.86); color: #ffe9bd; font-size: 0.9375rem; font-variant-numeric: tabular-nums; translate: -50%; }
-.mine-score p { margin: 0; }
 .under-seam { position: absolute; inset: auto 0 calc(100% - 1px); width: 100%; height: clamp(2rem, 5vw, 5rem); }
 .under-scene { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
 .under-words { max-width: 44rem; margin-inline: auto; color: #f7ecdf; text-align: center; }

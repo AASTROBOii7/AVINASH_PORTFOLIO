@@ -141,13 +141,20 @@ export default function Underground() {
           <Dinosaur />
         </div>
       </div>
+      {/* The bottom of the dig is the portfolio's own paper */}
       <div className="under-layer under-gold">
         <Seam seed={2.4} />
-        <Scene><Pebbles seed={1240} count={60} color="#6a5a72" /></Scene>
         <div className="wrap">
-          <Words {...GOLD}><a className="button button-primary" href="#contact">Say hello</a></Words>
+          <Reveal className="mine-head">
+            <p className="eyebrow">Fig. 02 — The mine</p>
+            <h3>{GOLD.title} <span className="accent">{GOLD.accent}</span></h3>
+            <div>
+              {GOLD.text.map((line) => <p key={line}>{line}</p>)}
+              <a className="button button-primary" href="#contact">Say hello</a>
+            </div>
+          </Reveal>
+          <Mine />
         </div>
-        <Mine />
       </div>
     </section>
   )
