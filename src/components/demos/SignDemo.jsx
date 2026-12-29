@@ -82,8 +82,8 @@ export default function SignDemo() {
       <svg viewBox="0 0 480 240" role="img" aria-label="Animation: a hand signs a word and a speaker says it in English, Hindi, Tamil and Telugu">
         <defs>
           <linearGradient id="sign-arm-fade" gradientUnits="userSpaceOnUse" x1="0" y1="45" x2="0" y2="115">
-            <stop stopColor="#1c1b19" />
-            <stop offset="1" stopColor="#1c1b19" stopOpacity="0" />
+            <stop stopColor="#191815" />
+            <stop offset="1" stopColor="#191815" stopOpacity="0" />
           </linearGradient>
         </defs>
         <Hand sign={sign} playing={playing} />

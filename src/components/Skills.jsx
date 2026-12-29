@@ -18,7 +18,7 @@ const rows = [
   ],
   [
     { name: 'CST Studio Suite', Icon: SiDassaultsystemes, color: '#005386' },
-    { name: 'VLSI', Icon: Cpu, color: '#1e3a5f' },
+    { name: 'VLSI', Icon: Cpu, color: '#1a3352' },
     { name: 'ESP32', Icon: SiEspressif, color: '#c8321f' },
     { name: 'Arduino IDE', Icon: SiArduino, color: '#00797d', large: true },
     { name: 'STM32', Icon: SiStmicroelectronics, color: '#03234b' },
@@ -31,7 +31,7 @@ const rows = [
     { name: 'Matplotlib', Icon: ChartSpline, color: '#a8591a' },
     { name: 'TensorFlow/Keras', Icon: SiTensorflow, color: '#b85a00' },
     { name: 'Capacitor', Icon: SiCapacitor, color: '#1c6fb8' },
-    { name: 'GitHub', Icon: SiGithub, color: '#1c1b19' },
+    { name: 'GitHub', Icon: SiGithub, color: '#191815' },
   ],
 ]
 

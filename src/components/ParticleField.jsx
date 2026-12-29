@@ -2,7 +2,7 @@ import { useReducedMotion } from 'framer-motion'
 import { useEffect, useRef } from 'react'
 import { pace } from '../lib/pace.js'
 
-const COLORS = ['30,58,95', '28,27,25', '184,74,39']
+const COLORS = ['26,51,82', '25,24,21', '174,67,32']
 const DEPTH = 500 // half the depth of the cloud, in px
 const LENS = 900 // distance from the eye to the middle of the cloud
 const SPREAD = 1.9 // how far the cloud reaches past the screen edges

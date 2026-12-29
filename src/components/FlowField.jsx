@@ -5,9 +5,9 @@ import { streamline, wingOutline } from '../lib/airflow.js'
 const REST = 6 // degrees
 const LIMIT = 13
 const STIFFNESS = 36 // of the spring that turns the wing; it is critically damped, so it never overshoots
-const INK = [28, 27, 25]
-const OVER = [30, 58, 95] // the fast, low-pressure side
-const UNDER = [184, 74, 39] // the slow, high-pressure side
+const INK = [25, 24, 21]
+const OVER = [26, 51, 82] // the fast, low-pressure side
+const UNDER = [174, 67, 32] // the slow, high-pressure side
 const HATCH = 7 // px between the lines that shade the wing
 const rad = (deg) => (deg * Math.PI) / 180
 
@@ -96,11 +96,11 @@ export default function FlowField({ active }) {
       ctx.save()
       ctx.translate(6, 8)
       trace(wing)
-      ctx.fillStyle = 'rgba(184,74,39,0.22)'
+      ctx.fillStyle = 'rgba(174,67,32,0.24)'
       ctx.fill()
       ctx.restore()
       trace(wing)
-      ctx.fillStyle = '#1e3a5f'
+      ctx.fillStyle = '#1a3352'
       ctx.fill()
 
       // Cross-hatching that tilts with it
@@ -116,14 +116,14 @@ export default function FlowField({ active }) {
           ctx.moveTo(x - tall * lean, tall)
           ctx.lineTo(x + tall * lean, -tall)
         }
-        ctx.strokeStyle = `rgba(244,241,234,${alpha})`
+        ctx.strokeStyle = `rgba(232,226,213,${alpha})`
         ctx.stroke()
       }
       ctx.restore()
 
       trace(wing)
       ctx.lineWidth = 2
-      ctx.strokeStyle = '#1c1b19'
+      ctx.strokeStyle = '#191815'
       ctx.stroke()
     }
 
