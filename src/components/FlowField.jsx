@@ -47,7 +47,7 @@ export default function FlowField({ active }) {
       ctx.clearRect(0, 0, w, h)
       ctx.lineCap = ctx.lineJoin = 'round'
       ctx.lineWidth = 1
-      ctx.strokeStyle = 'rgba(134,141,214,0.24)'
+      ctx.strokeStyle = 'rgba(30,58,95,0.2)'
       for (const line of lines) {
         trace(line.points)
         ctx.stroke()
@@ -64,20 +64,17 @@ export default function FlowField({ active }) {
           while (times[i] < at) i++
           const from = Math.max(0, i - 7)
           const heat = Math.min(1, Math.max(0, (speeds[i] - 0.8) / 0.9))
-          ctx.strokeStyle = `rgba(${Math.round(124 - 33 * heat)},${Math.round(131 + 93 * heat)},250,${0.4 + 0.5 * heat})`
+          ctx.strokeStyle = `rgba(30,58,95,${0.28 + 0.62 * heat})`
           trace(points.slice(from, i + 1))
           ctx.stroke()
         }
       })
 
       trace(wing)
-      const body = ctx.createLinearGradient(0, oy - unit * 0.5, 0, oy + unit * 0.5)
-      body.addColorStop(0, '#2b2d42')
-      body.addColorStop(1, '#0d0d12')
-      ctx.fillStyle = body
+      ctx.fillStyle = '#e6e0d3'
       ctx.fill()
-      ctx.lineWidth = 1.25
-      ctx.strokeStyle = 'rgba(244,244,246,0.75)'
+      ctx.lineWidth = 1.5
+      ctx.strokeStyle = '#1c1b19'
       ctx.stroke()
     }
 

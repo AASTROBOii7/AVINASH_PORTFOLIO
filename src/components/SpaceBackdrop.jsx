@@ -60,8 +60,8 @@ export default function SpaceBackdrop({ calm }) {
       const tail = 0.28 * Math.sin(Math.PI * k)
       const [tx, ty] = [x - reach * tail, y - reach * 0.42 * tail]
       const line = ctx.createLinearGradient(x, y, tx, ty)
-      line.addColorStop(0, `rgba(235,250,255,${Math.sin(Math.PI * k) * 0.9})`)
-      line.addColorStop(1, 'rgba(120,190,255,0)')
+      line.addColorStop(0, `rgba(244,241,234,${Math.sin(Math.PI * k) * 0.9})`)
+      line.addColorStop(1, 'rgba(91,141,184,0)')
       ctx.strokeStyle = line
       ctx.lineWidth = 1.6
       ctx.lineCap = 'round'

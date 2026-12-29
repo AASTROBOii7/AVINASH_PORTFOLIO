@@ -98,14 +98,14 @@ const makeStars = (count) => Array.from({ length: count }, (_, i) => ({
   x: Math.random(),
   y: Math.random(),
   depth: 0.25 + Math.random() * 0.75,
-  color: ['244,244,246', '244,244,246', '124,131,255', '91,224,245'][i % 4],
+  color: ['232,227,217', '232,227,217', '91,141,184', '217,107,67'][i % 4],
 }))
 
 function drawSky(ctx, { w, h, t, stars, drift }) {
   const shown = span(t, 0, 0.3)
   ctx.globalCompositeOperation = 'source-over'
   ctx.clearRect(0, 0, w, h)
-  ctx.fillStyle = `rgba(5,5,7,${shown})`
+  ctx.fillStyle = `rgba(18,24,32,${shown})`
   ctx.fillRect(0, 0, w, h)
 
   // Stars streak upward while he falls, then backward as the ship pulls away
@@ -157,7 +157,7 @@ function drawTrail(ctx, { w, h, t }) {
     const at = onShip(ship, size, 34, 153)
     if (previous) {
       const speed = clamp(Math.hypot(at.x - previous.x, at.y - previous.y) / (size * 0.012 * ship.scale)) // none while it hovers
-      ctx.strokeStyle = `rgba(${mix(150, 124, i / steps)},${mix(236, 131, i / steps)},252,${fade * speed * 0.55 * (1 - i / steps) ** 1.5})`
+      ctx.strokeStyle = `rgba(${mix(232, 217, i / steps)},${mix(160, 107, i / steps)},${mix(91, 67, i / steps)},${fade * speed * 0.55 * (1 - i / steps) ** 1.5})`
       ctx.lineWidth = Math.max(1, size * 0.05 * ship.scale * (1 - (i / steps) * 0.6))
       ctx.beginPath()
       ctx.moveTo(previous.x, previous.y)
@@ -171,7 +171,7 @@ function drawTrail(ctx, { w, h, t }) {
   const ring = span(t, CATCH, CATCH + 0.55)
   if (ring > 0 && ring < 1) {
     const seat = onShip(shipAt(t, w, h), size, 235, 118)
-    ctx.strokeStyle = `rgba(190,245,255,${(1 - ring) * 0.8})`
+    ctx.strokeStyle = `rgba(232,227,217,${(1 - ring) * 0.8})`
     ctx.lineWidth = 2.5 * (1 - ring) + 0.5
     ctx.beginPath()
     ctx.ellipse(seat.x, seat.y, size * (0.12 + 0.45 * easeOut(ring)), size * (0.03 + 0.13 * easeOut(ring)), 0, 0, TAU)

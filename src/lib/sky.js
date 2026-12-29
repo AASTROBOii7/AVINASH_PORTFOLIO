@@ -1,7 +1,7 @@
 // The painted sky behind the pages in space.
 
 export const TAU = Math.PI * 2
-export const TINTS = ['255,255,255', '255,255,255', '205,222,255', '170,205,255', '255,226,196', '190,180,255']
+export const TINTS = ['255,255,255', '255,255,255', '232,227,217', '160,190,215', '255,226,196', '217,170,145']
 
 /** The same "random" numbers every time, so a resize never reshuffles the sky. */
 export function seeded(seed) {
@@ -34,14 +34,14 @@ function paintSky(ctx, w, h) {
     ctx.fillRect(x - r, y - r, r * 2, r * 2)
   }
 
-  ctx.fillStyle = '#04040a'
+  ctx.fillStyle = '#121820'
   ctx.fillRect(0, 0, w, h)
   const width = Math.min(w, h) * 0.3
   ctx.globalCompositeOperation = 'lighter'
-  cloud(w * 0.12, h * 0.85, long * 0.34, '96,60,190', 0.16)
-  cloud(w * 0.9, h * 0.12, long * 0.32, '30,120,170', 0.15)
-  cloud(w * 0.42, h * 0.1, long * 0.24, '150,50,130', 0.07)
-  const hues = ['80,90,210', '110,70,200', '40,130,180', '160,70,150']
+  cloud(w * 0.12, h * 0.85, long * 0.34, '30,58,95', 0.3)
+  cloud(w * 0.9, h * 0.12, long * 0.32, '50,90,125', 0.22)
+  cloud(w * 0.42, h * 0.1, long * 0.24, '150,75,45', 0.07)
+  const hues = ['91,141,184', '60,95,130', '110,125,140', '150,85,60']
   for (let i = 0; i < 90; i++) {
     const [x, y] = onBand(random() * 1.1 - 0.55, bell() * width)
     cloud(x, y, width * (0.2 + random() * 0.55), hues[Math.floor(random() * hues.length)], 0.025 + random() * 0.035)
@@ -50,7 +50,7 @@ function paintSky(ctx, w, h) {
   ctx.globalCompositeOperation = 'source-over'
   for (let i = 0; i < 46; i++) {
     const [x, y] = onBand(random() * 1.1 - 0.55, bell() * width * 0.45)
-    cloud(x, y, width * (0.08 + random() * 0.24), '4,4,10', 0.2 + random() * 0.2)
+    cloud(x, y, width * (0.08 + random() * 0.24), '18,24,32', 0.2 + random() * 0.2)
   }
 
   const area = (w * h) / 1e6

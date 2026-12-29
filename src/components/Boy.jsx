@@ -38,28 +38,28 @@ export default function Boy() {
     <svg viewBox="-200 -200 400 400" className="boy" aria-hidden="true">
       <defs>
         <linearGradient id="boy-shirt" x1="0" y1="0" x2="0.35" y2="1">
-          <stop offset="0" stopColor="#fbfbfe" /><stop offset="1" stopColor="#b3badf" />
+          <stop offset="0" stopColor="#f4f1ea" /><stop offset="1" stopColor="#cfc8b9" />
         </linearGradient>
       </defs>
-      <g data-joint="torso"><Arm side="far" skin="#767db0" sleeve="#8e95c4" /></g>
-      <Leg side="far" skin="#767db0" shorts="#3d4270" shoe="#8e95c4" />
-      <Leg side="near" skin="#c3c9ea" shorts="#666dae" shoe="#f7f7fb" />
+      <g data-joint="torso"><Arm side="far" skin="#8f887a" sleeve="#a8a092" /></g>
+      <Leg side="far" skin="#8f887a" shorts="#24466b" shoe="#a8a092" />
+      <Leg side="near" skin="#ddd6c8" shorts="#3a6491" shoe="#f4f1ea" />
       <g data-joint="torso">
-        <path d="M-7 -98H8L9 -74H-9Z" fill="#a4abd6" />
+        <path d="M-7 -98H8L9 -74H-9Z" fill="#bdb5a6" />
         <g transform="translate(0 -92)">
           <g data-joint="head">
             {/* Face, with a small nose, then the ear and the hair */}
-            <path d="M-23 -30C-23 -48 -10 -57 5 -57C20 -57 29 -46 29 -33C32 -28 35 -25 33 -22C32 -20 30 -20 29 -19C28 -8 19 -1 7 -1C-10 -1 -23 -12 -23 -30Z" fill="#d6dbf3" />
-            <ellipse cx="20" cy="-29" rx="2.4" ry="3.8" fill="#2c2f4e" />
-            <circle cx="-4" cy="-25" r="5.5" fill="#aab1da" />
-            <path d="M29 -41C16 -38 6 -41 2 -39C-2 -36 -3 -33 -8 -32C-13 -29 -13 -18 -17 -10C-28 -20 -31 -38 -21 -51C-9 -65 24 -65 29 -41Z" fill="#4a4e78" />
+            <path d="M-23 -30C-23 -48 -10 -57 5 -57C20 -57 29 -46 29 -33C32 -28 35 -25 33 -22C32 -20 30 -20 29 -19C28 -8 19 -1 7 -1C-10 -1 -23 -12 -23 -30Z" fill="#e8e3d9" />
+            <ellipse cx="20" cy="-29" rx="2.4" ry="3.8" fill="#1c1b19" />
+            <circle cx="-4" cy="-25" r="5.5" fill="#d9a58e" />
+            <path d="M29 -41C16 -38 6 -41 2 -39C-2 -36 -3 -33 -8 -32C-13 -29 -13 -18 -17 -10C-28 -20 -31 -38 -21 -51C-9 -65 24 -65 29 -41Z" fill="#6b5446" />
             <g transform="translate(0 -52)">
-              <path data-joint="hair" d="M-23 6C-30 0 -32 -8 -31 -15C-26 -9 -21 -8 -17 -8C-18 -15 -15 -21 -10 -25C-9 -17 -5 -12 0 -10C2 -16 7 -20 14 -21C12 -13 18 -4 24 4Z" fill="#4a4e78" />
+              <path data-joint="hair" d="M-23 6C-30 0 -32 -8 -31 -15C-26 -9 -21 -8 -17 -8C-18 -15 -15 -21 -10 -25C-9 -17 -5 -12 0 -10C2 -16 7 -20 14 -21C12 -13 18 -4 24 4Z" fill="#6b5446" />
             </g>
           </g>
         </g>
         <path d="M-9 -85C-19 -83 -24 -68 -23 -46C-23 -26 -23 -10 -26 7C-10 14 11 14 24 7C22 -8 22 -26 21 -46C20 -68 17 -83 8 -85C3 -82 -4 -82 -9 -85Z" fill="url(#boy-shirt)" />
-        <Arm side="near" skin="#c3c9ea" sleeve="#dfe3f6" />
+        <Arm side="near" skin="#ddd6c8" sleeve="#eae5da" />
       </g>
     </svg>
   )

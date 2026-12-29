@@ -1,6 +1,6 @@
 import Reveal from './Reveal.jsx'
 
-/** `accent` is the part of the title to pick out in the gradient. */
+/** `accent` is the part of the title to pick out in the accent colour. */
 export default function SectionHead({ index, label, title, accent, children }) {
   const [before, after] = accent ? title.split(accent) : [title]
   return (

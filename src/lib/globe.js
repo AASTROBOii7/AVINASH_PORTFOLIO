@@ -72,18 +72,18 @@ export function drawGlobe(ctx, { regions, focus = 'world', active, hover, names 
 
   // Atmosphere, then the ocean, lit from the upper left
   const air = ctx.createRadialGradient(x, y, r * 0.97, x, y, r * 1.17)
-  air.addColorStop(0, 'rgba(91,224,245,0.42)')
-  air.addColorStop(0.3, 'rgba(110,140,255,0.17)')
-  air.addColorStop(1, 'rgba(124,131,255,0)')
+  air.addColorStop(0, 'rgba(91,141,184,0.3)')
+  air.addColorStop(0.3, 'rgba(91,141,184,0.12)')
+  air.addColorStop(1, 'rgba(91,141,184,0)')
   ctx.fillStyle = air
   ctx.beginPath()
   ctx.arc(x, y, r * 1.17, 0, TAU)
   ctx.fill()
   const sea = ctx.createRadialGradient(x - r * 0.4, y - r * 0.45, r * 0.05, x, y, r)
-  sea.addColorStop(0, '#1d2c5e')
-  sea.addColorStop(0.55, '#111737')
-  sea.addColorStop(0.9, '#0a0d20')
-  sea.addColorStop(1, '#16315a')
+  sea.addColorStop(0, '#294564')
+  sea.addColorStop(0.55, '#1b2f47')
+  sea.addColorStop(0.9, '#141f2c')
+  sea.addColorStop(1, '#24405c')
   ctx.fillStyle = sea
   ctx.beginPath()
   ctx.arc(x, y, r, 0, TAU)
@@ -102,9 +102,9 @@ export function drawGlobe(ctx, { regions, focus = 'world', active, hover, names 
       path.arc(px, py, dot, 0, TAU)
     }
   }
-  ctx.fillStyle = 'rgba(160,180,255,0.7)'
+  ctx.fillStyle = 'rgba(168,190,208,0.7)'
   ctx.fill(middle)
-  ctx.fillStyle = 'rgba(140,160,255,0.36)'
+  ctx.fillStyle = 'rgba(140,168,192,0.36)'
   ctx.fill(edge)
 
   ctx.beginPath()
@@ -120,7 +120,7 @@ export function drawGlobe(ctx, { regions, focus = 'world', active, hover, names 
       }
     }
   }
-  ctx.strokeStyle = 'rgba(150,215,250,0.42)'
+  ctx.strokeStyle = 'rgba(232,227,217,0.4)'
   ctx.lineWidth = Math.min(1, r / 160)
   ctx.lineJoin = 'round'
   ctx.stroke()
@@ -130,11 +130,11 @@ export function drawGlobe(ctx, { regions, focus = 'world', active, hover, names 
   const pin = Math.min(focus === 'world' ? (small ? 1.7 : 2.5) : 3.6, r * 0.02)
   ctx.font = `500 ${small ? 11 : 13}px Inter, system-ui, sans-serif`
   ctx.textBaseline = 'middle'
-  const write = (text, px, py, side, alpha, color = '#f1f2f8') => {
+  const write = (text, px, py, side, alpha, color = '#e8e3d9') => {
     ctx.globalAlpha = alpha
     ctx.textAlign = side === 'left' ? 'right' : 'left'
     const at = px + (side === 'left' ? -1 : 1) * (pin + 6)
-    ctx.strokeStyle = 'rgba(8,10,24,0.85)'
+    ctx.strokeStyle = 'rgba(18,24,32,0.85)'
     ctx.lineWidth = 3.5
     ctx.strokeText(text, at, py)
     ctx.fillStyle = color
@@ -145,11 +145,11 @@ export function drawGlobe(ctx, { regions, focus = 'world', active, hover, names 
   for (const { place, x: px, y: py, depth } of pins) {
     const on = active === place.name || hover === place.name
     ctx.globalAlpha = Math.min(1, depth * 4)
-    ctx.fillStyle = on ? 'rgba(91,224,245,0.55)' : 'rgba(91,224,245,0.28)'
+    ctx.fillStyle = on ? 'rgba(217,107,67,0.6)' : 'rgba(217,107,67,0.32)'
     ctx.beginPath()
     ctx.arc(px, py, pin * (on ? 3 : 2.2), 0, TAU)
     ctx.fill()
-    ctx.fillStyle = on ? '#ffffff' : '#5be0f5'
+    ctx.fillStyle = on ? '#ffffff' : '#d96b43'
     ctx.beginPath()
     ctx.arc(px, py, pin, 0, TAU)
     ctx.fill()
@@ -158,7 +158,7 @@ export function drawGlobe(ctx, { regions, focus = 'world', active, hover, names 
   for (const { region, place, x: px, y: py, depth } of pins) {
     const on = active === place.name || hover === place.name
     const named = on || focus === region.id || (focus === 'world' && !small && !region.label)
-    if (named) write(place.name, px, py + (focus === region.id ? (place.drop ?? 0) * (small ? 0.75 : 1) : 0), place.side, names * Math.min(1, depth * 3), on ? '#5be0f5' : undefined)
+    if (named) write(place.name, px, py + (focus === region.id ? (place.drop ?? 0) * (small ? 0.75 : 1) : 0), place.side, names * Math.min(1, depth * 3), on ? '#f0936f' : undefined)
   }
   if (focus === 'world' && !small) {
     for (const region of regions) {

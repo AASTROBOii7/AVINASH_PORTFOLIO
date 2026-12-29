@@ -2,7 +2,7 @@ import { useReducedMotion } from 'framer-motion'
 import { useEffect, useRef } from 'react'
 import { pace } from '../lib/pace.js'
 
-const COLORS = ['91,224,245', '124,131,255', '167,139,250']
+const COLORS = ['30,58,95', '28,27,25', '184,74,39']
 const DEPTH = 500 // half the depth of the cloud, in px
 const LENS = 900 // distance from the eye to the middle of the cloud
 const SPREAD = 1.9 // how far the cloud reaches past the screen edges
@@ -66,7 +66,7 @@ export default function ParticleField({ active }) {
         if (x < -5 || x > w + 5 || y < edge || y > h + 5) continue
 
         const fade = Math.min(1, (y - edge) / FADE)
-        const alpha = Math.min(0.55, Math.max(0.14, (scale - 0.5) * 0.55)) * fade
+        const alpha = Math.min(0.28, Math.max(0.1, (scale - 0.5) * 0.28)) * fade
         ctx.fillStyle = `rgba(${p.color},${alpha.toFixed(3)})`
         ctx.beginPath()
         ctx.arc(x, y, Math.min(2.2, 1.3 * scale), 0, Math.PI * 2)

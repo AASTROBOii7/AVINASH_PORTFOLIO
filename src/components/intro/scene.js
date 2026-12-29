@@ -12,7 +12,7 @@ export function makeStars(count) {
       y: Math.sin(angle) * radius,
       depth: Math.random(),
       size: 0.4 + Math.random() * 1.1,
-      color: ['244,244,246', '244,244,246', '124,131,255', '91,224,245'][Math.floor(Math.random() * 4)],
+      color: ['232,227,217', '232,227,217', '91,141,184', '217,107,67'][Math.floor(Math.random() * 4)],
     }
   })
 }
@@ -29,16 +29,16 @@ export function drawScene(ctx, { w, h, t, stars, openAt, openFor }) {
   const opened = clamp((t - openAt) / openFor)
 
   ctx.globalCompositeOperation = 'source-over'
-  ctx.fillStyle = '#050507'
+  ctx.fillStyle = '#121820'
   ctx.fillRect(0, 0, w, h)
 
   // A faint light at the bottom of the void
   const glow = clamp((t - 1) / 2.3) * 0.4
   if (glow > 0) {
     const light = ctx.createRadialGradient(cx, cy, 0, cx, cy, reach * 0.55)
-    light.addColorStop(0, `rgba(91,224,245,${glow * 0.5})`)
-    light.addColorStop(0.18, `rgba(124,131,255,${glow * 0.36})`)
-    light.addColorStop(1, 'rgba(124,131,255,0)')
+    light.addColorStop(0, `rgba(232,227,217,${glow * 0.4})`)
+    light.addColorStop(0.18, `rgba(91,141,184,${glow * 0.36})`)
+    light.addColorStop(1, 'rgba(91,141,184,0)')
     ctx.fillStyle = light
     ctx.fillRect(0, 0, w, h)
   }
@@ -81,7 +81,7 @@ export function drawScene(ctx, { w, h, t, stars, openAt, openFor }) {
         const px = at.x + (ox * Math.cos(angle) - oy * Math.sin(angle)) * size * at.scale
         const py = at.y + (ox * Math.sin(angle) + oy * Math.cos(angle)) * size * at.scale + lift
         if (previous) {
-          ctx.strokeStyle = `rgba(${i % 2 ? '91,224,245' : '150,156,255'},${trailAlpha * (1 - s / steps) ** 1.4})`
+          ctx.strokeStyle = `rgba(${i % 2 ? '217,107,67' : '91,141,184'},${trailAlpha * (1 - s / steps) ** 1.4})`
           ctx.lineWidth = Math.max(0.8, 2.2 * at.scale)
           ctx.beginPath()
           ctx.moveTo(previous[0], previous[1])
@@ -116,12 +116,12 @@ export function drawScene(ctx, { w, h, t, stars, openAt, openFor }) {
   const rim = (1 - opened) * clamp(opened * 8)
   const width = 30 + r * 0.25
   const halo = ctx.createRadialGradient(ox, oy, Math.max(0, r - soft), ox, oy, r + width)
-  halo.addColorStop(0, 'rgba(91,224,245,0)')
-  halo.addColorStop(soft / (soft + width), `rgba(91,224,245,${rim * 0.5})`)
-  halo.addColorStop(1, 'rgba(124,131,255,0)')
+  halo.addColorStop(0, 'rgba(217,107,67,0)')
+  halo.addColorStop(soft / (soft + width), `rgba(217,107,67,${rim * 0.35})`)
+  halo.addColorStop(1, 'rgba(91,141,184,0)')
   ctx.fillStyle = halo
   ctx.fillRect(0, 0, w, h)
-  ctx.strokeStyle = `rgba(222,250,255,${rim})`
+  ctx.strokeStyle = `rgba(244,241,234,${rim})`
   ctx.lineWidth = 1.5
   ctx.beginPath()
   ctx.arc(ox, oy, r, 0, TAU)

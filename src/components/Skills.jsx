@@ -6,32 +6,32 @@ import {
 import Reveal from './Reveal.jsx'
 import SectionHead from './SectionHead.jsx'
 
-// Very dark brand colours are lightened a little so they read on black.
+// Light brand colours are darkened so they read on paper.
 const rows = [
   [
-    { name: 'HTML', Icon: SiHtml5, color: '#e96228' },
-    { name: 'CSS', Icon: SiCss, color: '#a56de2' },
-    { name: 'JavaScript', Icon: SiJavascript, color: '#f7df1e' },
-    { name: 'Tailwind CSS', Icon: SiTailwindcss, color: '#38bdf8' },
-    { name: 'React', Icon: SiReact, color: '#61dafb' },
-    { name: 'Supabase', Icon: SiSupabase, color: '#3fcf8e' },
+    { name: 'HTML', Icon: SiHtml5, color: '#c44a16' },
+    { name: 'CSS', Icon: SiCss, color: '#663399' },
+    { name: 'JavaScript', Icon: SiJavascript, color: '#8a6d00' },
+    { name: 'Tailwind CSS', Icon: SiTailwindcss, color: '#0e7490' },
+    { name: 'React', Icon: SiReact, color: '#087ea4' },
+    { name: 'Supabase', Icon: SiSupabase, color: '#1f7a50' },
   ],
   [
-    { name: 'CST Studio Suite', Icon: SiDassaultsystemes, color: '#4aa8d8' },
-    { name: 'VLSI', Icon: Cpu, color: '#a78bfa' },
-    { name: 'ESP32', Icon: SiEspressif, color: '#f0483f' },
-    { name: 'Arduino IDE', Icon: SiArduino, color: '#14b0b6', large: true },
-    { name: 'STM32', Icon: SiStmicroelectronics, color: '#3cb4e6' },
-    { name: 'Raspberry Pi', Icon: SiRaspberrypi, color: '#e0406f' },
-    { name: 'AutoCAD', Icon: SiAutocad, color: '#f0525f' },
+    { name: 'CST Studio Suite', Icon: SiDassaultsystemes, color: '#005386' },
+    { name: 'VLSI', Icon: Cpu, color: '#1e3a5f' },
+    { name: 'ESP32', Icon: SiEspressif, color: '#c8321f' },
+    { name: 'Arduino IDE', Icon: SiArduino, color: '#00797d', large: true },
+    { name: 'STM32', Icon: SiStmicroelectronics, color: '#03234b' },
+    { name: 'Raspberry Pi', Icon: SiRaspberrypi, color: '#a8123e' },
+    { name: 'AutoCAD', Icon: SiAutocad, color: '#c2303b' },
   ],
   [
-    { name: 'Python', Icon: SiPython, color: '#5a9fd4' },
-    { name: 'NumPy', Icon: SiNumpy, color: '#5fa8e0' },
-    { name: 'Matplotlib', Icon: ChartSpline, color: '#f2a65a' },
-    { name: 'TensorFlow/Keras', Icon: SiTensorflow, color: '#ff8a1f' },
-    { name: 'Capacitor', Icon: SiCapacitor, color: '#53b9ff' },
-    { name: 'GitHub', Icon: SiGithub, color: '#f4f4f6' },
+    { name: 'Python', Icon: SiPython, color: '#2f6a9c' },
+    { name: 'NumPy', Icon: SiNumpy, color: '#3a6ea5' },
+    { name: 'Matplotlib', Icon: ChartSpline, color: '#a8591a' },
+    { name: 'TensorFlow/Keras', Icon: SiTensorflow, color: '#b85a00' },
+    { name: 'Capacitor', Icon: SiCapacitor, color: '#1c6fb8' },
+    { name: 'GitHub', Icon: SiGithub, color: '#1c1b19' },
   ],
 ]
 
