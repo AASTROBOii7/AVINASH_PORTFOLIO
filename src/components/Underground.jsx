@@ -146,7 +146,6 @@ export default function Underground() {
         <Seam seed={2.4} />
         <div className="wrap">
           <Reveal className="mine-head">
-            <p className="eyebrow">Fig. 02 — The mine</p>
             <h3>{GOLD.title} <span className="accent">{GOLD.accent}</span></h3>
             <div>
               {GOLD.text.map((line) => <p key={line}>{line}</p>)}

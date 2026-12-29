@@ -3,7 +3,7 @@ import { GEMS } from '../data/underground.js'
 import { lump, noise, range } from '../lib/rock.js'
 
 // The foot of the travel page: a gold mine to play in. Swing the pickaxe at a gem until it comes loose, and it lands in the cart.
-// Each kind of stone found writes a line in the Field Log. A full cart rolls away down the tunnel, and that is the end, unless you mine again.
+// A full cart rolls away down the tunnel, and that is the end, unless you mine again.
 
 // Each cut is its outline, then its facets: white where the light falls, black where it does not, or a colour of their own.
 const CUTS = {
@@ -367,24 +367,6 @@ export default function Mine() {
         <p role="status">{done ? 'Every gem is out of the wall.' : full ? 'Cart full! Off it goes.' : cart.length ? `Last found: ${GEMS[stoneAt(cart.at(-1), load)].stone}` : 'Aim at a gem and hit it with the pickaxe. Big ones take a few blows.'}</p>
         {done && <button type="button" className="button button-primary" onClick={() => refill(false)}>Mine again</button>}
       </div>
-
-      <section className="field-log" aria-labelledby="field-log">
-        <header>
-          <h4 id="field-log">Field Log</h4>
-          <p>{log.length === GEMS.length ? 'Log complete' : `${log.length} of ${GEMS.length} stones identified`}</p>
-        </header>
-        <ol>
-          {GEMS.map(({ name, stone, text }, i) => {
-            const found = log.includes(i)
-            return (
-              <li key={stone} data-found={found}>
-                <span className="log-no">{String(i + 1).padStart(2, '0')}</span>
-                {found ? <div><h5>{name}</h5><p className="log-stone">{stone}</p><p>{text}</p></div> : <p>Not yet found</p>}
-              </li>
-            )
-          })}
-        </ol>
-      </section>
     </div>
   )
 }
