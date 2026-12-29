@@ -20,9 +20,11 @@ export default function FlowField({ active }) {
   const canvasRef = useRef(null)
   const readoutRef = useRef(null)
   const jetRef = useRef(null)
+  const roomRef = useRef(null) // the space kept for the jet on a narrow screen; not there on a wide one
   const turnRef = useRef(null) // takes each new angle from the jet
   const [flat, setFlat] = useState(false) // no 3D here: draw the wing in its place
   const [onScreen, setOnScreen] = useState(true)
+  const [stacked, setStacked] = useState(false) // the jet above the copy, not beside it
   const reduced = useReducedMotion()
 
   const onTurn = useCallback((degrees, across) => turnRef.current?.(degrees, across), [])
@@ -150,13 +152,15 @@ export default function FlowField({ active }) {
       canvas.width = Math.round(w * dpr)
       canvas.height = Math.round(h * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      const wide = w >= 900
-      const short = !wide && h < 720 // a small phone, with room only beside the first name
-      unit = wide ? Math.min(w * 0.098, h * 0.2) : Math.min(w * 0.19, 120)
-      ox = w * (wide ? 0.72 : short ? 0.68 : 0.52)
-      oy = h * (wide ? 0.4 : short ? 0.17 : 0.29)
+      const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = roomRef.current
+      const wide = offsetHeight === 0
+      setStacked(!wide)
+      unit = wide ? Math.min(w * 0.098, h * 0.2) : Math.min(offsetWidth * 0.19, offsetHeight * 0.38, 120)
+      ox = wide ? w * 0.72 : offsetLeft + offsetWidth / 2
+      oy = wide ? h * 0.4 : offsetTop + offsetHeight / 2
+      canvas.style.setProperty('--room-end', `${offsetTop + offsetHeight}px`) // where the lines start to fade
       // The jet turns about the point where the flow was solved, and is as long as the chord
-      const half = Math.round(unit * (short ? 1.8 : 2.5)) // whole pixels, or it would blur
+      const half = Math.round(unit * 2.5) // whole pixels, or it would blur
       Object.assign(jetRef.current.style, { left: `${Math.round(ox) - half}px`, top: `${Math.round(oy - unit * 0.1) - half}px`, width: `${half * 2}px` })
       solve()
       draw()
@@ -209,6 +213,7 @@ export default function FlowField({ active }) {
     })
     resize()
     sizes.observe(canvas)
+    sizes.observe(roomRef.current)
     views.observe(canvas)
     window.addEventListener('pointermove', onPointer, { passive: true })
     return () => {
@@ -223,9 +228,10 @@ export default function FlowField({ active }) {
   return (
     <>
       <canvas ref={canvasRef} className="flow" aria-hidden="true" />
+      <div ref={roomRef} className="jet-room" aria-hidden="true" />
       <div ref={jetRef} className="jet" aria-hidden="true" hidden={flat}>
         <Guard onFail={onFail}>
-          <Suspense fallback={null}><Gulfstream3D running={active && onScreen} still={Boolean(reduced)} onTurn={onTurn} /></Suspense>
+          <Suspense fallback={null}><Gulfstream3D running={active && onScreen} still={Boolean(reduced)} level={stacked} onTurn={onTurn} /></Suspense>
         </Guard>
       </div>
       <p className="flow-note" aria-hidden="true">

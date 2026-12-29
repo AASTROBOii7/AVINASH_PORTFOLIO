@@ -16,6 +16,7 @@ const STIFFNESS = 90 // of the spring that turns the jet; it is critically dampe
 const SPAN = 39.5 // metres across the canvas: room for the jet whichever way it is turned
 const FOV = 18
 const { degToRad, radToDeg } = MathUtils
+const STEEPEST = degToRad(24) // view from above or below while level, so the jet stays clear of the name under it
 
 // Seen from ahead of the starboard wing and a little above, so the nose points right
 const [YAW, HEIGHT] = [degToRad(33), degToRad(16)]
@@ -103,7 +104,7 @@ function ModelJet() {
 const nose = new Vector3()
 const screen = new Vector3()
 
-function Flight({ running, still, onTurn }) {
+function Flight({ running, still, level, onTurn }) {
   const jet = useRef(null)
   const flight = useRef({ pitch: REST, target: REST, turning: 0, time: 0, ease: 1, held: false, stir: 0, touched: false })
   const invalidate = useThree((state) => state.invalidate)
@@ -150,6 +151,7 @@ function Flight({ running, still, onTurn }) {
       </group>
       <OrbitControls
         makeDefault enableZoom={false} enablePan={false} enableDamping={!still} dampingFactor={0.05} rotateSpeed={0.4}
+        minPolarAngle={level ? Math.PI / 2 - STEEPEST : 0} maxPolarAngle={level ? Math.PI / 2 + STEEPEST : Math.PI}
         onStart={() => { flight.current.held = flight.current.touched = true }} onEnd={() => { flight.current.held = false }}
       />
     </>
@@ -157,7 +159,7 @@ function Flight({ running, still, onTurn }) {
 }
 
 /** A G700 to turn about by dragging. Tells onTurn the angle at which it meets the wind, and the slope the air bends to, in degrees. */
-export default function Gulfstream3D({ running, still, onTurn }) {
+export default function Gulfstream3D({ running, still, level, onTurn }) {
   if (!canDraw()) throw new Error('WebGL 2 is not available')
   return (
     <Canvas
@@ -166,7 +168,7 @@ export default function Gulfstream3D({ running, still, onTurn }) {
     >
       <ambientLight intensity={0.95} />
       <directionalLight position={[-30, 60, -45]} intensity={2.05} />
-      <Flight running={running} still={still} onTurn={onTurn} />
+      <Flight running={running} still={still} level={level} onTurn={onTurn} />
     </Canvas>
   )
 }
