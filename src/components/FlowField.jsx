@@ -5,6 +5,10 @@ import { streamline, wingOutline } from '../lib/airflow.js'
 const REST = 6 // degrees
 const LIMIT = 13
 const STIFFNESS = 36 // of the spring that turns the wing; it is critically damped, so it never overshoots
+const INK = [28, 27, 25]
+const OVER = [30, 58, 95] // the fast, low-pressure side
+const UNDER = [184, 74, 39] // the slow, high-pressure side
+const HATCH = 7 // px between the lines that shade the wing
 const rad = (deg) => (deg * Math.PI) / 180
 
 /** Air moving over a wing. The pointer's height sets the angle of attack. */
@@ -23,7 +27,6 @@ export default function FlowField({ active }) {
     let shown = null
     let lines = []
     let wing = []
-    let chord = []
     const phases = [] // how far along its line each set of pulses is, 0 to 1
     let last = null
     let frame = 0
@@ -38,11 +41,17 @@ export default function FlowField({ active }) {
       lines = []
       for (let i = -bottom; i <= top; i++) lines.push(streamline(x0, (i + 0.37) * gap, x1, rad(angle)))
       wing = wingOutline(rad(angle))
-      // The chord, trailing edge to leading edge, drawn a little past both
-      const tail = wing[0]
-      const nose = wing.reduce((a, b) => (Math.hypot(b[0] - tail[0], b[1] - tail[1]) > Math.hypot(a[0] - tail[0], a[1] - tail[1]) ? b : a))
-      const past = (from, to, k) => [from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k]
-      chord = [past(nose, tail, -0.07), past(nose, tail, 1.07)]
+      // The closer a line passes over or under the middle of the wing, the more colour and weight it takes
+      const middle = wing.filter(([x]) => Math.abs(x) < 0.12).map(([, y]) => y)
+      const [upper, lower] = [Math.max(...middle), Math.min(...middle)]
+      for (const line of lines) {
+        const y = (line.points.find(([x]) => x >= 0) ?? line.points[0])[1]
+        const over = y > (upper + lower) / 2
+        const gapToWing = over ? y - upper : lower - y
+        line.near = Math.min(1, Math.max(0, 1 - (gapToWing - 0.12) / 0.5))
+        line.over = over
+        line.rgb = INK.map((c, i) => Math.round(c + ((over ? OVER : UNDER)[i] - c) * Math.min(1, line.near * 2))).join()
+      }
       // Holds its figure until the angle is clearly past the next one, so it never flickers between two
       if (shown === null || Math.abs(angle - shown) > 0.07) {
         shown = Math.round(angle * 10) / 10 || 0
@@ -59,17 +68,17 @@ export default function FlowField({ active }) {
     const draw = () => {
       ctx.clearRect(0, 0, w, h)
       ctx.lineCap = ctx.lineJoin = 'round'
-      ctx.lineWidth = 1
-      ctx.strokeStyle = 'rgba(30,58,95,0.2)'
       for (const line of lines) {
+        ctx.lineWidth = 1 + 0.8 * line.near
+        ctx.strokeStyle = `rgba(${line.rgb},${0.13 + (line.over ? 0.45 : 0.31) * line.near})`
         trace(line.points)
         ctx.stroke()
       }
 
       // Pulses ride each line at the local air speed, so the ones passing over
       // the wing visibly pull ahead of the ones passing under it.
-      ctx.lineWidth = 1.6
-      lines.forEach(({ points, times, speeds }, n) => {
+      lines.forEach(({ points, times, speeds, near, rgb }, n) => {
+        ctx.lineWidth = 1.2 + 0.6 * near
         const total = times[times.length - 1]
         for (let k = 0; k < 3; k++) {
           const at = total * (((phases[n] ?? 0) + (k + ((n * 0.618) % 1)) / 3) % 1)
@@ -77,24 +86,45 @@ export default function FlowField({ active }) {
           while (times[i] < at) i++
           const from = Math.max(0, i - 7)
           const heat = Math.min(1, Math.max(0, (speeds[i] - 0.8) / 0.9))
-          ctx.strokeStyle = `rgba(30,58,95,${0.28 + 0.62 * heat})`
+          ctx.strokeStyle = `rgba(${rgb},${0.16 + 0.24 * heat + 0.5 * near})`
           trace(points.slice(from, i + 1))
           ctx.stroke()
         }
       })
 
+      // The wing, printed like a poster: a second colour out of register, then solid ink
+      ctx.save()
+      ctx.translate(6, 8)
       trace(wing)
-      ctx.fillStyle = '#e6e0d3'
+      ctx.fillStyle = 'rgba(184,74,39,0.22)'
       ctx.fill()
-      ctx.lineWidth = 1.5
+      ctx.restore()
+      trace(wing)
+      ctx.fillStyle = '#1e3a5f'
+      ctx.fill()
+
+      // Cross-hatching that tilts with it
+      ctx.save()
+      ctx.clip()
+      ctx.translate(ox, oy)
+      ctx.rotate(rad(angle))
+      ctx.lineWidth = 1
+      const [long, tall] = [unit * 2.2, unit * 0.6]
+      for (const [lean, alpha] of [[1, 0.2], [-1, 0.09]]) {
+        ctx.beginPath()
+        for (let x = -long - tall; x < long + tall; x += HATCH) {
+          ctx.moveTo(x - tall * lean, tall)
+          ctx.lineTo(x + tall * lean, -tall)
+        }
+        ctx.strokeStyle = `rgba(244,241,234,${alpha})`
+        ctx.stroke()
+      }
+      ctx.restore()
+
+      trace(wing)
+      ctx.lineWidth = 2
       ctx.strokeStyle = '#1c1b19'
       ctx.stroke()
-      ctx.lineWidth = 1
-      ctx.strokeStyle = 'rgba(30,58,95,0.45)'
-      ctx.setLineDash([10, 4, 2, 4])
-      trace(chord)
-      ctx.stroke()
-      ctx.setLineDash([])
     }
 
     const resize = () => {
@@ -162,6 +192,7 @@ export default function FlowField({ active }) {
   return (
     <>
       <canvas ref={canvasRef} className="flow" aria-hidden="true" />
+      <p className="plate" aria-hidden="true">Fig. 01 — Joukowski airfoil</p>
       <p className="flow-note" aria-hidden="true">
         Angle of attack <span ref={readoutRef} className="num" />
         <br />
