@@ -5,7 +5,7 @@ import Guard from './Guard.jsx'
 
 const Gulfstream3D = lazy(() => import('./Gulfstream3D.jsx'))
 
-const REST = 6 // degrees
+const REST = 14.3 // degrees, as in Gulfstream3D
 const LIMIT = 13
 const STALL = 14 // past this the air would break away, so the lines bend no further
 const STIFFNESS = 36 // of the spring that turns the wing; it is critically damped, so it never overshoots
@@ -190,7 +190,7 @@ export default function FlowField({ active }) {
     }
 
     const onPointer = (e) => {
-      if (e.pointerType !== 'mouse' || flown) return
+      if (!active || e.pointerType !== 'mouse' || flown) return
       target = LIMIT - (e.clientY / window.innerHeight) * (LIMIT + 5)
       if (reduced && active && visible) {
         angle = target

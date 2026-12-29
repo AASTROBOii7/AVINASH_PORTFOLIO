@@ -10,7 +10,7 @@ const SILVER = '#f1ecdf'
 const BLUEPRINT = '#1a3352'
 const TERRACOTTA = '#ae4320'
 
-const REST = 6 // degrees, nose up
+const REST = 14.3 // degrees, nose up
 const LIMIT = 13
 const STIFFNESS = 36 // of the spring that turns the jet; it is critically damped, so it never overshoots
 const SPAN = 39.5 // metres across the canvas: room for the jet whichever way it is turned
@@ -21,8 +21,9 @@ const { degToRad, radToDeg } = MathUtils
 const [YAW, HEIGHT] = [degToRad(33), degToRad(16)]
 const DISTANCE = SPAN / 2 / Math.tan(degToRad(FOV / 2))
 const CAMERA = [-Math.sin(YAW) * Math.cos(HEIGHT), Math.sin(HEIGHT), Math.cos(YAW) * Math.cos(HEIGHT)].map((n) => n * DISTANCE)
-// From up there a level nose looks as if it points down; this much more pitch makes up for it
-const LEAN = radToDeg(Math.asin(Math.sin(YAW) * Math.tan(HEIGHT)))
+// From up there a level nose looks as if it points down. This is the pitch, in radians, that shows as the given angle
+const [LEAN, SHOWN] = [Math.atan(Math.sin(YAW) * Math.tan(HEIGHT)), Math.hypot(Math.cos(HEIGHT), Math.sin(HEIGHT) * Math.sin(YAW))]
+const pitchFor = (degrees) => LEAN + Math.asin(Math.sin(degToRad(degrees)) / SHOWN)
 
 // A real model takes over once it is saved as public/models/g700.glb, its nose along +z as glTF expects.
 // Looked up while building, so visitors never ask for a file that is not there.
@@ -102,20 +103,21 @@ function ModelJet() {
 const nose = new Vector3()
 const screen = new Vector3()
 
-function Flight({ still, onTurn }) {
+function Flight({ running, still, onTurn }) {
   const jet = useRef(null)
-  const flight = useRef({ pitch: REST, target: REST, turning: 0, time: 0, ease: 1, held: false })
+  const flight = useRef({ pitch: REST, target: REST, turning: 0, time: 0, ease: 1, held: false, stir: 0, touched: false })
   const invalidate = useThree((state) => state.invalidate)
 
   useEffect(() => {
     const onPointer = (e) => {
-      if (e.pointerType !== 'mouse' || flight.current.held) return
+      if (!running || e.pointerType !== 'mouse' || flight.current.held) return
+      flight.current.touched = true
       flight.current.target = LIMIT - (e.clientY / window.innerHeight) * (LIMIT + 5)
       if (still) invalidate()
     }
     window.addEventListener('pointermove', onPointer, { passive: true })
     return () => window.removeEventListener('pointermove', onPointer)
-  }, [still, invalidate])
+  }, [running, still, invalidate])
 
   useFrame(({ camera }, delta) => {
     const f = flight.current
@@ -126,12 +128,13 @@ function Flight({ still, onTurn }) {
       f.pitch += f.turning * dt
       f.time += dt
       f.ease += ((f.held ? 0 : 1) - f.ease) * Math.min(1, dt * 3) // steadies while it is held
+      if (f.touched) f.stir += (1 - f.stir) * Math.min(1, dt) // keeps its first angle until someone takes over
     }
     // Riding the air: a slow rise and fall, banking a little as it goes
     const sway = still ? 0 : f.ease
-    const pitch = f.pitch + LEAN + sway * 0.45 * Math.sin(f.time * 0.9)
+    const pitch = pitchFor(f.pitch + sway * f.stir * 0.45 * Math.sin(f.time * 0.9))
     jet.current.position.y = sway * 0.28 * Math.sin(f.time * 0.7)
-    jet.current.rotation.set(degToRad(sway * 2.6 * Math.sin(f.time * 0.53)), 0, -degToRad(pitch), 'ZYX')
+    jet.current.rotation.set(degToRad(sway * 2.6 * Math.sin(f.time * 0.53)), 0, -pitch, 'ZYX')
 
     // The wind blows level across the screen, so the angle that meets it is the one seen from here
     nose.set(-1, 0, 0).applyEuler(jet.current.rotation)
@@ -147,7 +150,7 @@ function Flight({ still, onTurn }) {
       </group>
       <OrbitControls
         makeDefault enableZoom={false} enablePan={false} enableDamping={!still} dampingFactor={0.07} rotateSpeed={0.9}
-        onStart={() => { flight.current.held = true }} onEnd={() => { flight.current.held = false }}
+        onStart={() => { flight.current.held = flight.current.touched = true }} onEnd={() => { flight.current.held = false }}
       />
     </>
   )
@@ -163,7 +166,7 @@ export default function Gulfstream3D({ running, still, onTurn }) {
     >
       <ambientLight intensity={0.95} />
       <directionalLight position={[-30, 60, 45]} intensity={2.05} />
-      <Flight still={still} onTurn={onTurn} />
+      <Flight running={running} still={still} onTurn={onTurn} />
     </Canvas>
   )
 }
