@@ -13,7 +13,7 @@ export default function ScrollDemo() {
     <div className="demo clip" ref={ref} data-playing={inView && !paused && !reduced}>
       <p className="clip-bar" aria-hidden="true"><i /><i /><i /><span>AVINASH_PORTFOLIO</span></p>
       <div className="clip-view">
-        <img src={page} width="640" height="2927" loading="lazy" decoding="async" alt="The portfolio page scrolling by: the jet in the hero, then about, education, projects, skills, experience and contact" />
+        <img src={page} width="640" height="2911" loading="lazy" decoding="async" alt="The portfolio page scrolling by: the jet in the hero, then about, education, projects, skills, experience and contact" />
       </div>
       {!reduced && (
         <button type="button" className="icon-button clip-toggle" aria-label={paused ? 'Play preview' : 'Pause preview'} onClick={() => setPaused(!paused)}>
