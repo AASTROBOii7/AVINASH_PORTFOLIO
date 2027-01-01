@@ -831,6 +831,46 @@ main > .section::after {
   .rotor, .scroll-cue::after, .sign-wave, .sign-signal, .sign-thump, .sign-arc, .bubble, .roles .pill::before { animation: none !important; }
 }
 
+/* The Mars rover that is put together beside the timeline while scrolling ---- */
+
+.rover-stage { position: sticky; z-index: 2; top: var(--nav); }
+.rover-stage canvas { display: block; }
+
+/* The land runs on to the edge of the page, and thins out toward the cards */
+.mars { --at: 0; position: absolute; inset: 0 -50vw 0 0; overflow: hidden; pointer-events: none; }
+.mars svg { position: absolute; inset: 0; width: 100%; height: 100%; padding-right: 50vw; overflow: visible; stroke: var(--blueprint); stroke-width: 1; stroke-linejoin: round; }
+.mars .mars-land {
+  -webkit-mask: linear-gradient(90deg, transparent, #000 9rem) intersect, linear-gradient(#000 72%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 9rem) intersect, linear-gradient(#000 72%, transparent);
+}
+.mars-orbit { stroke-opacity: 0.3; stroke-dasharray: 1 6; stroke-linecap: round; }
+.mars-orbiter { transform-origin: 285px 420px; transform: rotate(calc(-27deg + var(--at) * 30deg)); stroke-opacity: 0.75; }
+
+@media (max-width: 899px) {
+  /* On phones and tablets the rover stays on top, and the list passes under it */
+  .rover-stage {
+    height: 36svh; margin-top: 1.5rem; margin-inline: calc(-1 * var(--gutter));
+    background: var(--bg); border-bottom: 1px solid var(--line);
+  }
+  .mars { right: 0; }
+  .mars svg { padding-right: 0; }
+  .mars .mars-land { -webkit-mask: none; mask: none; }
+  .rover-section .timeline { margin-top: 2rem; padding-bottom: 8svh; }
+}
+
+@media (min-width: 900px) {
+  .rover-section { padding-block: 0; }
+  .rover-layout { display: grid; grid-template: auto 1fr / minmax(0, 9fr) minmax(0, 11fr); column-gap: clamp(1.5rem, 3vw, 3rem); }
+  .rover-layout .section-head { grid-area: 1 / 1; padding-top: var(--section); }
+  .rover-layout .timeline { grid-area: 2 / 1; padding-bottom: 30svh; }
+  .rover-stage { grid-area: 1 / 2 / 3; height: calc(100svh - var(--nav)); margin-right: calc(-0.5 * var(--gutter)); }
+  .rover-section .timeline > li { display: block; padding: 0 0 2.5rem 2rem; }
+  .rover-section .timeline > li:last-child { padding-bottom: 0; }
+  .rover-section .timeline > li::before { left: 5px; top: 1rem; bottom: -0.5rem; }
+  .rover-section .timeline > li::after { left: 0; top: 0.45rem; }
+  .rover-section .timeline-date { display: flex; flex-flow: row wrap; gap: 0 0.75rem; margin-bottom: 0.9rem; padding: 0; }
+}
+
 /* About CTA and travel page ---------------------------------------------- */
 
 .about-cta { grid-column: 1 / -1; margin-top: 0.5rem; }
