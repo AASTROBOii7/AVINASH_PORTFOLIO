@@ -1,6 +1,7 @@
 import { ArrowRight, CircuitBoard, Compass, MapPin, Rocket, Users } from 'lucide-react'
 import { spotlight } from '../lib/spotlight.js'
 import Reveal from './Reveal.jsx'
+import { AboutLine } from './SectionArt.jsx'
 import SectionHead from './SectionHead.jsx'
 
 const highlights = [
@@ -13,6 +14,7 @@ const highlights = [
 export default function About({ onKnowMore }) {
   return (
     <section className="section wrap about" id="about">
+      <AboutLine />
       <SectionHead index="01" label="About me" title="A bit about me" accent="about me">
         <p>
           Originally from Bengaluru, I’m someone who loves exploring, whether that means traveling to new places across

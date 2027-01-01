@@ -3,6 +3,7 @@ import LoanDemo from './demos/LoanDemo.jsx'
 import ScrollDemo from './demos/ScrollDemo.jsx'
 import SignDemo from './demos/SignDemo.jsx'
 import ProjectCard from './ProjectCard.jsx'
+import { Belt } from './SectionArt.jsx'
 import SectionHead from './SectionHead.jsx'
 
 const signMetrics = [
@@ -18,6 +19,7 @@ export default function Projects() {
       <SectionHead index="03" label="Projects" title="Things I’ve built and explored" accent="built and explored">
         <p>Circuits, code and curiosity, turned into things you can use.</p>
       </SectionHead>
+      <Belt />
       <div className="grid-2 projects-grid">
         <ProjectCard
           wide

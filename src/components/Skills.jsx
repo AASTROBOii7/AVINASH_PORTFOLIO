@@ -4,6 +4,7 @@ import {
   SiPython, SiRaspberrypi, SiReact, SiStmicroelectronics, SiSupabase, SiTailwindcss, SiTensorflow,
 } from 'react-icons/si'
 import Reveal from './Reveal.jsx'
+import { SkillTracks } from './SectionArt.jsx'
 import SectionHead from './SectionHead.jsx'
 
 // Light brand colours are darkened so they read on paper.
@@ -38,6 +39,7 @@ const rows = [
 export default function Skills() {
   return (
     <section className="section wrap" id="skills">
+      <SkillTracks />
       <SectionHead index="04" label="Skills & Tools" title="Skills & Tools" accent="Tools" />
       <div className="bubbles">
         {rows.map((row, r) => (
